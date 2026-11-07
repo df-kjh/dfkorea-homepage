@@ -85,4 +85,20 @@ describe('actual product detail page integration', () => {
     expect(schema['@type']).toBe('Product')
     expect(schema.image).toEqual(['http://localhost:3000/uploads/product.webp'])
   })
+  it('uses registered moldbar specifications in search metadata', async () => {
+    const original = { ...product }
+    Object.assign(product, {
+      id: 'c2f1977b-3572-44c6-b6a7-d59a37b237f7', name: '몰드바 조명',
+      modelName: 'DF-MOL-40', dimensions: '1200*58*60', power: [30, 40], options: ['센서'],
+    })
+    try {
+      await render()
+      const meta = seo.mock.calls[0]![0]
+      expect(meta.title()).toContain('DF-MOL-40 | 30W·40W')
+      expect(meta.description()).toContain('1200 × 58 × 60')
+      expect(meta.description()).toContain('센서')
+    } finally {
+      Object.assign(product, original)
+    }
+  })
 })

@@ -20,7 +20,7 @@ import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { computed, ref, watch } from 'vue'
 import type { Product } from '@/types'
 import ProductDetailTemplate from '@/components/products/detail/ProductDetailTemplate.vue'
-import { resolveProductDetail } from '@/components/products/detail/content'
+import { MOLDBAR_PRESET_ID, resolveProductDetail } from '@/components/products/detail/content'
 import ProductImageLightbox from '@/components/products/ProductImageLightbox.vue'
 import { COMPANY_NAME, normalizeBaseUrl, stripMarkdown, toAbsoluteAssetUrl } from '@/utils/seo'
 import { withRegisteredImageUrls } from '@/utils/product-images'
@@ -52,11 +52,25 @@ const canonicalUrl = computed(() => `${siteUrl}/products/${product.value?.id || 
 const mainImage = computed(() =>
   toAbsoluteAssetUrl(product.value?.images?.find((image) => image.image)?.image, assetUrlOptions),
 )
-const plainDescription = computed(
-  () =>
-    stripMarkdown(product.value?.description || '').slice(0, 155) ||
-    `${product.value?.name} 제품의 주요 사양과 특징을 확인하세요.`,
+const isMoldbar = computed(() => product.value?.id === MOLDBAR_PRESET_ID)
+const powerLabel = computed(() => (product.value?.power || []).map((value) => `${value}W`).join('·'))
+const seoTitle = computed(() =>
+  isMoldbar.value
+    ? [product.value?.name, product.value?.modelName, powerLabel.value, COMPANY_NAME].filter(Boolean).join(' | ')
+    : `${product.value?.name || '제품'} | 제품 정보 | ${COMPANY_NAME}`,
 )
+const plainDescription = computed(() => {
+  if (isMoldbar.value && product.value) {
+    const dimensions = product.value.dimensions?.replace(/\*/g, ' × ')
+    const dimensionsLabel = dimensions && !/mm/i.test(dimensions) ? `${dimensions} mm` : dimensions
+    const specs = [product.value.modelName, dimensionsLabel, powerLabel.value]
+      .filter(Boolean).join(' · ')
+    const options = (product.value.options || []).join('·')
+    return `${product.value.name} ${specs}. ${options ? `${options} 옵션과 ` : ''}제품 사양을 확인하세요.`
+  }
+  return stripMarkdown(product.value?.description || '').slice(0, 155) ||
+    `${product.value?.name} 제품의 주요 사양과 특징을 확인하세요.`
+})
 
 const displayProduct = computed(() => withRegisteredImageUrls(product.value!, assetUrlOptions))
 const galleryImages = computed(() =>
@@ -116,7 +130,7 @@ useHead({
 })
 
 useSeoMeta({
-  title: () => `${product.value?.name || '제품'} | 제품 정보 | ${COMPANY_NAME}`,
+  title: () => seoTitle.value,
   description: () => plainDescription.value,
   ogTitle: () => product.value?.name,
   ogDescription: () => plainDescription.value,
