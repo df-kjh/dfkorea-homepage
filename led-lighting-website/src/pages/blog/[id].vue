@@ -17,6 +17,9 @@
           @bookmark="handleBookmark"
         />
         <div class="article-content" v-html="renderedContent"></div>
+        <p v-if="post.id === moldbarArticleId" class="article-content article-product-link">
+          <NuxtLink :to="`/products/${MOLDBAR_PRESET_ID}`">몰드바 조명 DF-MOL-40 제품 사양 보기 →</NuxtLink>
+        </p>
         <BlogDetailTags :tags="postTags" />
       </article>
       <RelatedArticles :articles="relatedPosts" />
@@ -31,6 +34,7 @@ import BlogDetailHero from '@/components/blog/BlogDetailHero.vue'
 import BlogDetailHeader from '@/components/blog/BlogDetailHeader.vue'
 import BlogDetailTags from '@/components/blog/BlogDetailTags.vue'
 import RelatedArticles from '@/components/blog/RelatedArticles.vue'
+import { MOLDBAR_PRESET_ID } from '@/components/products/detail/content'
 import { useToast } from '@/composables/useToast'
 import {
   COMPANY_NAME,
@@ -44,6 +48,8 @@ const route = useRoute()
 const config = useRuntimeConfig()
 const toast = useToast()
 const postId = route.params.id as string
+// This editorial article specifically introduces the registered moldbar SKU.
+const moldbarArticleId = '3d1e1847-1ca9-4db1-86f3-a370e5b5f265'
 const apiBaseUrl = normalizeBaseUrl(String(config.public.apiBaseUrl))
 const siteUrl = normalizeBaseUrl(String(config.public.siteUrl))
 const assetUrlOptions = { apiBaseUrl, siteUrl }
