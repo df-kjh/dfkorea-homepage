@@ -41,6 +41,15 @@ interface DeliveryClaim {
   tenders: Tender[];
 }
 
+function isTenderMailEligible(tender: Tender, now: Date): boolean {
+  // Some sources omit the deadline. Exclude only notices with a known deadline
+  // at or before this attempt, without changing visibility in the calendar.
+  return (
+    isTenderVisible(tender) &&
+    (tender.bidEndedAt === null || tender.bidEndedAt > now)
+  );
+}
+
 @Injectable()
 export class TenderMailService {
   constructor(
@@ -276,7 +285,7 @@ export class TenderMailService {
               ]),
             },
           })
-        ).filter(isTenderVisible);
+        ).filter((tender) => isTenderMailEligible(tender, now));
         const missing = tenders
           .filter((tender) => !knownTenderIds.has(tender.id))
           .map((tender) => ({
@@ -295,7 +304,7 @@ export class TenderMailService {
           ...(inserted as TenderMailItem[]),
         ].filter(
           (item) =>
-            isTenderVisible(item.tender) &&
+            isTenderMailEligible(item.tender, now) &&
             (item.status === MailItemStatus.DELIVERY_UNCERTAIN ||
               (item.status === MailItemStatus.PENDING &&
                 (!item.lastDelivery ||
@@ -324,7 +333,7 @@ export class TenderMailService {
         // The delivery and every linked item commit before the provider request.
         // If its outcome cannot later be proven, the expired lease becomes
         // terminal for this slot. A later date or explicitly changed time slot
-        // may reselect it under the user-approved no-daily-limit policy.
+        // may reselect it while it is still eligible for mail.
         const delivery = await deliveryRepository.save({
           dailyDispatchId,
           recipientId: recipient.id,
@@ -379,30 +388,33 @@ export class TenderMailService {
       where: { lastDeliveryId: delivery.id, status: MailItemStatus.PENDING },
       relations: { tender: true },
     });
-    const visibleItems = items.filter((item) => isTenderVisible(item.tender));
-    const hiddenItems = items.filter((item) => !isTenderVisible(item.tender));
-    if (hiddenItems.length > 0) {
-      // A retry claimed before the G2B goods-only policy may contain both
-      // visible and hidden items. Detach hidden rows before provider access so
-      // delivery outcome persistence cannot mark an item that was not mailed.
+    const eligibleItems: TenderMailItem[] = [];
+    const excludedIds: string[] = [];
+    for (const item of items) {
+      if (isTenderMailEligible(item.tender, now)) eligibleItems.push(item);
+      else excludedIds.push(item.id);
+    }
+    if (excludedIds.length > 0) {
+      // A notice can close between attempts. Detach excluded items before
+      // sending so the outcome only updates notices included in the email.
       const detached = await this.mailItemRepository.update(
         {
-          id: In(hiddenItems.map((item) => item.id)),
+          id: In(excludedIds),
           lastDeliveryId: delivery.id,
         },
         { lastDeliveryId: null },
       );
-      if (detached.affected !== hiddenItems.length) {
-        throw new Error("Unable to detach hidden tender retry items");
+      if (detached.affected !== excludedIds.length) {
+        throw new Error("Unable to detach ineligible tender retry items");
       }
     }
-    if (visibleItems.length === 0)
+    if (eligibleItems.length === 0)
       return this.cancelRetry(
         delivery,
         now,
         "Delivery cancelled because no pending mail items remain",
       );
-    if (!(await this.isCurrentEnabledRecipient(delivery, visibleItems[0]))) {
+    if (!(await this.isCurrentEnabledRecipient(delivery, eligibleItems[0]))) {
       return this.cancelRetry(
         delivery,
         now,
@@ -411,7 +423,7 @@ export class TenderMailService {
     }
     await this.deliver(
       delivery,
-      visibleItems.map((item) => item.tender),
+      eligibleItems.map((item) => item.tender),
       now,
     );
   }

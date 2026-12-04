@@ -157,6 +157,59 @@ describe("TenderMailService", () => {
     expect(dataSource.transaction).toHaveBeenCalledTimes(3);
   });
 
+  it("excludes expired new and previously failed notices from the daily digest", async () => {
+    const expiredNew = {
+      ...TENDER,
+      id: "expired-new",
+      title: "이미 마감된 신규 공고",
+      bidEndedAt: new Date(NOW.getTime() - 1),
+    };
+    const expiredPending = {
+      ...TENDER,
+      id: "expired-pending",
+      title: "재발송 전에 마감된 공고",
+      bidEndedAt: NOW,
+    };
+    const expiredUncertain = {
+      ...expiredPending,
+      id: "expired-uncertain",
+      title: "발송 결과 확인 전 마감된 공고",
+    };
+    const open = {
+      ...TENDER,
+      id: "open",
+      title: "마감 전인 공고",
+      bidEndedAt: new Date(NOW.getTime() + 1),
+    };
+    tenderRepository.find.mockResolvedValue([expiredNew, open, TENDER]);
+    mailItemRepository.find.mockResolvedValue([
+      {
+        tenderId: expiredPending.id,
+        tender: expiredPending,
+        status: MailItemStatus.PENDING,
+        lastDelivery: { status: MailDeliveryStatus.FAILED },
+      },
+      {
+        tenderId: expiredUncertain.id,
+        tender: expiredUncertain,
+        status: MailItemStatus.DELIVERY_UNCERTAIN,
+      },
+    ]);
+
+    await service.sendDailyDigest(NOW);
+
+    expect(transport.sendMail).toHaveBeenCalledTimes(1);
+    const [message] = transport.sendMail.mock.calls[0];
+    expect(message.text).toContain(open.title);
+    expect(message.text).toContain(TENDER.title); // Source has no deadline.
+    for (const expired of [expiredNew, expiredPending, expiredUncertain]) {
+      expect(message.text).not.toContain(expired.title);
+    }
+    expect(mailItemRepository.save.mock.calls.flat(2)).not.toContainEqual(
+      expect.objectContaining({ tenderId: expiredNew.id }),
+    );
+  });
+
   it("emails G2B goods and K-apt notices while excluding persisted non-goods G2B notices", async () => {
     const g2bConstruction = {
       ...TENDER,
@@ -675,7 +728,13 @@ describe("TenderMailService", () => {
     expect(mailItemRepository.update).not.toHaveBeenCalled();
   });
 
-  it("cancels a retry containing only a persisted non-goods G2B notice", async () => {
+  it.each([
+    [
+      "a persisted non-goods G2B notice",
+      { procurementType: ProcurementType.CONSTRUCTION },
+    ],
+    ["a notice that expires before retry", { bidEndedAt: NOW }],
+  ])("cancels a retry containing only %s", async (_case, override) => {
     const delivery = {
       id: "delivery-hidden-g2b",
       recipientEmail: RECIPIENT.email,
@@ -694,8 +753,7 @@ describe("TenderMailService", () => {
         recipientId: RECIPIENT.id,
         tender: {
           ...TENDER,
-          source: TenderSource.G2B,
-          procurementType: ProcurementType.CONSTRUCTION,
+          ...override,
         },
         lastDeliveryId: delivery.id,
       },
@@ -709,7 +767,7 @@ describe("TenderMailService", () => {
     );
   });
 
-  it("detaches hidden G2B non-goods items before retrying visible notices", async () => {
+  it("detaches hidden and expired items before retrying eligible notices", async () => {
     const delivery = {
       id: "delivery-mixed-g2b",
       recipientEmail: RECIPIENT.email,
@@ -742,7 +800,19 @@ describe("TenderMailService", () => {
         tender: hiddenTender,
         lastDeliveryId: delivery.id,
       },
+      {
+        id: "expired-item",
+        recipientId: RECIPIENT.id,
+        tender: {
+          ...TENDER,
+          id: "expired-retry",
+          title: "재시도 중 마감된 공고",
+          bidEndedAt: new Date(NOW.getTime() - 1),
+        },
+        lastDeliveryId: delivery.id,
+      },
     ]);
+    mailItemRepository.update.mockResolvedValueOnce({ affected: 2 });
 
     await service.retryDue(NOW);
 
@@ -750,10 +820,13 @@ describe("TenderMailService", () => {
       ([where, update]) =>
         where.lastDeliveryId === delivery.id && update.lastDeliveryId === null,
     );
-    expect(detachCall?.[0].id.value).toEqual(["hidden-item"]);
+    expect(detachCall?.[0].id.value).toEqual(["hidden-item", "expired-item"]);
     expect(transport.sendMail.mock.calls[0]?.[0].text).toContain(TENDER.title);
     expect(transport.sendMail.mock.calls[0]?.[0].text).not.toContain(
       hiddenTender.title,
+    );
+    expect(transport.sendMail.mock.calls[0]?.[0].text).not.toContain(
+      "재시도 중 마감된 공고",
     );
   });
 
