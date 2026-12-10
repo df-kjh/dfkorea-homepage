@@ -668,6 +668,11 @@
        legible over bright fixtures at every vertical position. */
     background: linear-gradient(180deg, #0c100cdd 0%, #0c100cc9 55%, #0c100cbf 100%);
   }
+  .product-detail-template
+    :is(.detail-hero-art, .detail-application > img)[src='/images/product-detail/applications/wall-light-mw-v1.webp'] {
+    /* Keep the foreground fixture in frame when the wide scene fills a portrait section. */
+    object-position: 8% center;
+  }
   .product-detail-template .detail-hero--product {
     min-height: 950px;
   }

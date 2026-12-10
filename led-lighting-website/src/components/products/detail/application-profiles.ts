@@ -11,6 +11,7 @@ export type ProductApplicationKey =
   | 'stair-sign'
   | 'parking-guidance'
   | 'wall-light'
+  | 'wall-light-mw'
   | 'cleanroom'
   | 'parking-linear'
   | 'panel-square'
@@ -26,14 +27,18 @@ export interface ProductApplicationProfile {
 export const GENERATED_APPLICATION_CAPTION =
   'AI로 제작한 적용 공간 예시입니다. 실제 시공 사례·조도 측정 결과가 아닙니다.'
 
-const APPLICATION_IMAGE_VERSIONS: Partial<Record<ProductApplicationKey, 2>> = {
-  'pipe-pendant': 2,
-  classroom: 2,
-  street: 2,
-  'parking-guidance': 2,
-  'wall-light': 2,
-  cleanroom: 2,
+const APPLICATION_IMAGE_FILES: Partial<Record<ProductApplicationKey, string>> = {
+  'pipe-pendant': 'pipe-pendant-v2.png',
+  classroom: 'classroom-v2.png',
+  street: 'street-v2.png',
+  'parking-guidance': 'parking-guidance-v2.png',
+  'wall-light': 'wall-light-v2.png',
+  'wall-light-mw': 'wall-light-mw-v1.webp',
+  cleanroom: 'cleanroom-v2.png',
 }
+
+const WALL_LIGHT_DESCRIPTION =
+  '주차장 차량 램프의 벽면 고정 위치와 경사 구간을 확인하고, 제품 크기에 맞는 설치 자리를 계획합니다.'
 
 const profile = (
   key: ProductApplicationKey,
@@ -45,7 +50,7 @@ const profile = (
   key,
   productIds,
   image: {
-    url: `/images/product-detail/applications/${key}-v${APPLICATION_IMAGE_VERSIONS[key] ?? 1}.png`,
+    url: `/images/product-detail/applications/${APPLICATION_IMAGE_FILES[key] ?? `${key}-v1.png`}`,
     alt: alt || `${space}에 제품 유형의 형태를 참고해 배치한 AI 설치 연출 예시`,
   },
   description,
@@ -109,11 +114,13 @@ export const PRODUCT_APPLICATION_PROFILES: readonly ProductApplicationProfile[] 
     '차량 이동 방향과 표시 위치를 살펴보고, 등록된 크기별 설치 조건을 함께 확인합니다.',
     '주차장·PARKING 글씨와 우측 화살표를 표시한 차량유도등의 AI 설치 연출 예시',
   ),
+  profile('wall-light', [], '주차장 램프', WALL_LIGHT_DESCRIPTION),
   profile(
-    'wall-light',
+    'wall-light-mw',
     ['a3516220-2b98-4bfa-87ad-0db77b572aac'],
     '주차장 램프',
-    '주차장 차량 램프의 벽면 고정 위치와 경사 구간을 확인하고, 제품 크기에 맞는 설치 자리를 계획합니다.',
+    WALL_LIGHT_DESCRIPTION,
+    '하단에 M/W 센서부가 있는 LED 벽부등을 배치한 주차장 램프의 AI 설치 연출 예시',
   ),
   profile(
     'cleanroom',

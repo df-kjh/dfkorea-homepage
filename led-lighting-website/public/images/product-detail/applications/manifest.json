@@ -117,6 +117,17 @@
       "sha256": "8b2cacf283736dfafadc79101753e5e1c632607e0317051e493328af1572d1fa"
     },
     {
+      "key": "wall-light-mw",
+      "webPath": "/images/product-detail/applications/wall-light-mw-v1.webp",
+      "referenceFile": "40w(도플러) (2).png",
+      "generated": true,
+      "format": "WebP",
+      "width": 1672,
+      "height": 941,
+      "byteSize": 130730,
+      "sha256": "4b3e87a476cce3001159d07e0abf037b64d2df9c37e644e3cf3af582932e9545"
+    },
+    {
       "key": "cleanroom",
       "webPath": "/images/product-detail/applications/cleanroom-v2.png",
       "referenceFile": "p12-gallery-01.webp",

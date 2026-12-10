@@ -159,6 +159,7 @@ const applicationImages: Record<string, string> = {
   'stair-sign': '/images/product-detail/applications/stair-sign-v1.png',
   'parking-guidance': '/images/product-detail/applications/parking-guidance-v2.png',
   'wall-light': '/images/product-detail/applications/wall-light-v2.png',
+  'wall-light-mw': '/images/product-detail/applications/wall-light-mw-v1.webp',
   cleanroom: '/images/product-detail/applications/cleanroom-v2.png',
   'parking-linear': '/images/product-detail/applications/parking-linear-v1.png',
   'panel-square': '/images/product-detail/applications/panel-square-v1.png',
@@ -192,11 +193,18 @@ describe('consistent catalog detail defaults', () => {
       expect(detail.application?.image?.url).toBe(applicationImages[applicationKey])
       if (applicationKey !== 'moldbar') {
         expect(detail.heroImage?.url).toBe(detail.application?.image?.url)
+        expect(detail.heroPresentation).toBe('cover')
         expect(detail.heroDescription).toContain(product.name)
         expect(JSON.stringify(detail.features)).not.toContain('몰드바')
       }
     },
   )
+
+  it('keeps the generic wall-light scene for another record with the same model name', () => {
+    const detail = resolve(sampleProduct({ category: '벽부등', modelName: 'DF-WR-40' }))
+    expect(detail.application?.image?.url).toBe(applicationImages['wall-light'])
+    expect(detail.heroImage?.url).toBe(applicationImages['wall-light'])
+  })
 
   it('keeps every explicit v1 editorial field ahead of common defaults and restores defaults on null', () => {
     const custom: ProductDetailContent = {
