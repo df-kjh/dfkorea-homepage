@@ -111,9 +111,9 @@ const measures = computed(() =>
         >
           <g class="dimension-bounds__body">
             <template v-if="dimensions.kind === 'linear'">
-              <path d="M140 105 190 65 530 65 480 105Z" fill="#f2f0e6" />
-              <path d="M480 105 530 65 530 155 480 195Z" fill="#c9cdbd" />
-              <rect x="140" y="105" width="340" height="90" fill="#e1e2d5" />
+              <path d="M140 105 190 65 530 65 480 105Z" fill="var(--df-surface, #f2f0e6)" />
+              <path d="M480 105 530 65 530 155 480 195Z" fill="var(--detail-subtle, #c9cdbd)" />
+              <rect x="140" y="105" width="340" height="90" fill="var(--df-line, #e1e2d5)" />
             </template>
             <rect
               v-else
@@ -121,7 +121,7 @@ const measures = computed(() =>
               y="80"
               width="350"
               height="130"
-              fill="#e1e2d5"
+              fill="var(--df-line, #e1e2d5)"
               :stroke-dasharray="dimensions.kind === 'registered' ? '7 6' : undefined"
             />
           </g>
@@ -132,7 +132,7 @@ const measures = computed(() =>
             :cx="corner[0]"
             :cy="corner[1]"
             r="2"
-            fill="#697456"
+            fill="var(--df-muted, #697456)"
           />
           <g v-for="measure in measures" :key="measure.key" class="dimension-bounds__measure">
             <line
@@ -205,22 +205,22 @@ const measures = computed(() =>
   container-type: inline-size;
 }
 .dimension-bounds__body {
-  stroke: #727d60;
+  stroke: var(--df-muted, #727d60);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
 .dimension-bounds__measure line {
-  stroke: #7e896b;
+  stroke: var(--df-muted, #7e896b);
   stroke-width: 1.25;
 }
 .dimension-bounds__measure [data-guide] {
   opacity: 0.55;
 }
 .dimension-bounds__measure circle {
-  fill: #687452;
+  fill: var(--df-muted, #687452);
 }
 .dimension-bounds__measure text {
-  fill: #4d593d;
+  fill: var(--df-text, #4d593d);
   font-size: 17px;
 }
 .product-detail-template .dimension-bounds__registered {

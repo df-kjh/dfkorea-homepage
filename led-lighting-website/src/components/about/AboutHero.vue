@@ -12,11 +12,11 @@ const props = withDefaults(
   }>(),
   {
     label: 'ABOUT DF KOREA',
-    title: '공간의 빛을,\n함께 만듭니다.',
+    title: '디에프코리아',
     subtitle: '',
     heroImage: '',
     description:
-      '디에프코리아는 2013년부터 다양한 현장에 필요한 LED 조명을 만들어왔습니다.\n교육시설과 주차장, 상업·산업 공간까지 사용 환경을 살피고, 제품 개발부터 생산과 품질관리까지 이어갑니다.\n공간에 맞는 제품과 기능을 함께 이야기합니다.',
+      '디에프코리아는 2013년 인천에서 시작한 LED 조명 제조사입니다. 제품 개발부터 생산, 품질 관리까지 직접 맡습니다.\n주차장용 펜던트와 배선일체형 몰드바 등 현장의 설치 조건을 고려한 조명을 개발해 왔습니다.',
   },
 )
 // Older callers may supply a line-break tag; render it as text rather than HTML.
@@ -25,30 +25,27 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
 <template>
   <section class="about-hero">
     <PublicPageHeader
+      :label="label"
       :title="heading"
       :description="
-        subtitle ||
-        '작은 광원에서 우리의 일상까지.\n빛을 만드는 기술과 공간을 생각하는 마음으로\n디에프코리아의 조명은 시작됩니다.'
+        subtitle || '학교와 주차장, 산업 현장의 설치 환경에 맞춰 LED 조명을 설계하고 생산합니다.'
       "
       ><template #actions
         ><PublicAction to="/products" variant="text"
-          >빛을 담은 제품 만나보기 <span aria-hidden="true">↗</span></PublicAction
+          >LED 조명 제품 보기 <span aria-hidden="true">↗</span></PublicAction
         ></template
       ></PublicPageHeader
     >
     <div class="public-container">
-      <div v-if="heroImage" class="about-supplied-image">
-        <img :src="heroImage" alt="디에프코리아 소개 자료" />
-      </div>
-      <div v-else class="about-light-study" aria-hidden="true">
-        <div class="about-light-study__ribbon"></div>
-        <div class="about-light-study__ribbon about-light-study__ribbon--soft"></div>
-        <p>LIGHT, IN A NEW FORM.</p>
-        <span>DF KOREA / LED LIGHTING</span>
+      <div class="about-supplied-image">
+        <img
+          :src="heroImage || '/images/home/home-feature-2.webp'"
+          :alt="heroImage ? '디에프코리아 소개 자료' : '주차장 천장에 선형 조명을 설치한 예시'"
+        />
       </div>
       <div class="about-description">
         <div>
-          <p class="public-eyebrow">MADE OF LIGHT</p>
+          <p class="public-eyebrow">Company profile</p>
           <p class="about-description__name">(주)디에프코리아</p>
           <p class="about-description__since">2013년 설립 · 인천</p>
         </div>
@@ -59,53 +56,7 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
 </template>
 <style scoped>
 .about-hero {
-  background: var(--df-paper, #f0ece3);
-}
-.about-light-study {
-  position: relative;
-  height: 350px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 85% 60%, #51340f3d, transparent 50%), #0c1008;
-  color: #b8b99e;
-}
-.about-light-study__ribbon {
-  position: absolute;
-  left: -15%;
-  top: 49%;
-  width: 130%;
-  height: 110%;
-  border: 2px solid #ead3a2;
-  border-radius: 49%;
-  transform: rotate(-14deg);
-  box-shadow:
-    0 -3px 9px #ecd5a280,
-    0 -15px 55px #ad854e32,
-    inset 0 1px 20px #bc8d381f;
-}
-.about-light-study__ribbon--soft {
-  top: 58%;
-  height: 96%;
-  border-width: 12px;
-  filter: blur(9px);
-  opacity: 0.5;
-}
-.about-light-study > p {
-  position: absolute;
-  left: 37px;
-  bottom: 32px;
-  margin: 0;
-  font-family: inherit;
-  letter-spacing: 0.2em;
-  font-size: var(--df-font-meta, 13px);
-}
-.about-light-study > span {
-  position: absolute;
-  right: 37px;
-  top: 31px;
-  font-family: inherit;
-  letter-spacing: 0.15em;
-  color: #7a876c;
-  font-size: var(--df-font-meta, 13px);
+  background: var(--df-paper);
 }
 .about-supplied-image {
   overflow: hidden;
@@ -134,39 +85,22 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
   margin: 12px 0 0;
   line-height: 1.6;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .about-description__text {
   margin: 0;
-  line-height: 2;
+  line-height: 1.85;
+  word-break: keep-all;
   letter-spacing: -0.025em;
   white-space: pre-line;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
-  .about-light-study {
-    height: 240px;
-  }
-  .about-light-study__ribbon {
-    width: 190%;
-    height: 90%;
-    left: -45%;
-    top: 52%;
-    transform: rotate(-24deg);
-  }
-  .about-light-study__ribbon--soft {
-    top: 62%;
-  }
-  .about-light-study > p {
-    left: 22px;
-    bottom: 24px;
-  }
-  .about-light-study > span {
-    right: 22px;
-    top: 23px;
+  .about-supplied-image img {
+    min-height: 220px;
   }
   .about-description {
     grid-template-columns: 1fr;

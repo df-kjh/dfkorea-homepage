@@ -115,7 +115,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
                   r="7"
                   :style="
                     lamp.selected
-                      ? { fill: `hsl(202 38% ${72 - appliedBrightness * 0.28}%)` }
+                      ? { fill: `hsl(225 95% ${85 - appliedBrightness * 0.28}%)` }
                       : undefined
                   "
                 />
@@ -182,11 +182,12 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
         aria-labelledby="demo-tab-history"
         :hidden="selectedTab !== 'history'"
       >
-        <p class="history-heading">어떤 조명을, 어떻게 제어했는지.</p>
+        <p class="history-heading">최근 제어 이력</p>
         <div class="history-list">
           <div class="history-row">
             <div>
-              <strong>서측 주차구역 · 밝기 70%</strong><small>그룹 조명 6개 · 예시 기록</small>
+              <strong>서측 주차구역 · 밝기 {{ appliedBrightness }}%</strong
+              ><small>그룹 조명 6개 · 예시 기록</small>
             </div>
             <time>09:00</time>
           </div>
@@ -219,17 +220,16 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 }
 .visual-label {
   margin: 0 0 15px;
-  color: #88938b;
+  color: #53647b;
   font-size: 13px;
   text-align: right;
 }
 .demo-window {
   position: relative;
   border: 1px solid #cdd9dc;
-  border-radius: 17px;
+  border-radius: 3px;
   overflow: hidden;
-  background: #f4f8fa;
-  box-shadow: 0 22px 55px #26372812;
+  background: #fff;
 }
 .demo-chrome {
   height: 48px;
@@ -245,7 +245,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #15324a;
+  color: #101a2a;
   font-weight: 800;
   font-size: 16px;
 }
@@ -258,14 +258,14 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #657e90;
+  color: #53647b;
 }
 .demo-site span {
   padding: 4px 8px;
-  border-radius: 5px;
-  background: #eef3f6;
-  font-size: 11px;
-  color: #657e90;
+  border-radius: 3px;
+  background: #eef2fa;
+  font-size: 12px;
+  color: #53647b;
 }
 .demo-tabs {
   display: flex;
@@ -275,11 +275,11 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 .demo-tabs .demo-tab {
   border: 0;
   background: transparent;
-  color: #687d8d;
+  color: #53647b;
   padding: 9px 12px;
   font-size: 13px;
   font-weight: 650;
-  border-radius: 7px;
+  border-radius: 3px;
   min-height: 38px;
   flex: 1;
   white-space: nowrap;
@@ -290,8 +290,8 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   letter-spacing: normal;
 }
 .demo-tabs .demo-tab[aria-selected='true'] {
-  background: #e3eff6;
-  color: #256fa1;
+  background: #e5edff;
+  color: #245bff;
 }
 .demo-tabs .demo-tab:hover {
   background: #e9f1f5;
@@ -311,16 +311,16 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   border: 1px solid #dce5e9;
   border-bottom: 0;
   padding: 12px 14px;
-  border-radius: 9px 9px 0 0;
+  border-radius: 3px 3px 0 0;
 }
 .demo-toolbar strong {
   font-size: 13px;
-  color: #15324a;
+  color: #101a2a;
   line-height: 1.6;
 }
 .status-legend {
-  font-size: 11px;
-  color: #6b7d84;
+  font-size: 12px;
+  color: #53647b;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -335,13 +335,13 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 134px;
   border: 1px solid #dce5e9;
-  border-radius: 0 0 9px 9px;
+  border-radius: 0 0 3px 3px;
   overflow: hidden;
   background: white;
 }
 .plan {
   padding: 16px 10px;
-  background: #eef3f6;
+  background: #eef2fa;
   position: relative;
   min-width: 0;
   display: grid;
@@ -357,9 +357,9 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   fill: none;
 }
 .plan-label {
-  fill: #8c9faa;
+  fill: #53647b;
   font-family: var(--font-family-sans);
-  font-size: 11px;
+  font-size: 12px;
 }
 .lamp {
   fill: #dcecd7;
@@ -373,28 +373,28 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 }
 .lamp.is-selected {
   fill: #6b9cb8;
-  stroke: #256fa1;
+  stroke: #245bff;
 }
 .lamp-halo.is-selected {
-  fill: #256fa110;
-  stroke: #256fa140;
+  fill: #245bff10;
+  stroke: #245bff40;
 }
 .lamp-caption {
-  fill: #6e8693;
+  fill: #53647b;
   font-family: var(--font-family-sans);
   font-size: 10px;
 }
 .demo-controls {
   padding: 18px 13px;
   border-left: 1px solid #dce5e9;
-  color: #15324a;
+  color: #101a2a;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 .demo-controls small {
   font-size: 12px;
-  color: #6b7d84;
+  color: #53647b;
 }
 .demo-controls strong {
   font-size: 25px;
@@ -414,21 +414,21 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 .demo-controls input {
   width: 100%;
   height: 28px;
-  accent-color: #256fa1;
+  accent-color: #245bff;
   margin: 0;
 }
 .range-scale {
   display: flex;
   justify-content: space-between;
   font-size: 10px;
-  color: #8a99a1;
+  color: #53647b;
   margin-top: 3px;
 }
 .demo-controls .demo-apply {
-  background: #256fa1;
+  background: #245bff;
   color: white;
   border: 0;
-  border-radius: 6px;
+  border-radius: 3px;
   min-height: 36px;
   font-size: 12px;
   font-weight: 650;
@@ -442,8 +442,8 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  color: #74858d;
+  font-size: 12px;
+  color: #53647b;
   line-height: 1.65;
   margin-top: 12px;
   padding-inline: 1px;
@@ -454,12 +454,12 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   flex-shrink: 0;
 }
 .demo-feedback {
-  color: #256fa1;
+  color: #245bff;
   font-size: 12px;
   padding: 8px 14px;
-  background: #e7f0f6;
+  background: #e5edff;
   line-height: 1.6;
-  border-radius: 7px;
+  border-radius: 3px;
   margin-top: 10px;
   min-height: 34px;
 }
@@ -472,19 +472,19 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   gap: 10px;
   background: white;
   border: 1px solid #dce5e9;
-  border-radius: 9px;
+  border-radius: 3px;
   padding: 20px 15px;
   margin-bottom: 12px;
 }
 .monitor-info p {
   font-size: 12px;
-  color: #788d96;
+  color: #53647b;
 }
 .monitor-info strong {
   display: block;
   margin-top: 8px;
   font-size: 24px;
-  color: #15324a;
+  color: #101a2a;
   font-weight: 700;
 }
 .monitor-info strong em {
@@ -504,18 +504,18 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 }
 .monitor-row > span {
   color: #2a7958;
-  font-size: 11px;
+  font-size: 12px;
   background: #ebf5ee;
-  border-radius: 5px;
+  border-radius: 3px;
   padding: 5px 7px;
 }
 .monitor-list,
 .history-list {
   background: white;
   border: 1px solid #dce5e9;
-  border-radius: 9px;
+  border-radius: 3px;
   overflow: hidden;
-  color: #15324a;
+  color: #101a2a;
 }
 .monitor-row:last-child,
 .history-row:last-child {
@@ -526,18 +526,18 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   gap: 6px;
 }
 .history-row small {
-  font-size: 11px;
-  color: #7e8e97;
+  font-size: 12px;
+  color: #53647b;
 }
 .history-row time {
   font-size: 12px;
-  color: #7e8e97;
+  color: #53647b;
   white-space: nowrap;
 }
 .history-heading {
   font-size: 14px;
   font-weight: 650;
-  color: #15324a;
+  color: #101a2a;
   margin: 8px 0 16px;
 }
 .demo-panel--monitor,
@@ -546,7 +546,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 }
 
 .demo-controls .demo-apply:hover {
-  background: #1d5b84;
+  background: #1541c7;
   border-color: transparent;
 }
 @media (max-width: 1100px) {
@@ -588,16 +588,13 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   }
 }
 @media (max-width: 767px) {
-  .demo-window {
-    border-radius: 12px;
-  }
   .demo-chrome {
     height: 45px;
     padding-inline: 13px;
     gap: 10px;
   }
   .demo-site {
-    font-size: 11px;
+    font-size: 12px;
   }
   .demo-site span {
     display: none;
@@ -640,7 +637,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
     align-items: center;
   }
   .demo-controls small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .demo-controls strong {
     font-size: 21px;
@@ -670,7 +667,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
     font-size: 13px;
   }
   .demo-caption {
-    font-size: 11px;
+    font-size: 12px;
     align-items: flex-start;
   }
   .monitor-info {
@@ -678,7 +675,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
     gap: 7px;
   }
   .monitor-info p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .monitor-info strong {
     font-size: 21px;
@@ -697,7 +694,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
     gap: 0 14px;
   }
   .demo-tabs .demo-tab {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 </style>

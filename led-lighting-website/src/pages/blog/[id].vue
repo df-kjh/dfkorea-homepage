@@ -18,7 +18,9 @@
         />
         <div class="article-content" v-html="renderedContent"></div>
         <p v-if="post.id === moldbarArticleId" class="article-content article-product-link">
-          <NuxtLink :to="`/products/${MOLDBAR_PRESET_ID}`">몰드바 조명 DF-MOL-40 제품 사양 보기 →</NuxtLink>
+          <NuxtLink :to="`/products/${MOLDBAR_PRESET_ID}`"
+            >몰드바 조명 DF-MOL-40 제품 사양 보기 →</NuxtLink
+          >
         </p>
         <BlogDetailTags :tags="postTags" />
       </article>
@@ -187,8 +189,8 @@ const handleBookmark = (): void => {
 <style scoped>
 .df-news-detail {
   min-height: 100vh;
-  background: #f0ece3;
-  color: #29251e;
+  background: var(--df-paper);
+  color: var(--df-ink);
 }
 .df-news-detail-main {
   padding-top: 118px;
@@ -211,7 +213,7 @@ const handleBookmark = (): void => {
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
   line-height: 2;
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   overflow-wrap: anywhere;
   margin-bottom: 26px;
 }
@@ -234,7 +236,7 @@ const handleBookmark = (): void => {
 .article-content :deep(ol) {
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   overflow-wrap: anywhere;
   line-height: 1.9;
   padding-left: 23px;
@@ -244,7 +246,7 @@ const handleBookmark = (): void => {
   margin-bottom: 10px;
 }
 .article-content :deep(strong) {
-  color: #393124;
+  color: var(--df-text);
 }
 .article-content :deep(img) {
   max-width: 100%;
@@ -272,7 +274,7 @@ const handleBookmark = (): void => {
   white-space: normal;
 }
 .article-content :deep(a) {
-  color: #946d31;
+  color: var(--df-accent);
   text-decoration: underline;
   overflow-wrap: anywhere;
 }

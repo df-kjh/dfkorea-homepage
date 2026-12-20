@@ -20,13 +20,10 @@ withDefaults(defineProps<{ stats?: Stat[] }>(), {
   <section class="home-facts" aria-label="디에프코리아 소개">
     <div class="public-container">
       <dl class="facts-grid">
-        <div v-for="(stat, index) in stats" :key="stat.label" class="fact">
-          <dt>
-            <span class="fact-index">0{{ index + 1 }}</span
-            >{{ stat.label }}
-          </dt>
-          <dd>{{ stat.value }}</dd>
-          <p v-if="stat.description">{{ stat.description }}</p>
+        <div v-for="stat in stats" :key="stat.label" class="fact">
+          <dt>{{ stat.label }}</dt>
+          <dd>{{ stat.value.replace(/\+$/, '') }}<span v-if="stat.value.endsWith('+')">+</span></dd>
+          <dd v-if="stat.description" class="fact-note">{{ stat.description }}</dd>
         </div>
       </dl>
     </div>
@@ -34,72 +31,56 @@ withDefaults(defineProps<{ stats?: Stat[] }>(), {
 </template>
 <style scoped>
 .home-facts {
-  padding: 56px 0 60px;
-  background: var(--df-paper, #f0ece3);
-  color: var(--df-ink, #080906);
-  border-bottom: 1px solid var(--df-line, #d5cec1);
+  background: var(--df-paper);
+  padding-block: clamp(48px, 6vw, 100px);
 }
 .facts-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px;
+  row-gap: 34px;
   margin: 0;
+  color: var(--df-ink);
 }
 .fact {
-  border-left: 1px solid #bdb3a240;
-  padding-left: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-left: 1px solid var(--df-line);
+  letter-spacing: -0.025em;
+  text-align: center;
 }
 .fact:first-child {
-  border-left: 0;
-  padding-left: 0;
+  border: 0;
 }
 .fact dt {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  letter-spacing: -0.02em;
-  font-size: var(--df-font-label, 14px);
-  color: var(--df-muted, #625f50);
-  flex-wrap: wrap;
+  margin-top: 12px;
+  color: var(--df-muted);
+  font-size: clamp(14px, 1.25vw, 18px);
+  font-weight: 500;
 }
-.fact-index {
-  letter-spacing: 0.04em;
-  font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
-}
-.fact dd {
-  margin: 20px 0 10px;
-  font-size: 43px;
-  line-height: 1.12;
+.fact dd:first-of-type {
+  order: -1;
+  font-size: clamp(44px, 5.45vw, 88px);
+  font-weight: 550;
+  line-height: 1;
   letter-spacing: -0.06em;
-  font-weight: 600;
 }
-.fact p {
-  margin: 0;
-  line-height: 1.7;
-  letter-spacing: -0.025em;
-  font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+.fact dd span {
+  color: var(--df-accent);
+  font-size: 0.65em;
+  vertical-align: top;
+  margin-left: 0.1em;
+}
+.fact-note {
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
-@media (max-width: 700px) {
-  .home-facts {
-    padding: 38px 0 42px;
-  }
+@media (max-width: 640px) {
   .facts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 24px;
   }
-  .fact {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .fact dt {
-    gap: 10px;
-  }
-  .fact dd {
-    font-size: 35px;
-    margin-top: 14px;
+  .fact:nth-child(odd) {
+    border: 0;
   }
 }
 </style>

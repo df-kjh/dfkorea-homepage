@@ -2,7 +2,7 @@
   <div class="blog">
     <main class="df-news-main">
       <BlogHeader
-        title="빛을 만드는 이야기."
+        title="회사 소식"
         subtitle="디에프코리아의 제품과 회사 소식을 전합니다."
       /><CategoryFilter
         :categories="categories"
@@ -166,13 +166,13 @@ onMounted(() => {
 
 .blog {
   width: 100%;
-  background: #f0ece3;
-  color: #29251e;
+  background: var(--df-paper);
+  color: var(--df-ink);
 }
 .df-news-main {
-  max-width: 1360px;
+  max-width: var(--df-width);
   margin: auto;
-  padding: 120px 40px 90px;
+  padding: var(--df-page-top) var(--df-gutter) 90px;
 }
 .df-news-count {
   display: flex;
@@ -181,14 +181,14 @@ onMounted(() => {
   margin: 23px 0 37px;
   line-height: 1.8;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
 .df-news-state {
   text-align: center;
   padding: 65px 25px;
-  background: #e6dece;
+  background: var(--df-surface);
   line-height: 1.9;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
@@ -201,7 +201,7 @@ onMounted(() => {
 }
 @media (max-width: 800px) {
   .df-news-main {
-    padding: 108px 24px 50px;
+    padding-bottom: 50px;
   }
 }
 @media (max-width: 640px) {
@@ -211,11 +211,6 @@ onMounted(() => {
   }
   .df-news-count p {
     margin-top: 6px;
-  }
-}
-@media (max-width: 350px) {
-  .df-news-main {
-    padding-inline: 20px;
   }
 }
 </style>

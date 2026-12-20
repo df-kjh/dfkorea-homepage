@@ -2,6 +2,18 @@
 
 ## 구현 완료
 
+### 2026-12-20 홈 본문 개편
+
+- 첫 화면에 직접 설계한 3D 조명 영상이 가득 차며 투명 헤더와 제품·회사 소개 영상 버튼이 겹쳐 표시된다. 빛의 물결, LED 소자, 공간 점등을 18초 동안 반복한다. 이전·다음 장면과 일시정지·재생을 제공한다. 동작 줄이기 설정이나 자동 재생 제한 시 직접 재생할 수 있다. 다른 탭이나 섹션으로 이동하면 멈춘다.
+- 회사 소개 영상은 새로 합성한 스테레오 음악, 한글 자막과 공식 로고를 담은 21초 영상이다. 클릭 시에만 소리와 함께 재생하고 닫으면 배경 영상이 기존 상태로 돌아간다. 모든 공간은 직접 렌더링한 가상 공간이다.
+- 첫 화면은 아래 과거 전구·Liquid Light·시안 기록을 대체한다. 배경은 `public/videos/light-space.mp4`, `light-space-mobile.mp4`, `light-space.jpg`로 제공한다. 소개 영상은 `dfk-brand-film.mp4`이며 제작 코드는 `output/light-film-20261220/`에 있다.
+
+- 회사 수치 4개를 서버에서 바로 표시한다. 파트너 11곳을 화면 폭에 따라 6·4·3열로 배치하고, 로고가 열리지 않으면 업체명을 대신 표시한다. 자동 순환과 재생 버튼은 제거했다.
+- 공간별 조명 설계에서 주차장·생산 시설·상업 공간을 선택하면 큰 사진과 설명이 함께 바뀐다. 제품 살펴보기는 `/products`로 이동한다.
+- 주요 제품은 기존 `productsAPI.getFeatured()`와 공통 제품 카드를 사용한다. 좌우 버튼으로 한 제품씩 이동하고 스크롤이 필요 없으면 버튼을 숨긴다. 조회 실패 시 재시도와 전체 제품 이동을 유지한다.
+- 킨다 화면에서 적용한 서측 밝기는 운영 기록에도 표시한다. 미적용 값은 기록에 반영하지 않는다.
+- 하단 상담 영역에서 온라인 견적, 전화, 이메일을 바로 선택한다. 온라인 견적은 공통 견적 컨트롤러에 클릭한 버튼을 전달한다. 데스크톱에서는 연락처를 복사하고 모바일에서는 전화 앱과 Gmail로 이동한다.
+
 - 2026-10-12 킨다 소개: 주요 제품 바로 아래, 상담 섹션 앞에 승인된 스마트 조명 제어 시스템 소개를 추가했습니다. 공식 킨다 마크·슬로건과 상태 확인·밝기 제어·운영 기록 화면 예시를 제공하고 `https://kinda.dfkorealed.com/`으로 새 창 이동합니다. 사용자가 제거 요청한 대상 고객 안내와 화면 위 설명 문구는 표시하지 않습니다. 주요 제품 조회 중·빈 결과·실패에서도 소개를 유지하며 헤더는 기존 구성을 사용합니다.
 - 기능 예시의 탭은 키보드 방향키·Home·End로 전환할 수 있으며 밝기 슬라이더·예시 적용은 화면 안의 선택한 조명 6개만 변경합니다. 예시임을 명시하고 실제 조명 제어 API는 호출하지 않습니다.
 - 검증: 프론트엔드 소스·스크립트 Vitest 67개 파일/518개, Nuxt 타입 검사와 운영 API를 지정한 빌드·SEO 검증을 통과했습니다. 실제 홈의 PC 및 320·390px 모바일 가로 넘침, 탭 전환과 예시 적용을 확인했습니다. 운영 반영 기록은 별도 배포 검증 결과를 따릅니다.
@@ -45,13 +57,13 @@
 
 - 2026-09-06 온라인 견적 관련 변경을 운영 배포하고 실제 도메인에서 확인했다. 홈의 PC·모바일 견적 창과 제품명/소비전력 필터를 검증했다.
 
-- 2026-12-20 공개 화면 우하단의 ‘견적 요청’과 홈 상담 선택의 ‘온라인 견적’이 같은 창을 연다. 모바일에도 버튼 이름을 표시하고 페이지 위로 이동 버튼과의 간격을 유지한다. 관리자에서는 숨긴다.
-- PC는 기존 페이지 위에 중앙 팝업을 열고, 900px 이하는 전체 화면을 사용한다. PC에서는 팝업 바깥을 눌러도 닫힌다. 제품 선택 → 정보 입력 → 요청 확인 순으로 이동하며, 900px 이하는 하단 품목·수량 버튼으로 목록을 연다. ESC와 닫기 후 기존 화면으로 돌아가고 담은 제품과 진행 단계는 유지한다.
+- 2026-12-20 공개 화면 우하단의 ‘견적 요청’과 홈 상담 선택의 ‘온라인 견적’이 같은 견적 패널을 연다. 모바일에도 버튼 이름을 표시하고 페이지 위로 이동 버튼과의 간격을 유지한다. 관리자에서는 숨긴다.
+- PC는 우하단 배지에서 바로 열고 크기를 조절할 수 있다. 다른 메뉴로 이동하거나 바깥을 클릭해도 유지된다. 900px 이하는 전체 화면으로 전환한다. 제품 선택 → 정보 입력 → 요청 확인 순서이며 최소화 후 담은 품목과 단계가 유지된다.
 - 제품 및 사진 선택·기업 확인·접수 확인·접수번호 성공 화면을 제공하고 실패 시 입력을 보존한다. 상세 흐름은 [온라인 견적 기능 현황](quote.md)에 기록한다.
 
 #### 이전 A형 전구 Hero (2026-10-04 Liquid Light로 교체, 소스 보존)
 
-- 아래 항목은 교체 전 Hero 구현과 검수 기록이다. 현재 홈은 위의 Liquid Light 소스 엔진을 사용하며 기존 전구 컴포넌트·검사는 보존한다.
+- 아래 항목은 교체 전 Hero 구현과 검수 기록이다. 이후 Liquid Light를 거쳐 2026-12-20 영상으로 교체했다. 기존 전구 컴포넌트·검사는 보존한다.
 - 이전 HeroSection을 왼쪽 카피·CTA와 오른쪽 Three.js LED 전구 오브젝트의 2열 구성으로 표시했다.
 - 640px 미만 모바일에서는 Hero 높이를 `max(820px, 100svh)`로 유지하고 전용 레이아웃 레이어와 동일한 상하 패딩으로 카피와 CTA의 중심을 화면 정중앙에 배치한다. 3D 전구는 포인터 입력이 없는 32% 불투명도의 배경 레이어로 겹쳐 가장자리 페이드와 텍스트 그림자로 가독성을 유지한다.
 - 웹과 모바일 모두 Hero 하단에 마스킹된 블러와 다단계 그라데이션을 적용해 어두운 장면이 다음 흰색 통계 섹션으로 자연스럽게 전환된다.
@@ -75,6 +87,8 @@
 - 실제 제품별 색온도, 배광 데이터와 광도 분포 시뮬레이션은 적용하지 않았다.
 
 ## 부족하거나 개선이 필요한 기능
+
+- 공간 사진은 조명 배치 참고용이다. 자사 납품 현장이나 실제 조도 측정 결과로 사용하지 않는다. 킨다 도면과 운영 기록은 로컬 예시이며 새로고침하면 초기화된다. 실제 조명 제어와 현장 데이터 조회는 연동하지 않았다.
 
 - 킨다 도면·상태·운영 기록은 기능 이해를 위한 정적인 예시 데이터입니다. 홈페이지에서 실제 운영 상태나 절감 효과를 증명하지 않으며, 서비스의 기능·브랜드 변경 시 소개와 원본 로고를 함께 확인합니다.
 
@@ -102,7 +116,7 @@
 
 - 공통 가독성 기준: `led-lighting-website/src/assets/styles/public-site.css`, `src/components/layout/TheNavigation.vue`, `src/components/layout/TheFooter.vue`.
 
-- `led-lighting-website/src/components/home/ClientsSection.vue`, `ClientsSection.spec.ts`: 파트너 로고 순환과 일시정지/재생, 이미지 실패 대체, 복제 목록 접근성 검증.
+- `led-lighting-website/src/components/home/ClientsSection.vue`, `ClientsSection.spec.ts`: 파트너 고정 배치와 이미지 오류 시 업체명 대체 검증.
 - `led-lighting-website/public/images/clients/{samsung-biologics,amkor-korea}.svg`, `lh.png`, `README.md`: 신규 원본 로고와 공식 출처·표시 범위 기록.
 
 - `led-lighting-website/public/branding/df-korea-logo-white.png`
@@ -110,7 +124,7 @@
 
 - `led-lighting-website/src/views/HomeView.vue`
 - `led-lighting-website/src/components/home/{HeroSection,StatsSection,ClientsSection,FeatureSection,ProductCarousel,CtaSection}.vue`
-- `led-lighting-website/src/components/home/{HeroSection,ProductCarousel,CtaSection,HomeView-flow}.spec.ts`
+- `led-lighting-website/src/components/home/{HeroSection,FeatureSection,ProductCarousel,CtaSection,HomeView-flow}.spec.ts`
 - `led-lighting-website/src/components/home/liquid-light/{light-field,pointer-field,light-shader}.ts`
 - `led-lighting-website/src/components/home/liquid-light/{light-field.spec.js,pointer-field.spec.ts}`
 - `led-lighting-website/src/components/common/site/{PublicAction,PublicPageHeader}.vue`

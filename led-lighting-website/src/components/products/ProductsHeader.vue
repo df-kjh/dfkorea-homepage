@@ -40,7 +40,10 @@ const handleSearch = (query: string) => {
 
 <template>
   <div v-bind="$attrs" class="df-products-header">
-    <PublicPageHeader :title="title" description="공간에 맞는 조명, 선택의 기준을 선명하게."
+    <PublicPageHeader
+      label="Products"
+      :title="title"
+      description="제품명과 모델명으로 검색하거나 전력, 색온도, 인증 조건으로 제품을 찾아보세요."
       ><template #actions
         ><p v-if="totalItems > 0" class="df-collection-total">
           총 {{ totalItems }}개의 제품
@@ -77,7 +80,7 @@ const handleSearch = (query: string) => {
   align-items: start;
   gap: 12px;
   padding: 26px 0;
-  border-top: 1px solid #d4c8b4;
+  border-top: 1px solid var(--df-line);
 }
 .products-search__input {
   flex: 1;
@@ -86,19 +89,19 @@ const handleSearch = (query: string) => {
 .df-collection-total {
   font-size: var(--df-font-meta, 13px);
   letter-spacing: 0.02em;
-  color: #70624c;
+  color: var(--df-muted);
 }
 .products-search :deep(input) {
   background: transparent;
-  border-color: #c5b89f;
-  color: #302c24;
+  border-color: var(--df-line);
+  color: var(--df-text);
   border-radius: 0;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
 }
 .products-search :deep(input:focus) {
-  border-color: #987340;
-  box-shadow: 0 0 0 1px #987340;
+  border-color: var(--df-accent);
+  box-shadow: 0 0 0 1px var(--df-accent);
 }
 @media (max-width: 640px) {
   .products-search {

@@ -8,7 +8,7 @@ interface TimelineItem {
   isCurrent?: boolean
 }
 withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
-  title: '빛을 만들어온 시간.',
+  title: '회사 연혁',
   timeline: () => [
     { year: '2026', month: '08', title: '배선일체형 몰드바 출시' },
     { year: '2025', month: '12', title: '주차장용 팬던트 특허 등록' },
@@ -65,7 +65,7 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
 <style scoped>
 .company-history {
   padding: 77px 0 92px;
-  background: var(--df-paper, #f0ece3);
+  background: var(--df-surface);
 }
 .company-history__layout {
   display: grid;
@@ -86,7 +86,7 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   letter-spacing: -0.025em;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .company-history__intro .public-action {
   margin-top: 24px;
@@ -110,15 +110,16 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   display: flex;
   gap: 9px;
   align-items: baseline;
-  padding-top: 1px;
-  color: #4e5b3b;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--df-accent);
   font-family: inherit;
   font-size: 18px;
   line-height: 1.5;
 }
 .company-history time > span {
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .company-history h3 {
   margin: 0;
@@ -133,7 +134,7 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   line-height: 1.8;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   overflow-wrap: anywhere;
 }
 .company-history__note {
@@ -141,7 +142,7 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   line-height: 1.8;
   letter-spacing: -0.02em;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 @media (max-width: 850px) {
   .company-history__layout {

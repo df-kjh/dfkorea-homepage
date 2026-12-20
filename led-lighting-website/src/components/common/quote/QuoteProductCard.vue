@@ -46,7 +46,7 @@ const brokenImage = ref(false)
   display: grid;
   place-items: center;
   height: 100%;
-  color: #626a65;
+  color: var(--muted);
   font-size: 14px;
 }
 .caption > span:first-child {

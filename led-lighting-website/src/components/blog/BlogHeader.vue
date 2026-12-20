@@ -13,6 +13,6 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <PublicPageHeader :title="title" :description="subtitle" />
+  <PublicPageHeader label="Newsroom" :title="title" :description="subtitle" />
 </template>
 <style scoped></style>

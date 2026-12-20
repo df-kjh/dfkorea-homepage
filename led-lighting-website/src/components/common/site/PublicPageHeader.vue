@@ -2,11 +2,12 @@
 withDefaults(
   defineProps<{
     title: string
+    label?: string
     description?: string
     backTo?: string
     backLabel?: string
   }>(),
-  { description: '', backTo: '', backLabel: '목록으로' },
+  { label: '', description: '', backTo: '', backLabel: '목록으로' },
 )
 </script>
 
@@ -17,7 +18,10 @@ withDefaults(
         ><span aria-hidden="true">←</span>{{ backLabel }}</NuxtLink
       >
       <div class="public-page-header__content">
-        <h1>{{ title }}</h1>
+        <div>
+          <p v-if="label" class="public-eyebrow" aria-hidden="true">{{ label }}</p>
+          <h1>{{ title }}</h1>
+        </div>
         <div v-if="description || $slots.actions" class="public-page-header__aside">
           <p v-if="description">{{ description }}</p>
           <div v-if="$slots.actions" class="public-page-header__actions">

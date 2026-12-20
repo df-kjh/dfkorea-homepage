@@ -46,11 +46,11 @@ const formatDate = (value: string) =>
 .df-news-card {
   display: block;
   min-width: 0;
-  color: #2b271f;
+  color: var(--df-ink);
 }
 .df-news-image {
   aspect-ratio: 1.55;
-  background: #e2dbcd;
+  background: var(--df-surface);
   position: relative;
   overflow: hidden;
   display: grid;
@@ -69,15 +69,15 @@ const formatDate = (value: string) =>
   font-size: 14px;
   letter-spacing: 0.12em;
   line-height: 2;
-  color: #9f8c6b;
+  color: var(--df-muted);
 }
 .df-news-arrow {
   position: absolute;
   bottom: 15px;
   right: 15px;
   border-radius: 50%;
-  background: #f5efdfeb;
-  color: #514634;
+  background: #ffffffeb;
+  color: var(--df-text);
   width: 33px;
   height: 33px;
   display: grid;
@@ -90,13 +90,13 @@ const formatDate = (value: string) =>
   gap: 16px;
   margin-top: 22px;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   flex-wrap: wrap;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 .df-news-meta time {
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .df-news-card h3 {
   font-size: 27px;
@@ -115,11 +115,11 @@ const formatDate = (value: string) =>
   margin-top: 16px;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   overflow-wrap: anywhere;
 }
 .df-news-card:focus-visible {
-  outline: 2px solid #987441;
+  outline: 2px solid var(--df-accent);
   outline-offset: 6px;
 }
 @media (max-width: 640px) {

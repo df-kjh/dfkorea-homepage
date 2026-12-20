@@ -35,14 +35,14 @@ const handleCategoryClick = (category: string) => {
   flex-wrap: wrap;
   gap: 9px;
   padding: 21px 0;
-  border-top: 1px solid #d6c9b3;
-  border-bottom: 1px solid #d6c9b3;
+  border-top: 1px solid var(--df-line);
+  border-bottom: 1px solid var(--df-line);
 }
 .df-categories button {
   min-height: 42px;
   padding: 10px 20px;
-  border: 1px solid #d7c9b0;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: 4px;
   background: transparent;
   line-height: 1.6;
   transition:
@@ -50,20 +50,20 @@ const handleCategoryClick = (category: string) => {
     color 0.2s;
   font-size: var(--df-font-control, 16px);
   font-weight: var(--df-weight-control, 600);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   max-width: 100%;
   overflow-wrap: anywhere;
 }
 .df-categories button:hover {
-  background: #e6ddcb;
+  background: var(--df-surface);
 }
 .df-categories button.is-selected {
-  background: #29291e;
-  border-color: #29291e;
-  color: #f3e8d2;
+  background: var(--df-ink);
+  border-color: var(--df-ink);
+  color: var(--df-paper);
 }
 .df-categories button:focus-visible {
-  outline: 2px solid #92703d;
+  outline: 2px solid var(--df-accent);
   outline-offset: 4px;
 }
 @media (max-width: 640px) {
@@ -73,7 +73,7 @@ const handleCategoryClick = (category: string) => {
   }
   .df-categories button {
     padding: 9px 15px;
-    min-height: 38px;
+    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

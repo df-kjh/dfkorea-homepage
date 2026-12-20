@@ -2,7 +2,7 @@
   <div class="products df-collection-page">
     <main class="df-products-main">
       <ProductsHeader
-        title="공간에 맞는 빛."
+        title="LED 조명 제품"
         :total-items="totalProducts"
         :search-query="searchQuery"
         :filters="filters"
@@ -244,15 +244,15 @@ onMounted(() => {
 .products {
   width: 100%;
   overflow-anchor: none;
-  background: #f0ece3;
-  color: #29251e;
+  background: var(--df-paper);
+  color: var(--df-ink);
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
 }
 .df-products-main {
-  max-width: 1360px;
+  max-width: var(--df-width);
   margin: auto;
-  padding: 120px 40px 60px;
+  padding: var(--df-page-top) var(--df-gutter) 60px;
 }
 .df-filter-summary {
   padding: 18px 0 33px;
@@ -263,15 +263,15 @@ onMounted(() => {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 15px;
-  border-bottom: 1px solid #d9cdbb;
+  border-bottom: 1px solid var(--df-line);
   padding-bottom: 20px;
 }
 .df-filter-count span {
   font-size: var(--df-font-label, 14px);
-  color: #746149;
+  color: var(--df-muted);
 }
 .df-filter-summary :deep(.q-button) {
-  color: #6f5c41;
+  color: var(--df-muted);
   font-size: var(--df-font-control, 16px);
   font-weight: var(--df-weight-control, 600);
 }
@@ -283,7 +283,7 @@ onMounted(() => {
 .df-collection-state {
   padding: 65px 25px;
   text-align: center;
-  background: #e9e2d5;
+  background: var(--df-surface);
   line-height: 1.9;
 }
 .df-collection-state button {
@@ -292,7 +292,7 @@ onMounted(() => {
 .product-append-footer {
   min-height: 180px;
   padding-block: 30px;
-  color: #6f5c42;
+  color: var(--df-muted);
   font-size: var(--df-font-body, 16px);
   overflow-anchor: none;
 }
@@ -301,12 +301,7 @@ onMounted(() => {
 }
 @media (max-width: 800px) {
   .df-products-main {
-    padding: 108px 24px 40px;
-  }
-}
-@media (max-width: 350px) {
-  .df-products-main {
-    padding-inline: 20px;
+    padding-bottom: 40px;
   }
 }
 </style>

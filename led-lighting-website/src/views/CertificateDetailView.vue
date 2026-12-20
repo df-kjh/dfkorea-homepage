@@ -53,6 +53,7 @@ onMounted(fetchCertificates)
 <template>
   <div class="certificate-detail-page">
     <PublicPageHeader
+      label="Certificates"
       :title="categoryName"
       back-to="/certificates"
       back-label="인증 목록으로"
@@ -134,7 +135,7 @@ onMounted(fetchCertificates)
 <style scoped>
 .certificate-detail-page {
   min-height: 75vh;
-  background: var(--df-paper, #f0ece3);
+  background: var(--df-paper);
 }
 .certificate-documents {
   padding-bottom: 76px;
@@ -161,24 +162,24 @@ onMounted(fetchCertificates)
   margin-bottom: 11px;
   line-height: 1.5;
   font-size: var(--df-font-label, 14px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   flex-wrap: wrap;
 }
 .certificate-document-controls label > span {
   font-family: inherit;
   letter-spacing: 0.1em;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .certificate-document-controls select {
   display: block;
   width: 100%;
   min-height: 49px;
   padding: 12px 35px 12px 16px;
-  border: 1px solid #8c9d6f52;
+  border: 1px solid var(--df-line);
   border-radius: 2px;
-  color: #3c4e2e;
-  background: #e7e8dd;
+  color: var(--df-text);
+  background: var(--df-surface);
   line-height: 1.5;
   text-overflow: ellipsis;
   font-size: var(--df-font-control, 16px);
@@ -193,8 +194,8 @@ onMounted(fetchCertificates)
   justify-content: center;
   min-height: 600px;
   padding: 34px;
-  background: #5c6650;
-  border: 1px solid #72826355;
+  background: #22334e;
+  border: 1px solid var(--df-line);
 }
 .certificate-pdf__pages {
   width: 100%;
@@ -209,11 +210,11 @@ onMounted(fetchCertificates)
   height: min(80vh, 1000px);
   min-height: 540px;
   border: 0;
-  background: #f0ece3;
+  background: var(--df-paper);
 }
 .certificate-pdf__error {
   padding: 0 0 24px;
-  color: #e5e9d8;
+  color: var(--df-paper);
   text-align: center;
   line-height: 1.8;
   font-size: var(--df-font-body, 16px);
@@ -231,7 +232,7 @@ onMounted(fetchCertificates)
   line-height: 1.8;
   letter-spacing: -0.025em;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 @media (max-width: 700px) {
   .certificate-documents {

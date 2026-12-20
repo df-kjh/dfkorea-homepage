@@ -53,8 +53,8 @@ const formatDate = (dateString: string): string => {
 
 <style scoped>
 .df-related {
-  background: #e7dfcf;
-  border-top: 1px solid #d8cbb3;
+  background: var(--df-surface);
+  border-top: 1px solid var(--df-line);
   padding: 60px 24px;
 }
 .df-related-inner {
@@ -73,7 +73,7 @@ const formatDate = (dateString: string): string => {
   letter-spacing: 0.14em;
   margin-bottom: 17px;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .df-related-heading h2 {
   font-size: 30px;
@@ -82,11 +82,11 @@ const formatDate = (dateString: string): string => {
   overflow-wrap: anywhere;
 }
 .df-related-heading > a {
-  border-bottom: 1px solid #bfab88;
+  border-bottom: 1px solid var(--df-line);
   padding-block: 10px;
   font-size: var(--df-font-control, 16px);
   font-weight: var(--df-weight-control, 600);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -105,9 +105,9 @@ const formatDate = (dateString: string): string => {
   display: grid;
   place-items: center;
   aspect-ratio: 1.6;
-  background: #dcd0b9;
+  background: var(--df-surface);
   overflow: hidden;
-  color: #a18a64;
+  color: var(--df-muted);
   letter-spacing: 0.14em;
   font-size: var(--df-font-meta, 13px);
 }
@@ -119,7 +119,7 @@ const formatDate = (dateString: string): string => {
 .df-related-grid p {
   margin-top: 18px;
   font-size: var(--df-font-label, 14px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   overflow-wrap: anywhere;
 }
 .df-related-grid h3 {
@@ -134,13 +134,13 @@ const formatDate = (dateString: string): string => {
   display: block;
   margin-top: 12px;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .df-related-empty {
   padding: 40px 0;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 @media (max-width: 640px) {
   .df-related {

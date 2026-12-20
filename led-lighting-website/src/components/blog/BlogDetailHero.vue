@@ -17,7 +17,7 @@ defineProps<{
   margin: 32px auto 0;
   aspect-ratio: 2.2;
   overflow: hidden;
-  background: #e1d8c6;
+  background: var(--df-surface);
 }
 .df-article-hero img {
   width: 100%;
@@ -31,7 +31,7 @@ defineProps<{
   align-items: center;
   justify-content: center;
   gap: 35px;
-  color: #a38c63;
+  color: var(--df-muted);
   letter-spacing: 0.18em;
   font-size: var(--df-font-meta, 13px);
 }

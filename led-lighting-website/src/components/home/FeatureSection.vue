@@ -1,224 +1,191 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import PublicAction from '@/components/common/site/PublicAction.vue'
+
 const emit = defineEmits<{ ctaClick: [] }>()
 const features = [
   {
-    title: '빛을 만드는 기술.',
+    title: '주차장',
     description:
-      '조명은 제품의 구조와 사양에서 시작됩니다. 디에프코리아의 LED 조명을 살펴보고, 필요한 공간에 맞는 제품 구성을 찾아보세요.',
-    images: ['/images/home/home-feature-1.webp', '/images/home/home-feature-2.webp'],
-    label: 'MADE FOR LIGHT',
+      '차량 동선을 따라 일자형 조명을 배치해 차로와 주차 구역 사이의 밝기 차이를 줄입니다.',
+    image: '/images/home/home-feature-2.webp',
+    alt: '차량 양쪽으로 일자형 조명이 이어지는 지하 주차장',
   },
   {
-    title: '공간에 맞는 감각.',
-    description:
-      '밝기와 색온도, 조명의 형태가 공간의 인상을 만듭니다. 제품 자료에 등록된 사양과 선택 항목을 비교하며 원하는 분위기를 계획합니다.',
-    images: ['/images/home/home-feature-3.jpg', '/images/home/home-feature-4.jpg'],
-    label: 'LIGHT & SPACE',
+    title: '생산 시설',
+    description: '천장 높이와 작업대 위치에 맞춰 빛이 퍼지는 각도와 등기구 간격을 정합니다.',
+    image: '/images/home/home-feature-1.webp',
+    alt: '생산 설비 위에 일정한 간격으로 설치된 천장 조명',
   },
   {
-    title: '선정부터 상담까지.',
-    description:
-      '설치 환경과 필요한 수량을 알려주세요. 문의 내용에 맞춰 제품 구성과 사양을 함께 확인하고, 조명 선택에 필요한 이야기를 나눕니다.',
-    images: ['/images/home/home-feature-5.webp', '/images/home/home-feature-6.webp'],
-    label: 'LET’S TALK LIGHT',
+    title: '상업 공간',
+    description: '벽과 집기의 색을 고려해 색온도를 고르고, 선형 조명으로 시선을 이끕니다.',
+    image: '/images/home/home-feature-3.jpg',
+    alt: '노란 벽을 따라 선형 조명을 늘어뜨린 실내',
   },
 ]
+const selected = ref(0)
 </script>
 <template>
-  <section class="home-features">
-    <div class="public-container">
-      <div class="features-intro">
-        <p class="section-kicker">FROM LIGHT TO LIFE</p>
-        <h2>빛에서 시작되는<br />공간의 변화.</h2>
-        <span>DF KOREA / LED LIGHTING</span>
+  <section class="home-features" aria-labelledby="features-title">
+    <div class="public-container features-layout">
+      <div class="features-heading">
+        <p class="public-eyebrow">APPLICATIONS</p>
+        <h2 id="features-title">공간별 조명 설계</h2>
       </div>
-      <article
-        v-for="(feature, index) in features"
-        :key="feature.label"
-        class="feature-row"
-        :class="{ 'feature-row--reverse': index === 1 }"
-      >
-        <div class="feature-copy">
-          <p class="section-kicker">
-            <span>0{{ index + 1 }}</span
-            >{{ feature.label }}
-          </p>
-          <h3>{{ feature.title }}</h3>
-          <p class="feature-description">{{ feature.description }}</p>
-          <PublicAction variant="text" @click="emit('ctaClick')"
-            >제품 살펴보기 <span aria-hidden="true">↗</span></PublicAction
-          >
+      <div class="feature-visual">
+        <img
+          v-for="(feature, index) in features"
+          :key="feature.image"
+          :src="feature.image"
+          :alt="feature.alt"
+          :aria-hidden="selected !== index"
+          loading="lazy"
+        />
+      </div>
+      <div class="feature-list">
+        <div v-for="(feature, index) in features" :key="feature.title" class="feature-row">
+          <h3>
+            <button
+              type="button"
+              :aria-expanded="selected === index"
+              :aria-disabled="selected === index"
+              :aria-controls="`application-${index}`"
+              @click="selected = index"
+            >
+              <span aria-hidden="true">0{{ index + 1 }}</span>
+              {{ feature.title }}
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M2 10h16" />
+                <path v-if="selected !== index" d="M10 2v16" />
+              </svg>
+            </button>
+          </h3>
+          <p :id="`application-${index}`" :hidden="selected !== index">{{ feature.description }}</p>
         </div>
-        <div class="feature-visual">
-          <div class="feature-images">
-            <img
-              v-for="(image, imageIndex) in feature.images"
-              :key="image"
-              :src="image"
-              :alt="`조명 적용 공간 참고 이미지 ${index * 2 + imageIndex + 1}`"
-              loading="lazy"
-            />
-          </div>
-          <p>LIGHT IN EVERYDAY SPACES</p>
-        </div>
-      </article>
+        <PublicAction variant="text" @click="emit('ctaClick')"
+          >제품 살펴보기 <span aria-hidden="true">↗</span></PublicAction
+        >
+      </div>
     </div>
   </section>
 </template>
 <style scoped>
 .home-features {
-  padding: 92px 0 42px;
-  background: var(--df-paper, #f0ece3);
-  color: var(--df-ink, #080906);
+  padding-block: clamp(64px, 8vw, 128px);
+  background: var(--df-ink);
+  color: white;
 }
-.section-kicker {
-  letter-spacing: 0.16em;
-  line-height: 1.6;
-  margin: 0;
-  font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
-  overflow-wrap: anywhere;
-}
-.features-intro {
-  position: relative;
-  padding-bottom: 56px;
-  border-bottom: 1px solid var(--df-line, #d5cec1);
-}
-.features-intro h2 {
-  font-size: clamp(38px, 4.3vw, 62px);
-  line-height: 1.18;
-  letter-spacing: -0.075em;
-  margin: 24px 0 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.features-intro > span {
-  position: absolute;
-  right: 0;
-  bottom: 60px;
-  letter-spacing: 0.13em;
-  font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
-}
-.feature-row {
+.features-layout {
   display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  align-items: center;
-  gap: clamp(45px, 7vw, 110px);
-  padding: 74px 0;
-  border-bottom: 1px solid var(--df-line, #d5cec1);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: clamp(30px, 3.5vw, 56px) clamp(44px, 6vw, 100px);
 }
-.feature-row:last-child {
-  border-bottom: 0;
+.features-heading .public-eyebrow {
+  color: #a8c1ff;
 }
-.feature-row--reverse {
-  grid-template-columns: 1.15fr 0.85fr;
-}
-.feature-row--reverse .feature-copy {
-  order: 2;
-}
-.feature-row--reverse .feature-visual {
-  order: 1;
-}
-.feature-copy > .section-kicker {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.feature-copy > .section-kicker > span {
-  font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
-}
-.feature-copy h3 {
-  font-size: clamp(28px, 3vw, 42px);
-  letter-spacing: -0.065em;
-  line-height: 1.25;
-  margin: 26px 0 20px;
+.features-heading h2 {
+  margin-top: 16px;
+  font-size: clamp(32px, 3.4vw, 60px);
+  line-height: 1.24;
   font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.feature-description {
-  line-height: 2;
-  letter-spacing: -0.03em;
-  max-width: 355px;
-  margin: 0 0 25px;
-  font-size: var(--df-font-body, 16px);
-  font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted, #625f50);
-  overflow-wrap: anywhere;
-}
-.feature-copy :deep(.public-action) {
-  font-size: var(--df-font-control, 16px);
-  font-weight: var(--df-weight-control, 600);
+  letter-spacing: -0.055em;
 }
 .feature-visual {
-  min-width: 0;
+  grid-area: 1/1/3/2;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(430px, 35vw, 560px);
 }
-.feature-images {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 14px;
-}
-.feature-images img {
+.feature-visual img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  aspect-ratio: 3/4;
+  height: 100%;
   object-fit: cover;
-  filter: saturate(0.78);
+  opacity: 0;
 }
-.feature-images img + img {
-  margin-top: 42px;
+.feature-visual img[aria-hidden='false'] {
+  opacity: 1;
+  z-index: 1;
 }
-.feature-visual > p {
-  letter-spacing: 0.16em;
-  margin: 18px 0 0;
-  font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+@media (prefers-reduced-motion: no-preference) {
+  .feature-visual img {
+    transition: opacity 0.45s ease;
+  }
+}
+.feature-row {
+  border-top: 1px solid #ffffff38;
+}
+.feature-row button {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 0;
+  width: 100%;
+  color: #c1ccdc;
+  font-size: clamp(20px, 1.8vw, 29px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+}
+.feature-row button[aria-expanded='true'],
+.feature-row button:hover {
+  color: white;
+}
+.feature-row button[aria-expanded='true'] {
+  cursor: default;
+}
+.feature-row button span {
+  width: 18px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #a8c1ff;
+}
+.feature-row button svg {
+  margin-left: auto;
+}
+.feature-row p {
+  margin: -6px 0 26px 42px;
+  color: #c1ccdc;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
-@media (max-width: 700px) {
-  .home-features {
-    padding: 61px 0 10px;
+.feature-list :deep(.public-action) {
+  margin-top: 24px;
+  color: white;
+  border-bottom-color: #ffffff80;
+}
+.feature-list :deep(.public-action:hover) {
+  color: #a8c1ff;
+}
+@media (max-width: 820px) {
+  .features-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 24px;
   }
-  .features-intro {
-    padding-bottom: 36px;
+  .feature-visual {
+    grid-area: auto;
+    min-height: 0;
+    aspect-ratio: 1.62;
   }
-  .features-intro h2 {
-    font-size: 38px;
-    margin-top: 20px;
+  .feature-row button {
+    padding-block: 16px;
   }
-  .features-intro > span {
-    display: none;
-  }
-  .feature-row,
-  .feature-row--reverse {
-    grid-template-columns: 1fr;
-    gap: 31px;
-    padding: 44px 0;
-  }
-  .feature-row--reverse .feature-copy,
-  .feature-row--reverse .feature-visual {
-    order: initial;
-  }
-  .feature-copy h3 {
-    font-size: 30px;
-    margin: 21px 0 17px;
-  }
-  .feature-description {
-    margin-bottom: 18px;
-    max-width: none;
-  }
-  .feature-images {
-    gap: 10px;
-  }
-  .feature-images img + img {
-    margin-top: 27px;
-  }
-  .feature-visual > p {
-    margin-top: 14px;
+  .feature-list :deep(.public-action) {
+    margin-top: 16px;
   }
 }
 </style>

@@ -2,6 +2,7 @@ import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createRouter, createMemoryHistory, RouterLink } from 'vue-router'
 import TheNavigation from './TheNavigation.vue'
+import TheFooter from './TheFooter.vue'
 
 const wrappers: VueWrapper[] = []
 const originalWidth = window.innerWidth
@@ -71,6 +72,50 @@ describe('public navigation', () => {
     )
     await flushPromises()
     expect(wrapper.get('[data-site-header]').attributes('data-tone')).toBe('ink')
+  })
+  it('keeps the home header readable while scrolling and using the full menu', async () => {
+    const hero = document.createElement('section')
+    hero.dataset.lightHero = ''
+    document.body.append(hero)
+    vi.spyOn(hero, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: 800 } as DOMRect)
+    const { wrapper } = await setup()
+    const header = wrapper.get('[data-site-header]')
+    expect(header.attributes('data-tone')).toBe('ink')
+    expect(wrapper.get('.public-nav__kinda').attributes('href')).toBe(
+      'https://kinda.dfkorealed.com/',
+    )
+    const toggle = wrapper.get('[data-menu-toggle]')
+    await toggle.trigger('click')
+    expect(header.attributes('data-tone')).toBe('paper')
+    expect(wrapper.get('.public-nav__secondary a').attributes('href')).toBe('/about#history')
+    await toggle.trigger('click')
+    expect(header.attributes('data-tone')).toBe('ink')
+    vi.stubGlobal('scrollY', 100)
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(header.attributes('data-tone')).toBe('paper')
+    vi.stubGlobal('scrollY', 0)
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(header.attributes('data-tone')).toBe('ink')
+  })
+  it('retains company details, all menu routes and external links in the footer', async () => {
+    const { router } = await setup('/about')
+    const footer = mount(TheFooter, {
+      global: { plugins: [router], stubs: { NuxtLink: RouterLink } },
+    })
+    wrappers.push(footer)
+    expect(footer.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      '/',
+      '/about',
+      '/products',
+      '/certificates',
+      '/blog',
+      '/about#history',
+      'https://blog.naver.com/kknkju',
+      'https://kinda.dfkorealed.com/',
+    ])
+    expect(footer.text()).toContain('032-551-2954')
   })
   it('keeps the four real routes and marks a detail page parent current', async () => {
     const { wrapper } = await setup('/products/example')

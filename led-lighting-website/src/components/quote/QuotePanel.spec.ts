@@ -28,11 +28,8 @@ vi.mock('@/composables/useQuoteDraft', async () => {
 })
 const { draft } = useQuoteDraft()
 function render(mobile = false) {
-  vi.stubGlobal('matchMedia', () => ({
-    matches: mobile,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }))
+  const media = Object.assign(new EventTarget(), { matches: mobile })
+  vi.stubGlobal('matchMedia', () => media)
   const background = document.createElement('main')
   const host = document.createElement('div')
   host.id = 'quote-widget'
@@ -52,7 +49,7 @@ function render(mobile = false) {
       },
     },
   })
-  return { wrapper, background }
+  return { wrapper, background, media }
 }
 beforeEach(() => {
   vi.clearAllMocks()
@@ -64,42 +61,102 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 describe('product-first quote panel', () => {
-  it.each([false, true])(
-    'confines focus to the quote dialog and releases it on escape, mobile %s',
-    async (mobile) => {
-      const { wrapper, background } = render(mobile)
-      draft.open = true
-      await flushPromises()
-      expect(actions.restore).toHaveBeenCalledOnce()
-      expect(wrapper.get('[role="dialog"]').attributes('aria-modal')).toBe('true')
-      expect(document.body.style.overflow).toBe('hidden')
-      expect(background.inert).toBe(true)
-      expect(wrapper.find('.bottom').exists()).toBe(mobile)
-      expect(wrapper.find('aside').exists()).toBe(!mobile)
-      expect(wrapper.find('.q-backdrop').exists()).toBe(!mobile)
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-      await nextTick()
-      expect(draft.open).toBe(false)
-      expect(background.inert).toBe(false)
-      expect(document.body.style.overflow).toBe('')
-      wrapper.unmount()
-    },
-  )
-  it('returns to the page from the desktop backdrop without resetting the draft', async () => {
+  it('keeps the page interactive while the desktop badge is open and restores the draft', async () => {
     const { wrapper, background } = render()
     draft.open = true
     draft.step = 2
     await flushPromises()
-    await wrapper.get('.q-backdrop').trigger('click')
-    expect(draft.open).toBe(false)
-    expect(draft.step).toBe(2)
+    expect(actions.restore).toHaveBeenCalledOnce()
+    expect(wrapper.get('[role="dialog"]').attributes('aria-modal')).toBeUndefined()
+    expect(wrapper.find('.q-backdrop').exists()).toBe(false)
+    expect(document.body.style.overflow).toBe('')
     expect(background.inert).toBe(false)
+    expect(wrapper.find('.basket').exists()).toBe(true)
+    expect(wrapper.find('aside').exists()).toBe(false)
+    background.click()
+    background.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true })
+    document.dispatchEvent(tab)
+    expect(tab.defaultPrevented).toBe(false)
+    expect(draft.open).toBe(true)
+    await wrapper.get('.q-size-toggle').trigger('click')
+    expect(wrapper.get('.q-size-toggle').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('aside').exists()).toBe(true)
+    expect(wrapper.find('.bottom').exists()).toBe(false)
+    await wrapper.get('.q-close').trigger('click')
+    expect(draft.open).toBe(false)
+    draft.open = true
+    await flushPromises()
+    expect(draft.step).toBe(2)
+    expect(wrapper.find('aside').exists()).toBe(true)
+    await wrapper.get('.q-size-toggle').trigger('click')
+    expect(wrapper.find('.bottom').exists()).toBe(true)
+    await wrapper.get('.q-close').trigger('keydown', { key: 'Escape' })
+    expect(draft.open).toBe(false)
+    wrapper.unmount()
+  })
+  it('keeps mobile full screen and restores the page on Escape', async () => {
+    const { wrapper, background } = render(true)
+    draft.open = true
+    await flushPromises()
+    expect(wrapper.get('[role="dialog"]').attributes('aria-modal')).toBe('true')
+    expect(document.body.style.overflow).toBe('hidden')
+    expect(background.inert).toBe(true)
+    expect(wrapper.find('.q-size-toggle').exists()).toBe(false)
+    expect(wrapper.find('.bottom').exists()).toBe(true)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(draft.open).toBe(false)
+    expect(background.inert).toBe(false)
+    expect(document.body.style.overflow).toBe('')
+    wrapper.unmount()
+  })
+  it('unlocks the page on desktop resize and keeps the chosen panel size', async () => {
+    const { wrapper, background, media } = render()
+    draft.open = true
+    await flushPromises()
+    await wrapper.get('.q-size-toggle').trigger('click')
+    media.matches = true
+    media.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(background.inert).toBe(true)
+    expect(wrapper.find('.basket').exists()).toBe(true)
+    media.matches = false
+    media.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(document.body.style.overflow).toBe('')
+    expect(background.inert).toBe(false)
+    expect(wrapper.find('aside').exists()).toBe(true)
+    wrapper.unmount()
+  })
+  it('announces product detail additions and opens the compact cart only on request', async () => {
+    const { wrapper } = render()
+    draft.open = true
+    await flushPromises()
+    draft.items.push({
+      clientId: 'item-1',
+      kind: 'catalog',
+      quantity: 2,
+      options: [],
+      certifications: [],
+      attachmentIds: [],
+    })
+    draft.showCart = true
+    await flushPromises()
+    expect(wrapper.find('dialog').exists()).toBe(false)
+    expect(wrapper.get('.toast').text()).toContain('담았습니다')
+    await wrapper.get('.basket').trigger('click')
+    expect(wrapper.get('dialog .total').text()).toContain('2개')
+    await wrapper.get('dialog .primary').trigger('click')
+    expect(actions.next).toHaveBeenCalledOnce()
+    expect(wrapper.find('dialog').exists()).toBe(false)
     wrapper.unmount()
   })
   it('allows product selection before consent and checks company fields before verification', async () => {
     const { wrapper } = render()
     draft.open = true
     await nextTick()
+    await wrapper.get('.q-size-toggle').trigger('click')
     expect(wrapper.get('aside .primary').attributes('disabled')).toBeDefined()
     draft.items.push({
       clientId: 'item-1',

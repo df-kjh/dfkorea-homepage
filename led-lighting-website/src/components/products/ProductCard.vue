@@ -55,7 +55,7 @@ function handleClick(event: MouseEvent) {
 <style scoped>
 .df-product-card {
   display: block;
-  color: #25251f;
+  color: var(--df-ink);
   min-width: 0;
 }
 .df-product-card__image {
@@ -64,18 +64,19 @@ function handleClick(event: MouseEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--df-surface);
   overflow: hidden;
 }
 .df-product-card__image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 24px;
+  padding: 16px;
+  mix-blend-mode: multiply;
   transition: transform 0.35s;
 }
 .df-product-card:hover img {
-  transform: scale(1.035);
+  transform: scale(1.03);
 }
 .df-product-card__badges {
   position: absolute;
@@ -92,16 +93,25 @@ function handleClick(event: MouseEvent) {
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid #ddd4c4;
+  border: 1px solid var(--df-line);
   border-radius: 50%;
   font-size: 19px;
+}
+.df-product-card:hover .df-product-card__arrow {
+  background: var(--df-accent);
+  color: white;
+  border-color: transparent;
+}
+.df-product-card__badges > :deep(div) {
+  background: var(--df-ink);
+  border-radius: 2px;
 }
 .df-product-card__copy {
   padding-top: 22px;
 }
 .df-product-card__category {
   font-size: var(--df-font-label, 14px);
-  color: #706353;
+  color: var(--df-accent);
   overflow-wrap: anywhere;
   margin-bottom: 10px;
 }
@@ -114,7 +124,7 @@ function handleClick(event: MouseEvent) {
 }
 .df-product-card__model {
   font-size: var(--df-font-meta, 13px);
-  color: #72695b;
+  color: var(--df-muted);
   margin-top: 12px;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -123,34 +133,34 @@ function handleClick(event: MouseEvent) {
   margin-top: 10px;
   font-size: var(--df-font-body, 16px);
   font-weight: 600;
-  color: #62513c;
+  color: var(--df-muted);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
 .df-product-card__selection {
   margin-top: 10px;
   font-size: var(--df-font-meta, 13px);
-  color: #72695b;
+  color: var(--df-muted);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 .df-product-card__spec {
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: #625a4d;
+  color: var(--df-muted);
   overflow-wrap: anywhere;
   margin-top: 8px;
   line-height: 1.8;
 }
 .df-product-card__certs {
   font-size: var(--df-font-meta, 13px);
-  color: #706451;
+  color: var(--df-muted);
   overflow-wrap: anywhere;
   margin-top: 8px;
   line-height: 1.7;
 }
 .df-product-card:focus-visible {
-  outline: 2px solid #9b793f;
+  outline: 2px solid var(--df-accent);
   outline-offset: 6px;
 }
 @media (max-width: 640px) {

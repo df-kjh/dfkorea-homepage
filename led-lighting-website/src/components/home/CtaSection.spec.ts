@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import CtaSection from './CtaSection.vue'
 
 const boundary = vi.hoisted(() => ({ open: vi.fn(), success: vi.fn(), error: vi.fn() }))
@@ -8,26 +8,24 @@ vi.mock('@/composables/useToast', () => ({
   useToast: () => ({ success: boundary.success, error: boundary.error }),
 }))
 
-it('opens an accessible contact dialog and returns to the original CTA on Escape', async () => {
-  const cta = mount(CtaSection, { attachTo: document.body })
-  const opener = cta.get('[data-contact-open]')
-  await opener.trigger('click')
-  const dialog = cta.get('dialog')
-  expect(dialog.attributes('aria-labelledby')).toBeTruthy()
-  expect((dialog.element as HTMLDialogElement).open).toBe(true)
-  await dialog.trigger('cancel')
-  await flushPromises()
-  expect((dialog.element as HTMLDialogElement).open).toBe(false)
-  expect(document.activeElement).toBe(opener.element)
+afterEach(() => vi.unstubAllGlobals())
+
+it('opens the existing quote controller directly with its visible trigger', async () => {
+  const cta = mount(CtaSection)
+  expect(cta.find('dialog').exists()).toBe(false)
+  const trigger = cta.get('[data-contact-quote]')
+  await trigger.trigger('click')
+  expect(boundary.open).toHaveBeenCalledWith(expect.objectContaining({ target: trigger.element }))
   cta.unmount()
 })
 
-it('uses the existing quote controller and the company mail from the real footer', async () => {
-  const cta = mount(CtaSection, { attachTo: document.body })
-  await cta.get('[data-contact-open]').trigger('click')
-  expect(cta.text()).toContain('kymkjh2002@dfkorealed.com')
-  await cta.get('[data-contact-quote]').trigger('click')
-  expect(boundary.open).toHaveBeenCalledOnce()
-  expect((cta.get('dialog').element as HTMLDialogElement).open).toBe(false)
+it('copies the visible company contact details on desktop', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('navigator', { userAgent: 'desktop', clipboard: { writeText } })
+  const cta = mount(CtaSection)
+  for (const contact of cta.findAll('.contact-options button')) await contact.trigger('click')
+  await flushPromises()
+  expect(writeText.mock.calls).toEqual([['032-528-2953'], ['kymkjh2002@dfkorealed.com']])
+  expect(boundary.success).toHaveBeenCalledTimes(2)
   cta.unmount()
 })

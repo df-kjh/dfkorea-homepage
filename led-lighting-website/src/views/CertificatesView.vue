@@ -33,8 +33,9 @@ onMounted(fetchCertificates)
 <template>
   <div class="certificates-page">
     <PublicPageHeader
-      :title="'빛을 만드는\n기준과 기록.'"
-      :description="'디에프코리아의 등록 인증 자료를 살펴보세요.\n구분별로 문서를 선택해 원본 PDF를 확인할 수 있습니다.'"
+      label="Certificates"
+      title="인증 자료"
+      description="인증 종류를 선택하면 등록된 인증서 원본을 PDF로 확인할 수 있습니다."
     />
     <section class="public-container certificate-collection" aria-label="인증 구분별 자료">
       <div v-if="loading" class="public-status" role="status">
@@ -62,7 +63,7 @@ onMounted(fetchCertificates)
             class="certificate-category"
             data-certificate-category
             ><div class="certificate-category__top">
-              <span>0{{ index + 1 }}</span
+              <span>{{ String(index + 1).padStart(2, '0') }}</span
               ><span aria-hidden="true">↗</span>
             </div>
             <svg class="certificate-category__document" viewBox="0 0 48 58" aria-hidden="true">
@@ -86,7 +87,7 @@ onMounted(fetchCertificates)
 </template>
 <style scoped>
 .certificates-page {
-  background: var(--df-paper, #f0ece3);
+  background: var(--df-paper);
   min-height: 70vh;
 }
 .certificate-collection {
@@ -105,13 +106,13 @@ onMounted(fetchCertificates)
   margin: 0;
   line-height: 1.6;
   font-size: var(--df-font-label, 14px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .certificate-collection__rail > span {
   font-family: inherit;
   letter-spacing: 0.13em;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   overflow-wrap: anywhere;
 }
 .certificate-category-grid {
@@ -124,17 +125,17 @@ onMounted(fetchCertificates)
   min-width: 0;
   min-height: 281px;
   padding: 24px 28px;
-  color: #34452a;
-  background: #e7e8dc;
-  border: 1px solid #969f8033;
+  color: var(--df-ink);
+  background: var(--df-surface);
+  border: 1px solid var(--df-line);
   text-decoration: none;
   transition:
     background-color 0.2s,
     border-color 0.2s;
 }
 .certificate-category:hover {
-  background: #e0e3d2;
-  border-color: #929e7280;
+  background: #eef3ff;
+  border-color: var(--df-accent);
   opacity: 1;
 }
 .certificate-category__top {
@@ -144,7 +145,7 @@ onMounted(fetchCertificates)
   font-family: inherit;
   letter-spacing: 0.1em;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .certificate-category__top > span:last-child {
   font-size: 20px;
@@ -155,7 +156,7 @@ onMounted(fetchCertificates)
   width: 41px;
   height: 50px;
   margin: 26px 0 31px;
-  color: #87956f;
+  color: var(--df-accent);
 }
 .certificate-category h2 {
   margin: 0;
@@ -172,7 +173,7 @@ onMounted(fetchCertificates)
   margin: 16px 0 0;
   line-height: 1.7;
   font-size: var(--df-font-label, 14px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
   flex-wrap: wrap;
 }
 .certificate-category > p > span {
@@ -183,7 +184,7 @@ onMounted(fetchCertificates)
   margin: 24px 0 0;
   line-height: 1.8;
   font-size: var(--df-font-meta, 13px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 @media (max-width: 1000px) {
   .certificate-category-grid {

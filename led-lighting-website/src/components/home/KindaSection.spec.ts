@@ -101,6 +101,8 @@ describe('home Kinda introduction', () => {
     expect(home.findAll('.lamp.is-selected')).toHaveLength(6)
     await slider.setValue('20')
     expect(home.get('#demo-feedback').attributes('hidden')).toBeDefined()
+    await home.get('#demo-tab-history').trigger('click')
+    expect(home.get('#demo-history').text()).toContain('서측 주차구역 · 밝기 100%')
     expect(boundary.getFeatured).toHaveBeenCalledTimes(1)
   })
 })

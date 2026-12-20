@@ -9,8 +9,7 @@ const individual = computed(() => props.option === '개별디밍')
 const dimming = computed(() => individual.value || props.option === '그룹디밍')
 const lampCount = computed(() => (individual.value ? 6 : 3))
 const status = computed(() => {
-  if (emergency.value)
-    return emergencyOn.value ? '비상 전원 · 상시 점등' : '비상 전원 전환 대기'
+  if (emergency.value) return emergencyOn.value ? '비상 전원 · 상시 점등' : '비상 전원 전환 대기'
   if (individual.value) return '1·3·5번 조명 개별 제어 · 2·4·6번 꺼짐'
   if (dimming.value) return '한 줄의 세 조명 · 같은 밝기로 함께 제어'
   if (props.option === '센서') return '감지 구역의 조명 점등 예시'
@@ -103,13 +102,13 @@ onBeforeUnmount(() => {
   gap: 44px 26px;
   padding: 60px 24px;
   margin-block: 24px 18px;
-  border-block: 1px solid #66725b55;
+  border-block: 1px solid var(--detail-divider, #66725b55);
 }
 .control-simulation__lamp {
   display: block;
   height: 15px;
-  border: 1px solid #748264;
-  background: #303b2a;
+  border: 1px solid var(--detail-divider, #748264);
+  background: var(--df-text, #303b2a);
   border-radius: 3px;
 }
 .control-simulation__lamp.is-on {
@@ -136,7 +135,7 @@ onBeforeUnmount(() => {
   }
 }
 .control-simulation__status {
-  color: #c5cdb7;
+  color: var(--detail-subtle, #c5cdb7);
   font-size: 13px;
   line-height: 1.7;
 }

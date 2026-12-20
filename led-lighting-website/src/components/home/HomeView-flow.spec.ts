@@ -55,3 +55,18 @@ it('does not publish an error toast from a featured request after leaving home',
   expect(boundary.error).not.toHaveBeenCalled()
   log.mockRestore()
 })
+
+it('routes the space guide to the catalog and featured products to the selected detail', async () => {
+  const product = { id: 'featured-1' }
+  boundary.getFeatured.mockResolvedValue({ data: [product] })
+  const home = await renderHome()
+  await flushPromises()
+  const push = vi.spyOn(home.vm.$router, 'push')
+  home.getComponent({ name: 'FeatureSection' }).vm.$emit('ctaClick')
+  expect(push).toHaveBeenCalledWith('/products')
+  const carousel = home.getComponent({ name: 'ProductCarousel' })
+  expect(carousel.props('products')).toEqual([product])
+  carousel.vm.$emit('productClick', product)
+  expect(push).toHaveBeenCalledWith('/products/featured-1')
+  home.unmount()
+})

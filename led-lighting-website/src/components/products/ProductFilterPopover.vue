@@ -194,7 +194,7 @@ onBeforeUnmount(() => {
 .product-filter-trigger {
   min-width: 106px;
   height: 50px;
-  border-color: #cbbca2;
+  border-color: var(--df-line);
   font-size: var(--df-font-control, 16px);
   font-weight: var(--df-weight-control, 600);
 }
@@ -208,8 +208,8 @@ onBeforeUnmount(() => {
   height: 22px;
   padding-inline: 6px;
   border-radius: 999px;
-  background: #4c412e;
-  color: #f6f1e7;
+  background: var(--df-ink);
+  color: var(--df-paper);
   font-size: var(--df-font-meta, 13px);
 }
 .product-filter-panel {
@@ -223,10 +223,10 @@ onBeforeUnmount(() => {
   padding: 20px 20px 0;
   box-sizing: border-box;
   overscroll-behavior: contain;
-  border: 1px solid #d4c5ab;
+  border: 1px solid var(--df-line);
   border-radius: 4px;
-  background: #f6f1e7;
-  box-shadow: 0 20px 55px rgb(48 38 19 / 16%);
+  background: var(--df-paper);
+  box-shadow: 0 20px 55px rgb(16 26 42 / 12%);
 }
 .product-filter-panel__header {
   display: flex;
@@ -236,13 +236,13 @@ onBeforeUnmount(() => {
   gap: 16px;
 }
 .product-filter-panel__header h2 {
-  color: #342c20;
+  color: var(--df-ink);
   font-size: 18px;
   font-weight: 700;
 }
 .product-filter-panel__header p {
   margin-top: 4px;
-  color: #746044;
+  color: var(--df-muted);
   line-height: 1.7;
   overflow-wrap: anywhere;
   font-size: var(--df-font-label, 14px);
@@ -254,10 +254,10 @@ onBeforeUnmount(() => {
   height: 36px;
   flex: none;
   border-radius: 9px;
-  color: #827154;
+  color: var(--df-muted);
 }
 .product-filter-panel__header button:focus-visible {
-  outline: 3px solid #a98954;
+  outline: 3px solid var(--df-accent);
 }
 .product-filter-panel__actions {
   position: sticky;
@@ -267,19 +267,19 @@ onBeforeUnmount(() => {
   gap: 8px;
   margin: 14px -20px 0;
   padding: 14px 20px 20px;
-  border-top: 1px solid #ded1ba;
-  background: #f6f1e7;
+  border-top: 1px solid var(--df-line);
+  background: var(--df-paper);
 }
 .product-filter-panel :deep(.q-filter-row > details),
 .product-filter-panel :deep(fieldset) {
-  border-color: #d4c4a8;
+  border-color: var(--df-line);
   background: transparent;
 }
 .product-filter-panel :deep(.q-filters) {
-  color: #675235;
+  color: var(--df-muted);
 }
 .product-filter-panel :deep(input) {
-  accent-color: #8d703f;
+  accent-color: var(--df-accent);
 }
 .product-filter-panel__apply {
   flex: 1;

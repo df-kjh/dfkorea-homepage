@@ -2,8 +2,6 @@
   <div class="home-page">
     <!-- Hero Section -->
     <HeroSection
-      title="빛의 새로운 흐름."
-      :subtitle="'빛을 만드는 기술. 공간을 바꾸는 감각.\nDF KOREA의 LED 조명으로 시작됩니다.'"
       @primary-click="router.push('/products')"
       @secondary-click="router.push('/about')"
     />
@@ -48,7 +46,6 @@
 
     <KindaSection />
 
-    <!-- CTA Section (기존 Contact Dialog 유지) -->
     <CtaSection company-email="kymkjh2002@dfkorealed.com" />
   </div>
 </template>
@@ -116,8 +113,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .home-page {
   min-height: 100vh;
-  background: var(--df-paper, #f0ece3);
-  color: var(--df-ink, #080906);
+  background: var(--df-paper, #fff);
+  color: var(--df-ink, #101a2a);
 }
 .featured-error {
   padding-block: 110px;
@@ -128,7 +125,7 @@ onBeforeUnmount(() => {
   margin: 20px 0;
 }
 .featured-error > p:not(.public-eyebrow) {
-  color: #777565;
+  color: var(--df-muted);
   font-size: 14px;
   line-height: 1.8;
 }

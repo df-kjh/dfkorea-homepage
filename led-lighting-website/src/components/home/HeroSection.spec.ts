@@ -1,51 +1,47 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import HeroSection from './HeroSection.vue'
-import { mountLightField } from './liquid-light/light-field'
 
-vi.mock('./liquid-light/light-field', () => ({
-  mountLightField: vi.fn(() => ({ dispose: vi.fn() })),
-}))
-
-describe('Liquid Light Hero integration', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-    vi.clearAllMocks()
+describe('DF Korea film hero', () => {
+  const mountHero = () => mount(HeroSection)
+  beforeEach(() => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList)
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   })
-  const mountHero = () =>
-    mount(HeroSection, {
-      props: {
-        title: '빛의 새로운 흐름.',
-        subtitle: '빛을 만드는 기술. 공간을 바꾸는 감각.',
-        primaryButtonText: '제품 보기',
-        secondaryButtonText: '회사 소개',
-      },
-      global: { stubs: { HangingBulbScene: true, NuxtLink: { template: '<a><slot /></a>' } } },
-    })
-
-  it('keeps one accessible heading and routes the original two home actions', async () => {
+  afterEach(() => vi.restoreAllMocks())
+  it('loads the introduction only when requested and keeps both route actions', async () => {
     const wrapper = mountHero()
     expect(wrapper.findAll('h1')).toHaveLength(1)
-    expect(wrapper.get('h1').attributes('aria-label')).toBe('빛의 새로운 흐름.')
-    const actions = wrapper.get('[data-test="hero-actions"]').findAll('button')
-    await actions[0]!.trigger('click')
-    await actions[1]!.trigger('click')
-    expect(wrapper.emitted('primaryClick')).toEqual([[]])
-    expect(wrapper.emitted('secondaryClick')).toEqual([[]])
+    const bg = wrapper.get('.hero-video').element as HTMLVideoElement
+    const film = wrapper.get('dialog video').element as HTMLVideoElement
+    expect(bg.muted).toBe(true)
+    expect(film.preload).toBe('none')
+    expect(film.src).toContain('dfk-brand-film.mp4')
+    expect(film.controls).toBe(true)
+    await wrapper.get('.products').trigger('click')
+    expect(wrapper.emitted('primaryClick')).toHaveLength(1)
+    await wrapper.get('.watch').trigger('click')
+    expect(wrapper.get('dialog').element.open).toBe(true)
+    expect(vi.mocked(film.play).mock.contexts).toContain(film)
+    await wrapper.get('.film-links button').trigger('click')
+    expect(wrapper.emitted('secondaryClick')).toHaveLength(1)
     wrapper.unmount()
   })
-
-  it('mounts the field against actual hero/canvas/control refs and disposes on SPA unmount', () => {
+  it('respects reduced motion, permits manual playback and loops the scene controls', async () => {
+    vi.mocked(window.matchMedia).mockReturnValue({ matches: true } as MediaQueryList)
     const wrapper = mountHero()
-    expect(mountLightField).toHaveBeenCalledOnce()
-    expect(vi.mocked(mountLightField).mock.calls[0]![0]).toMatchObject({
-      hero: wrapper.get('[data-light-hero]').element,
-      canvas: wrapper.get('[data-light-canvas]').element,
-      control: wrapper.get('[data-motion-control]').element,
-    })
-    const controller = vi.mocked(mountLightField).mock.results[0]!.value
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    await wrapper.get('[data-motion-control]').trigger('click')
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce()
+    await wrapper.get('[aria-label="이전 장면"]').trigger('click')
+    expect(wrapper.get('.number').text()).toBe('03')
+    await wrapper.get('[aria-label="다음 장면"]').trigger('click')
+    expect(wrapper.get('.number').text()).toBe('01')
+    await wrapper.get('.hero-video').trigger('error')
+    expect(wrapper.find('.reel').exists()).toBe(false)
+    expect(wrapper.find('.watch').exists()).toBe(true)
     wrapper.unmount()
-    expect(controller.dispose).toHaveBeenCalledOnce()
   })
 
   it.each([false, true])('retains discover scrolling with reduced-motion=%s', async (reduced) => {

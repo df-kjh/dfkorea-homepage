@@ -1,18 +1,16 @@
 #quote-widget {
-  --ink: #19221e;
-  --green: #20392f;
-  --muted: #666e69;
-  --line: #dfe2dc;
-  --paper: #f8f8f5;
-  --gold: #efcf90;
-  --soft: #f3f4f0;
+  --ink: #101a2a;
+  --accent: #245bff;
+  --muted: #5a687c;
+  --line: #dce2eb;
+  --paper: #f5f7fb;
+  --soft: #edf2fa;
 }
 #quote-widget * {
   box-sizing: border-box;
 }
 #quote-widget {
   margin: 0;
-  background: var(--paper);
   font: 16px/1.48 var(--font-family-sans);
   color: var(--ink);
   letter-spacing: -0.025em;
@@ -86,7 +84,7 @@
   transform: scale(0.98);
 }
 #quote-widget :focus-visible {
-  outline: 3px solid #b58330;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 #quote-widget h1:focus,
@@ -146,25 +144,14 @@
 #quote-widget .brand {
   font-size: 19px;
   font-weight: 720;
-  gap: 15px;
-  letter-spacing: -0.05em;
-}
-#quote-widget .brand img {
-  width: 78px;
-  margin-left: -9px;
-  filter: grayscale(1) contrast(4);
-  mix-blend-mode: multiply;
-}
-#quote-widget .brand span {
-  border-left: 1px solid var(--line);
-  padding-left: 17px;
-  line-height: 1.2;
+  gap: 9px;
+  letter-spacing: -0.04em;
 }
 #quote-widget nav {
   gap: 16px;
 }
 #quote-widget nav button {
-  color: #777e79;
+  color: #657286;
   font-size: 15px;
   font-weight: 550;
   gap: 8px;
@@ -179,21 +166,21 @@
 #quote-widget nav b {
   height: 26px;
   width: 26px;
-  background: #f1f2ef;
+  background: var(--soft);
   border-radius: 50%;
   font-size: 14px;
 }
 #quote-widget nav .now,
 #quote-widget nav .passed {
-  color: var(--green);
+  color: var(--accent);
   font-weight: 720;
 }
 #quote-widget nav .now b {
-  background: var(--green);
+  background: var(--accent);
   color: white;
 }
 #quote-widget nav .passed b {
-  background: #e0ebe3;
+  background: #e6edff;
 }
 #quote-widget nav svg {
   width: 16px;
@@ -213,7 +200,7 @@
 #quote-widget .edit,
 #quote-widget .ref button {
   font-size: 14px;
-  color: #505c54;
+  color: #435269;
   gap: 6px;
 }
 #quote-widget .guide button {
@@ -235,7 +222,7 @@
 }
 #quote-widget .intro {
   font-size: 17px;
-  color: #626a65;
+  color: var(--muted);
   margin: 10px 0 28px;
 }
 #quote-widget .searchrow {
@@ -245,7 +232,7 @@
 #quote-widget .filter,
 #quote-widget .secondary {
   background: white;
-  border: 1px solid #d8ddd7;
+  border: 1px solid var(--line);
   border-radius: 12px;
   height: 54px;
   padding: 0 18px;
@@ -254,7 +241,7 @@
   flex: 1;
   min-width: 0;
   gap: 12px;
-  color: #606962;
+  color: var(--muted);
 }
 #quote-widget .search input {
   border: none;
@@ -267,11 +254,11 @@
   background: none;
 }
 #quote-widget .search:focus-within {
-  border-color: var(--green);
-  box-shadow: 0 0 0 2px #20392f20;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #245bff20;
 }
 #quote-widget ::placeholder {
-  color: #848b86;
+  color: #717e91;
   font-weight: 400;
 }
 #quote-widget .tabs {
@@ -288,20 +275,20 @@
   padding: 0 18px;
   height: 39px;
   border-radius: 30px;
-  color: #505952;
+  color: #42526b;
   font-weight: 550;
 }
 #quote-widget .tabs [aria-pressed='true'],
 #quote-widget .filter.active {
   color: #fff;
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 #quote-widget .tabs button:hover,
 #quote-widget .filter:hover,
 #quote-widget .secondary:hover,
 #quote-widget .choices label:hover {
-  border-color: var(--green);
+  border-color: var(--accent);
 }
 #quote-widget .filterline {
   margin: -4px 0 18px;
@@ -328,7 +315,7 @@
   display: block;
   position: relative;
   overflow: hidden;
-  background: #f0f1ee;
+  background: #eef1f6;
   aspect-ratio: 1.59;
 }
 #quote-widget .visual img,
@@ -347,7 +334,7 @@
   top: 13px;
   font-weight: 650;
   color: #fff;
-  background: var(--green);
+  background: var(--accent);
   padding: 4px 9px;
   font-size: 12px;
   gap: 3px;
@@ -391,20 +378,20 @@
     transform: translateY(-2px);
     box-shadow:
       0 7px 20px #172e2112,
-      0 0 0 1px #bdc6bc;
+      0 0 0 1px #a6b9e4;
   }
   #quote-widget .product:hover img {
     transform: scale(1.04);
   }
   #quote-widget .product:hover .add {
-    background: var(--green);
+    background: var(--accent);
     color: white;
   }
   #quote-widget .help:hover {
-    background: #f3e6c8;
+    background: #dce6ff;
   }
   #quote-widget .primary:hover:not(:disabled) {
-    background: #315644;
+    background: #1748e3;
   }
 }
 #quote-widget aside {
@@ -439,10 +426,10 @@
   min-width: 24px;
   text-align: center;
   font-style: normal;
-  background: #f7e3b8;
+  background: #e4ebff;
   border-radius: 8px;
   padding: 2px 6px;
-  color: #574222;
+  color: var(--accent);
 }
 #quote-widget .items {
   max-height: 46vh;
@@ -453,7 +440,7 @@
   padding: 21px 0;
 }
 #quote-widget .items article + article {
-  border-top: 1px solid #eaece8;
+  border-top: 1px solid var(--line);
 }
 #quote-widget .itemtop {
   gap: 13px;
@@ -461,7 +448,7 @@
 #quote-widget .thumb {
   width: 66px;
   height: 60px;
-  background: #f3f4f2;
+  background: var(--soft);
   flex: none;
   border-radius: 10px;
   display: grid;
@@ -480,7 +467,7 @@
 }
 #quote-widget .remove {
   align-self: flex-start;
-  color: #737b75;
+  color: var(--muted);
   width: 32px;
   height: 32px;
   margin: -4px -6px 0 0;
@@ -497,7 +484,7 @@
   margin-top: 13px;
 }
 #quote-widget .qty {
-  border: 1px solid #dce0da;
+  border: 1px solid var(--line);
   border-radius: 9px;
   gap: 0;
 }
@@ -515,7 +502,7 @@
   height: 34px;
 }
 #quote-widget .qty button:disabled {
-  color: #b2b8b3;
+  color: #a7b1c3;
 }
 #quote-widget .qty svg {
   width: 16px;
@@ -544,7 +531,7 @@
   width: 100%;
   min-height: 55px;
   border-radius: 12px;
-  background: var(--green);
+  background: var(--accent);
   font-size: 17px;
   color: white;
   font-weight: 640;
@@ -552,8 +539,8 @@
   padding: 0 12px;
 }
 #quote-widget .primary:disabled {
-  background: #e4e8e3;
-  color: #647168;
+  background: #e9edf5;
+  color: var(--muted);
 }
 #quote-widget .muted {
   text-align: center;
@@ -564,7 +551,7 @@
   margin-top: 16px;
   padding: 20px 22px;
   gap: 15px;
-  background: #f4eddd;
+  background: #e9efff;
   width: 100%;
   text-align: left;
   justify-content: space-between;
@@ -576,7 +563,7 @@
   border-radius: 50%;
   width: 48px;
   height: 48px;
-  background: #edd39f;
+  background: #d2dfff;
 }
 #quote-widget .cam svg {
   width: 24px;
@@ -607,7 +594,7 @@
   margin: 20px 12px;
 }
 #quote-widget .link {
-  color: #284836;
+  color: #184ad7;
   text-decoration: underline;
   text-underline-offset: 4px;
   flex-shrink: 0;
@@ -667,7 +654,7 @@
   width: 100%;
   min-width: 0;
   min-height: 46px;
-  border: 1px solid #d7ddd7;
+  border: 1px solid var(--line);
   background: white;
   border-radius: 9px;
   padding: 10px 12px;
@@ -684,7 +671,7 @@
   margin: 22px 4px 0;
 }
 #quote-widget input[type='checkbox'] {
-  accent-color: var(--green);
+  accent-color: var(--accent);
   width: 18px;
   height: 18px;
   margin: 0;
@@ -753,10 +740,10 @@
 }
 #quote-widget .badge {
   margin: 0 auto 22px;
-  background: var(--green);
+  background: var(--accent);
   width: 62px;
   height: 62px;
-  color: var(--gold);
+  color: white;
 }
 #quote-widget .badge svg {
   width: 34px;
@@ -793,7 +780,7 @@
   box-shadow: 0 30px 75px #10291e24;
 }
 #quote-widget dialog::backdrop {
-  background: #101c1680;
+  background: #101a2a70;
   backdrop-filter: blur(3px);
 }
 #quote-widget .paper {
@@ -867,12 +854,12 @@
 }
 #quote-widget .choices label:has(:focus-visible),
 #quote-widget .upload:focus-within {
-  outline: 2px solid #ad7623;
+  outline: 2px solid var(--accent);
 }
 #quote-widget .choices label:has(:checked) {
   color: white;
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 #quote-widget .quantityrow {
   margin-top: 20px;
@@ -883,7 +870,7 @@
   padding: 18px;
   position: relative;
   justify-content: center;
-  border: 1px dashed #91a095;
+  border: 1px dashed #95a3bc;
   border-radius: 10px;
   cursor: pointer;
 }
@@ -906,7 +893,7 @@
   border-radius: 50%;
 }
 #quote-widget .toast {
-  position: fixed;
+  position: absolute;
   left: 50%;
   bottom: 28px;
   transform: translateX(-50%);
@@ -920,9 +907,9 @@
   box-shadow: 0 6px 28px #101b1525;
 }
 #quote-widget .toast button {
-  color: var(--gold);
+  color: white;
 }
-@media (max-width: 1160px) {
+@container quote (max-width: 1160px) {
   #quote-widget .wrap {
     width: 93%;
   }
@@ -958,7 +945,7 @@
     min-height: 76px;
   }
 }
-@media (max-width: 1010px) {
+@container quote (max-width: 940px) {
   #quote-widget .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -979,79 +966,72 @@
     gap: 10px;
   }
 }
-@media (max-width: 900px) {
-  #quote-widget .wrap {
-    width: 91%;
-  }
-  #quote-widget .layout {
-    display: block;
-    margin: 32px auto;
-  }
-  #quote-widget .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #quote-widget aside {
-    display: none;
-  }
-  #quote-widget .bar {
-    grid-template-columns: 1fr auto;
-    min-height: 64px;
-  }
-  #quote-widget .guide {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  #quote-widget nav {
-    grid-column: 1/-1;
-    justify-content: center;
-    padding: 4px 0 15px;
-  }
-  #quote-widget .brand {
-    height: 65px;
-  }
-  #quote-widget .bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: white;
-    box-shadow: 0 -3px 20px #1a2a2010;
-    padding: 13px 4.5% calc(13px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    z-index: 1;
-  }
-  #quote-widget .basket {
-    flex-shrink: 0;
-    gap: 6px;
-    font-size: 15px;
-    min-height: 48px;
-  }
-  #quote-widget .bottom .primary {
-    min-height: 50px;
-    max-width: 55%;
-    font-size: 16px;
-  }
-  #quote-widget .toast {
-    bottom: 95px;
-  }
-  #quote-widget .stage > .back {
-    display: flex;
-  }
-  #quote-widget .tabs button {
-    padding: 0 16px;
-  }
-  #quote-widget .tabs {
-    gap: 8px;
-  }
-  #quote-widget .contact {
-    grid-template-columns: 1fr 1.5fr 1fr;
-  }
+
+#quote-widget :where(.q-panel--compact) .wrap {
+  width: 91%;
 }
-@media (max-width: 685px) {
+#quote-widget :where(.q-panel--compact) .layout {
+  display: block;
+  margin: 32px auto;
+}
+#quote-widget :where(.q-panel--compact) .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#quote-widget :where(.q-panel--compact) .bar {
+  grid-template-columns: 1fr auto;
+  min-height: 64px;
+}
+#quote-widget :where(.q-panel--compact) .guide {
+  grid-column: 2;
+  grid-row: 1;
+}
+#quote-widget :where(.q-panel--compact) nav {
+  grid-column: 1/-1;
+  justify-content: center;
+  padding: 4px 0 15px;
+}
+#quote-widget :where(.q-panel--compact) .brand {
+  height: 65px;
+}
+#quote-widget :where(.q-panel--compact) .bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  background: white;
+  box-shadow: 0 -3px 20px #1a2a2010;
+  padding: 13px 4.5% calc(13px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  z-index: 1;
+}
+#quote-widget :where(.q-panel--compact) .basket {
+  flex-shrink: 0;
+  gap: 6px;
+  font-size: 15px;
+  min-height: 48px;
+}
+#quote-widget :where(.q-panel--compact) .bottom .primary {
+  min-height: 50px;
+  max-width: 55%;
+  font-size: 16px;
+}
+#quote-widget :where(.q-panel--compact) .toast {
+  bottom: 95px;
+}
+#quote-widget :where(.q-panel--compact) .stage > .back {
+  display: flex;
+}
+#quote-widget :where(.q-panel--compact) .tabs button {
+  padding: 0 16px;
+}
+#quote-widget :where(.q-panel--compact) .tabs {
+  gap: 8px;
+}
+#quote-widget :where(.q-panel--compact) .contact {
+  grid-template-columns: 1fr 1.5fr 1fr;
+}
+@container quote (max-width: 685px) {
   #quote-widget .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 12px;
@@ -1060,13 +1040,6 @@
     font-size: 16px;
     gap: 7px;
     height: 59px;
-  }
-  #quote-widget .brand img {
-    width: 61px;
-    margin-left: -7px;
-  }
-  #quote-widget .brand span {
-    padding-left: 10px;
   }
   #quote-widget .guide button {
     font-size: 13px;
@@ -1208,12 +1181,6 @@
   #quote-widget .itemtop strong {
     font-size: 16px;
   }
-  #quote-widget dialog {
-    width: 100%;
-    margin: auto 0 0;
-    border-radius: 20px 20px 0 0;
-    max-height: 94dvh;
-  }
   #quote-widget .paper {
     max-height: 92dvh;
   }
@@ -1259,7 +1226,6 @@
     top: -36px;
     background: #fff;
   }
-  #quote-widget .guide svg:first-child,
   #quote-widget .basket svg:first-child {
     display: none;
   }
@@ -1287,6 +1253,7 @@
 @media (prefers-reduced-motion: reduce) {
   #quote-widget * {
     transition: none !important;
+    animation: none !important;
   }
 }
 #quote-widget .quick {
@@ -1308,36 +1275,32 @@
 #quote-widget .secondary {
   flex-shrink: 0;
 }
-@media (max-width: 900px) {
-  #quote-widget .quick {
-    display: flex;
-    color: #3b503d;
-    gap: 6px;
-    font-size: 14px;
-    min-height: 42px;
-    margin: 5px 0 12px;
-  }
-  #quote-widget .quick svg {
-    width: 17px;
-  }
-  #quote-widget .quick svg:last-child {
-    width: 15px;
-  }
-  #quote-widget .bottom {
-    gap: 8px;
-  }
-  #quote-widget .bottom .primary {
-    gap: 6px;
-    padding: 0 8px;
-  }
-  #quote-widget .bottom .primary svg {
-    width: 17px;
-  }
-  #quote-widget input,
-  #quote-widget textarea,
-  #quote-widget select {
-    scroll-margin-block: 100px;
-  }
+
+#quote-widget :where(.q-panel--compact) .quick {
+  display: flex;
+  color: #184ad7;
+  gap: 6px;
+  font-size: 14px;
+  min-height: 42px;
+  margin: 5px 0 12px;
+}
+#quote-widget :where(.q-panel--compact) .quick svg {
+  width: 17px;
+}
+#quote-widget :where(.q-panel--compact) .quick svg:last-child {
+  width: 15px;
+}
+#quote-widget :where(.q-panel--compact) .bottom .primary {
+  gap: 6px;
+  padding: 0 8px;
+}
+#quote-widget :where(.q-panel--compact) .bottom .primary svg {
+  width: 17px;
+}
+#quote-widget :where(.q-panel--compact) input,
+#quote-widget :where(.q-panel--compact) textarea,
+#quote-widget :where(.q-panel--compact) select {
+  scroll-margin-block: 100px;
 }
 @media (max-width: 420px) {
   #quote-widget .bottom .primary {
@@ -1364,7 +1327,7 @@
   }
 }
 
-@media (max-width: 685px) {
+@container quote (max-width: 685px) {
   #quote-widget .quick {
     min-height: 36px;
   }
@@ -1389,21 +1352,24 @@
   position: fixed;
   right: var(--q-edge);
   bottom: var(--q-launcher-bottom);
-  height: 52px;
-  padding: 0 20px;
-  background: #1f352b;
-  color: #f3d89e;
-  border-radius: 40px;
-  box-shadow: 0 4px 14px #0003;
-  border: 1px solid #ffffff21;
+  height: 54px;
+  padding: 0 22px;
+  background: var(--accent);
+  color: white;
+  font-size: 16px;
+  font-weight: 680;
+  border-radius: 999px;
+  box-shadow:
+    0 6px 24px #1034af42,
+    0 2px 6px #071c5b26;
   z-index: 10000;
 }
 #quote-widget .q-launcher:hover {
-  background: #304737;
+  background: #1748e3;
 }
 #quote-widget .q-count {
-  color: var(--green);
-  background: var(--gold);
+  color: var(--accent);
+  background: white;
   min-width: 22px;
   height: 22px;
   display: grid;
@@ -1411,29 +1377,44 @@
   border-radius: 50%;
   font-size: 13px;
 }
-#quote-widget .q-body {
+/* 제품 카드와 입력란은 브라우저가 아닌 패널의 가용 폭을 따른다. */
+#quote-widget .q-panel {
+  container: quote / size;
+  display: flex;
+  flex-direction: column;
   position: fixed;
-  inset: 0 0 auto;
-  top: var(--q-viewport-top, 0);
+  inset: var(--q-viewport-top, 0) 0 auto;
   height: var(--q-viewport-height, 100dvh);
-  overflow: auto;
-  overscroll-behavior: contain;
   z-index: 10002;
   background: var(--paper);
   outline: none;
+  overflow: hidden;
   isolation: isolate;
 }
-#quote-widget .q-body:has(dialog[open]) {
+#quote-widget .q-panel header {
+  flex: none;
+}
+#quote-widget .q-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  flex: 1;
+}
+#quote-widget .q-panel:has(dialog[open]) .q-body {
   overflow: hidden;
 }
-#quote-widget .brand img {
-  filter: brightness(0);
-  width: 64px;
-  margin: 0;
+#quote-widget .brand .icon {
+  color: var(--accent);
+}
+#quote-widget .guide {
+  gap: 2px;
 }
 #quote-widget .guide button {
-  padding: 0 8px;
-  font-size: 15px;
+  width: 40px;
+}
+#quote-widget .guide button:hover {
+  color: var(--accent);
+  background: var(--soft);
 }
 #quote-widget .guide svg {
   display: block;
@@ -1465,9 +1446,6 @@
   color: inherit;
   text-decoration: underline;
 }
-#quote-widget .bottom {
-  bottom: var(--q-keyboard-offset, 0px);
-}
 #quote-widget .toast {
   z-index: 2;
 }
@@ -1475,7 +1453,7 @@
   flex-shrink: 0;
 }
 #quote-widget .guide button:focus-visible {
-  outline: 3px solid #b58330;
+  outline: 3px solid var(--accent);
 }
 #quote-widget :is(.inside, .summary, .stage, .cart-actions) {
   min-width: 0;
@@ -1502,59 +1480,50 @@
 #quote-widget .bottom button {
   min-width: 0;
 }
-/* PC에서는 배경 페이지의 맥락을 남기고, 스크롤은 견적 창 안에서만 처리한다. */
-@media (min-width: 901px) {
-  #quote-widget .q-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10001;
-    background: rgb(12 22 19 / 48%);
-    backdrop-filter: blur(4px);
-  }
-  #quote-widget .q-body {
-    --q-header: 68px;
-    --q-height: min(840px, 90dvh);
-    inset: 0;
-    margin: auto;
-    width: min(1160px, 92vw);
+/* 페이지를 탐색해도 열린 패널은 제자리에 두고, 배지만 위로 가기 버튼을 피한다. */
+@media (width > 900px) {
+  #quote-widget .q-panel {
+    --q-height: min(730px, calc(100dvh - 2 * var(--q-edge)));
+    inset: auto var(--q-edge) var(--q-edge) auto;
+    width: 472px;
     height: var(--q-height);
-    border-radius: 24px;
-    box-shadow: 0 24px 96px #07171140;
-    scroll-padding-top: calc(var(--q-header) + 16px);
-    scrollbar-width: thin;
+    border-radius: 22px;
+    box-shadow:
+      0 20px 68px #101a2a33,
+      0 2px 12px #101a2a14,
+      0 0 0 1px #101a2a14;
+    transform-origin: bottom right;
+    animation: quote-open 200ms ease-out;
   }
-  #quote-widget header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
+  #quote-widget .q-panel--expanded {
+    --q-height: min(820px, calc(100dvh - 2 * var(--q-edge)));
+    width: min(988px, calc(100vw - 112px));
   }
-  #quote-widget .bar {
-    min-height: var(--q-header);
+  #quote-widget .q-panel--expanded .bar {
+    min-height: 68px;
   }
-  #quote-widget .wrap {
-    width: calc(100% - clamp(44px, 5vw, 72px));
+  #quote-widget .q-panel--expanded .wrap {
+    width: calc(100% - 48px);
   }
-  #quote-widget .layout {
-    gap: clamp(22px, 2.4vw, 34px);
-    margin: 28px auto 36px;
+  #quote-widget .q-panel--expanded .layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 22px;
+    margin: 24px auto 32px;
   }
-  #quote-widget h1 {
-    font-size: clamp(26px, 2.25vw, 32px);
+  #quote-widget .q-panel--expanded h1 {
+    font-size: 27px;
   }
-  #quote-widget .searchrow {
+  #quote-widget .q-panel--expanded .searchrow {
     margin-top: 18px;
   }
-  #quote-widget .tabs {
+  #quote-widget .q-panel--expanded .tabs {
     margin: 16px 0 20px;
   }
-  #quote-widget .tabs button {
-    padding-inline: clamp(10px, 1.15vw, 16px);
-  }
-  #quote-widget aside {
-    top: calc(var(--q-header) + 28px);
+  #quote-widget .q-panel--expanded .tabs button {
+    padding-inline: 11px;
   }
   #quote-widget .summary {
-    padding: 20px;
+    padding: 18px;
   }
   #quote-widget aside .summary .items {
     max-height: max(132px, calc(var(--q-height) - 398px));
@@ -1579,12 +1548,19 @@
   #quote-widget .cam {
     width: 38px;
     height: 38px;
+    color: var(--accent);
   }
-  #quote-widget .toast {
-    bottom: calc((100dvh - var(--q-height)) / 2 + 20px);
+  #quote-widget .q-panel--expanded .toast {
+    bottom: 20px;
   }
 }
-@media (min-width: 901px) and (max-height: 800px) {
+@keyframes quote-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@media (width > 900px) and (max-height: 800px) {
   #quote-widget .modalhead,
   #quote-widget .modalend {
     padding: 12px 22px;
@@ -1604,9 +1580,6 @@
   }
 }
 @media (max-width: 900px) {
-  #quote-widget .q-body {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
-  }
   #quote-widget .layout {
     margin-bottom: 14px;
   }
@@ -1614,7 +1587,7 @@
     z-index: 3;
   }
   #quote-widget .toast {
-    bottom: calc(95px + var(--q-keyboard-offset, 0px));
+    bottom: calc(95px + env(safe-area-inset-bottom));
   }
   #quote-widget .cart-actions {
     margin-bottom: 8px;
@@ -1625,10 +1598,10 @@
     --q-edge: 20px;
   }
   #quote-widget dialog {
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 94dvh;
     margin: auto 0 0;
-  }
-  #quote-widget .brand img {
-    width: 50px;
   }
   #quote-widget .guide button {
     padding: 0;
@@ -1636,6 +1609,20 @@
   #quote-widget .q-launcher {
     height: 48px;
     padding: 0 16px;
+  }
+}
+/* 가상 키보드로 화면이 낮아져도 입력란과 하단 버튼을 함께 표시한다. */
+@container quote (max-height: 420px) {
+  #quote-widget .q-panel--compact .brand,
+  #quote-widget .q-panel--compact .bar {
+    height: 44px;
+    min-height: 44px;
+  }
+  #quote-widget .q-panel--compact nav {
+    display: none;
+  }
+  #quote-widget .q-panel--compact .bottom {
+    padding-block: 6px;
   }
 }
 @media (max-height: 650px) {

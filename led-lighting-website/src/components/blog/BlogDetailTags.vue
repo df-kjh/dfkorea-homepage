@@ -16,10 +16,10 @@ defineProps<{
   gap: 12px;
   margin-top: 45px;
   padding-top: 26px;
-  border-top: 1px solid #d8ccb6;
+  border-top: 1px solid var(--df-line);
   line-height: 1.8;
   font-size: var(--df-font-label, 14px);
-  color: var(--df-muted, #625f50);
+  color: var(--df-muted);
 }
 .df-article-tags span {
   overflow-wrap: anywhere;

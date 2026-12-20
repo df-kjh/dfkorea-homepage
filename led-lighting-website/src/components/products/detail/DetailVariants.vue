@@ -38,7 +38,7 @@ defineProps<{ product: Product; preview: boolean }>()
   margin-top: 28px;
 }
 .detail-variants__title {
-  color: #e6d7bb;
+  color: var(--df-paper, #e6d7bb);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.6;
@@ -57,16 +57,16 @@ defineProps<{ product: Product; preview: boolean }>()
   gap: 10px;
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid #afa18c;
+  border: 1px solid var(--detail-subtle, #afa18c);
   border-radius: 2px;
   color: #fff;
   font-size: 16px;
   line-height: 1.5;
 }
 .detail-variants__choice[aria-current='page'] {
-  background: #e6d7bb;
-  border-color: #e6d7bb;
-  color: #29251e;
+  background: var(--df-paper, #e6d7bb);
+  border-color: var(--df-paper, #e6d7bb);
+  color: var(--df-ink, #29251e);
   font-weight: 600;
 }
 .detail-variants__choice:focus-visible {
