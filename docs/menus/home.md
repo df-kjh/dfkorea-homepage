@@ -5,7 +5,7 @@
 ### 2026-12-20 홈 본문 개편
 
 - 첫 화면은 빛의 물결, LED 소자, 몰드바, 주차장등, 공간 조명 순으로 30초간 무음 반복된다. 공간과 조명은 직접 렌더링한 가상 장면이다. 제품 둘러보기와 스크롤 이동을 유지하고 회사 소개 영상 버튼·팝업과 장면 이동·진행 표시·재생 제어를 제거했다. 다른 탭이나 본문으로 이동하면 배경을 멈추고 동작 줄이기 설정에서는 자동 재생하지 않는다.
-- 공통 헤더(`src/components/layout/TheNavigation.vue`)는 밝은 배경과 어두운 배경 모두에 회사 컬러 로고 원본(`public/branding/df-korea-logo-color.png`)을 표시한다. 어두운 화면에서 남색 글자가 잘 보이도록 원본의 흰 바탕을 유지한다. 로고의 홈 링크와 모바일 메뉴는 그대로 동작한다.
+- 공통 헤더(`src/components/layout/TheNavigation.vue`)는 투명 컬러 로고를 쓴다. 영상이나 어두운 이미지 위에서는 같은 로고를 흰색으로 표시하고 밝은 본문이나 전체 메뉴에서는 원래 남색과 빨간색으로 표시한다. 스크롤과 메뉴 전환 중에도 로고의 위치와 크기를 유지한다.
 - 스크롤하거나 첫 화면의 아래 화살표를 누르면 몰드바 끝에서 시작해 주차장 조명을 따라 이동한다. 일반 스크롤로 화면 높이 세 배를 이동하는 동안 12초짜리 영상을 앞뒤로 탐색한다. 스크롤 구간의 6%를 넘는 순간 첫 화면을 멈추고 그때의 장면을 기준으로 전환한다. 첫 화면에서 12.5~15초 구간의 몰드바를 보는 중이라면 이동 영상의 0~2.5초 구간에서 같은 장면이 이어지도록 맞춘다. 회사 수치가 마지막 장면에 나타나고 이어서 파트너 목록이 올라온다. 상단 메뉴는 첫 화면부터 공간별 조명 설계까지 투명하게 유지하며 메뉴를 펼치면 흰색으로 바뀐다. 동작 줄이기 설정, 높이 640px 미만, 스크립트 비활성 환경에서는 제품 정지 화면과 수치를 차례로 배치한다. 영상을 불러오는 중이거나 원하는 프레임을 읽지 못하면 해당 제품의 정지 화면을 표시한다. 탐색에 실패한 프레임은 스크롤로 목표 프레임이 바뀔 때까지 다시 요청하지 않는다. 실제 이동의 부드러움은 기기의 영상 디코딩 속도에 따라 달라진다.
 - 이전 전구·Liquid Light 시안을 대체한다. 화면과 탐색 로직은 `src/components/home/HeroSection.vue`, `useLightJourney.ts`, `StatsSection.vue`에서 관리한다. `public/videos/` 아래 첫 화면은 `light-space.mp4`, `light-space-mobile.mp4`, `light-space.jpg`를, 이동 장면은 `journey.mp4`, `journey-mobile.mp4`, `journey-moldbar.jpg`, `journey-parking.jpg`를 사용한다. 첫 화면의 PC·모바일 MP4 주소에 `?v=30s`를 붙여 이전 15초 파일과 구분한다. 영상 제작 코드는 `output/light-film-20261220/`에 있다.
 - Node에서 정적 MP4의 단일 바이트 범위 요청은 `src/server/plugins/video-range.ts`와 `src/server/utils/video-range.ts`가 처리한다. 서버가 로드한 파일에서 필요한 범위만 전송한다. 변경 시 `video-range.spec.ts`와 실제 부분 응답(206·416), 정방향·역방향 스크롤을 함께 검사한다.
@@ -121,7 +121,7 @@
 - `led-lighting-website/src/components/home/ClientsSection.vue`, `ClientsSection.spec.ts`: 파트너 고정 배치와 이미지 오류 시 업체명 대체 검증.
 - `led-lighting-website/public/images/clients/{samsung-biologics,amkor-korea}.svg`, `lh.png`, `README.md`: 신규 원본 로고와 공식 출처·표시 범위 기록.
 
-- `led-lighting-website/public/branding/df-korea-logo-white.png`
+- 헤더 `led-lighting-website/public/branding/df-korea-logo-clear.webp`, 푸터 `led-lighting-website/public/branding/df-korea-logo-white.png`
 - `output/logo-comments-20261005/README.md`
 
 - `led-lighting-website/src/views/HomeView.vue`

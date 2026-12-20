@@ -3,7 +3,7 @@
 ## 구현 완료
 
 - 2026-12-20 회사 소개에 LED 소자 연출 이미지를 배치했다. 본문에서 회사 보유 원본인 엣지평판 7종 점등과 차량유도등 사진을 볼 수 있으며, 제품 목록으로 바로 이동할 수 있다. 회사 소개와 연혁의 본문 시작선을 맞추고 데스크톱에서는 연혁을 읽는 동안 인증 자료 링크를 왼쪽에 고정한다. 기존 연혁 15건은 유지한다.
-- 상단 메뉴는 배경과 관계없이 공식 컬러 로고를 유지하고 글자 색만 배경에 맞춰 전환한다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
+- 상단 메뉴에는 투명 로고를 사용한다. 어두운 이미지 위에서는 흰색으로, 밝은 본문과 전체 메뉴에서는 원래 로고 색상으로 표시한다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
 
 - 2026-10-05 글꼴 통일: 공식 Pretendard v1.3.9 가변 WOFF2를 사이트에서 직접 제공하고 공통 글꼴 토큰을 적용했습니다. 메뉴·제목·본문·버튼·입력·숫자는 Pretendard를 사용하며 기존 글씨 크기·굵기·페이지 구조와 동작은 유지합니다. 아이콘 전용 글꼴과 Markdown 소스의 고정폭 글꼴은 용도에 맞게 유지합니다.
 
@@ -55,7 +55,7 @@
 
 - 가독성 공통 기준: `led-lighting-website/src/assets/styles/public-site.css`, `src/components/common/site/PublicPageHeader.vue`.
 
-- `led-lighting-website/public/branding/df-korea-logo-color.png`
+- 헤더 `led-lighting-website/public/branding/df-korea-logo-clear.webp`, 푸터 `led-lighting-website/public/branding/df-korea-logo-white.png`
 - `output/logo-comments-20261005/README.md`
 
 - `output/site-redesign-20261004/about-320.jpg`

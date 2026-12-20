@@ -86,7 +86,7 @@ describe('public navigation', () => {
     expect(header.attributes('data-tone')).toBe('ink')
     expect(wrapper.get('.public-brand').attributes('href')).toBe('/')
     expect(wrapper.get('.public-brand__logo').attributes('src')).toBe(
-      '/branding/df-korea-logo-color.png',
+      '/branding/df-korea-logo-clear.webp',
     )
     expect(wrapper.get('.public-nav__kinda').attributes('href')).toBe(
       'https://kinda.dfkorealed.com/',
@@ -95,7 +95,7 @@ describe('public navigation', () => {
     await toggle.trigger('click')
     expect(header.attributes('data-tone')).toBe('paper')
     expect(wrapper.get('.public-brand__logo').attributes('src')).toBe(
-      '/branding/df-korea-logo-color.png',
+      '/branding/df-korea-logo-clear.webp',
     )
     expect(wrapper.get('.public-nav__secondary a').attributes('href')).toBe('/about#history')
     await toggle.trigger('click')

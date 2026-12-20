@@ -3,7 +3,7 @@
 ## 구현 완료
 
 - 2026-12-20 공개 사이트 개편. 목록과 구분별 상세에 LED 소자 이미지를 적용했다. 화면 너비에 따라 4열, 2열, 모바일 한 줄 목록으로 분류를 표시한다. 상세의 문서 수는 한국어로 표시한다. 문서 선택, PDF 미리보기, 오류 복구와 다운로드를 유지한다.
-- 상단 메뉴는 모든 배경에서 회사 컬러 로고를 유지한다. 어두운 이미지 위에서는 흰 글자를, 밝은 본문과 전체 메뉴에서는 어두운 글자를 사용한다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
+- 상단 메뉴에는 투명 로고를 사용한다. 어두운 이미지 위에서는 흰색으로, 밝은 본문과 전체 메뉴에서는 원래 로고 색상으로 표시한다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
 
 - 2026-12-10 고효율 인증서 갱신. 공개 인증서 46건을 한국에너지공단과 대조해 동일 제조사·모델·인증번호에서 유효기간 연장 29건과 몰드바 인증 내용 변경 재발급 3건을 운영에 반영했다. 공개 API 링크 32건과 공단 원본 PDF 31개의 해시를 검증했다. 발급 이력이 동일한 문서는 13건이다. 벽부등 `DF-WR-40` 제75181호의 갱신 만료일은 2031-01-18이며, `DF-WRMS-40` 제26-4736호는 M/W 센서 모델의 별도 인증이다.
 
@@ -59,7 +59,7 @@
 
 - 공통 제목·가독성: `led-lighting-website/src/components/common/site/PublicPageHeader.vue`, `src/assets/styles/public-site.css`.
 
-- `led-lighting-website/public/branding/df-korea-logo-white.png`
+- 헤더 `led-lighting-website/public/branding/df-korea-logo-clear.webp`, 푸터 `led-lighting-website/public/branding/df-korea-logo-white.png`
 - `output/logo-comments-20261005/README.md`
 
 - `output/site-redesign-20261004/certificates-320.jpg`

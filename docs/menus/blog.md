@@ -3,7 +3,7 @@
 ## 구현 완료
 
 - 2026-12-20 공개 사이트 개편. 소식 목록은 사진 옆에 분류, 날짜, 제목, 요약을 배치하고 모바일에서는 세로로 표시한다. 상세에는 제목·발행일·공유 버튼과 대표 사진을 묶고 하단에 본문과 관련 소식을 제공한다. 분류, 추가 불러오기, 기존 글 주소와 구조화 데이터는 유지한다.
-- 상단 메뉴는 모든 배경에서 회사 컬러 로고를 유지한다. 어두운 이미지 위에서는 흰 글자를, 밝은 본문과 전체 메뉴에서는 어두운 글자를 사용한다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
+- 상단 메뉴에는 투명 로고를 사용한다. 어두운 이미지 위에서는 흰색으로, 밝은 본문과 전체 메뉴에서는 원래 로고 색상으로 표시한다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
 
 - 2026-11-07 몰드바 소개 글에 해당 제품 상세로 이동하는 링크를 추가합니다. 글의 원문과 기존 URL은 유지합니다.
 
@@ -55,7 +55,7 @@
 - 실제 Nuxt 소식 상세: `led-lighting-website/src/pages/blog/[id].vue`.
 - 공통 제목·가독성: `led-lighting-website/src/components/common/site/PublicPageHeader.vue`, `src/assets/styles/public-site.css`.
 
-- `led-lighting-website/public/branding/df-korea-logo-white.png`
+- 헤더 `led-lighting-website/public/branding/df-korea-logo-clear.webp`, 푸터 `led-lighting-website/public/branding/df-korea-logo-white.png`
 - `output/logo-comments-20261005/README.md`
 
 - `output/site-redesign-20261004/{news-desktop,news-detail-desktop,news-detail-mobile,blog-320}.jpg` (메인 실제 Chrome 검수 화면)

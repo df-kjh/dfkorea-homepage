@@ -137,10 +137,10 @@ onBeforeUnmount(() => {
       <NuxtLink to="/" class="public-brand" aria-label="DF KOREA, 홈" @click="closeMenu()">
         <img
           class="public-brand__logo"
-          src="/branding/df-korea-logo-color.png"
+          src="/branding/df-korea-logo-clear.webp"
           alt="DF KOREA — DEAR FRIEND KOREA"
-          width="338"
-          height="221"
+          width="517"
+          height="338"
         />
       </NuxtLink>
       <nav class="public-nav__desktop" aria-label="주요 메뉴">
@@ -240,7 +240,10 @@ onBeforeUnmount(() => {
   display: block;
   width: auto;
   height: 68px;
-  border-radius: 8px;
+}
+/* 동일한 투명 원본을 사용해 스크롤과 메뉴 전환 때 로고 위치가 바뀌지 않게 한다. */
+.public-nav[data-tone='ink'] .public-brand__logo {
+  filter: brightness(0) invert(1);
 }
 .public-nav a {
   text-decoration: none;
