@@ -14,13 +14,7 @@ const locked = computed(() => draft.busy || !!draft.pendingSubmission)
     <h1 tabindex="-1">
       {{ draft.pendingSubmission ? '접수 결과를 확인하고 있어요' : '요청 내용을 확인해 주세요' }}
     </h1>
-    <p class="intro">
-      {{
-        draft.pendingSubmission
-          ? '같은 요청의 접수 여부만 다시 확인합니다. 새로 작성할 필요가 없습니다.'
-          : '담당자가 사양과 수량을 검토한 후 이메일로 견적을 안내드립니다.'
-      }}
-    </p>
+    <p v-if="draft.pendingSubmission" class="intro">기존 요청의 접수 여부만 다시 확인합니다.</p>
     <section class="formsection">
       <div class="row">
         <h2>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addItem,
+  catalogItem,
   createDraft,
   updateCompany,
   validateCompany,
@@ -9,6 +10,7 @@ import {
   setOpen,
   normalizeSpecValues,
 } from './quote-draft'
+import type { Product } from '@/types'
 import type { QuoteItem } from '@/types/quote'
 const item = (overrides: Partial<QuoteItem> = {}): QuoteItem => ({
   clientId: 'one',
@@ -21,6 +23,39 @@ const item = (overrides: Partial<QuoteItem> = {}): QuoteItem => ({
   ...overrides,
 })
 describe('online quote draft', () => {
+  it('uses only registered choices and ignores placeholder electrical specifications', () => {
+    const lamp = {
+      modelName: 'DF-MOL-40',
+      power: [0, 30, 40],
+      colorTemp: [5700, 4000],
+      options: ['센서'],
+      certifications: ['KS'],
+    } as Product
+    expect(catalogItem(lamp, 'a')).toMatchObject({
+      power: 40,
+      colorTemp: 5700,
+      options: [],
+      certifications: [],
+    })
+    expect(catalogItem({ ...lamp, modelName: 'DF-MOL-80' }, 'b')).toMatchObject({ power: 30 })
+    expect(
+      catalogItem(lamp, 'c', {
+        power: [30],
+        colorTemp: [4000],
+        options: ['센서'],
+        certifications: ['KS', '기타'],
+      }),
+    ).toMatchObject({ power: 30, colorTemp: 4000, options: ['센서'], certifications: ['KS'] })
+    expect(catalogItem({ ...lamp, modelName: 'PIPE' }, 'd')).toMatchObject({
+      power: undefined,
+      colorTemp: undefined,
+      certifications: [],
+    })
+    expect(catalogItem({ ...lamp, power: [NaN, 0, -1], colorTemp: [] }, 'e')).toMatchObject({
+      power: undefined,
+      colorTemp: undefined,
+    })
+  })
   it('normalizes custom CSV and rejects spec arrays exceeding the server contract', () => {
     expect(normalizeSpecValues(' KC, KC , 고효율, ')).toEqual(['KC', '고효율'])
     expect(validateItem(item({ certifications: ['KC', 'KC'] }))).toBeTruthy()

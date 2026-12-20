@@ -254,11 +254,11 @@ describe('quote product dialog', () => {
     expect(saveItem).not.toHaveBeenCalled()
     wrapper.unmount()
   })
-  it('submits numeric power and quantity for the original SKU', async () => {
+  it('submits registered defaults without manually changing the specification', async () => {
     const wrapper = mount(ProductStep, { attachTo: document.body })
     await flushPromises()
     await wrapper.get('.product').trigger('click')
-    await wrapper.get('select').setValue('40')
+    expect(wrapper.findAll('select').map((s) => s.element.value)).toEqual(['40', '5700'])
     await wrapper.get('.qty input').setValue('24')
     await wrapper.get('.modalend .primary').trigger('click')
     await flushPromises()
@@ -267,12 +267,34 @@ describe('quote product dialog', () => {
         productId: 'first',
         quantity: 24,
         power: 40,
-        colorTemp: undefined,
+        colorTemp: 5700,
       }),
       [],
     )
     expect(wrapper.vm.isEditing()).toBe(false)
     expect(wrapper.emitted('saved')?.[0]?.[0]).toContain('24개')
+    wrapper.unmount()
+  })
+  it('prefills matching search values over the model wattage and preserves manual consultation', async () => {
+    vi.useFakeTimers()
+    const lamp = { ...product('wall'), modelName: 'DF-WR-40', power: [25, 40, 50] }
+    api.getPaginated.mockResolvedValue({ data: { data: [lamp], total: 1, page: 1 } })
+    const wrapper = mount(ProductStep, { attachTo: document.body })
+    await flushPromises()
+    await wrapper.get('input[type=search]').setValue('50W')
+    await vi.advanceTimersByTimeAsync(300)
+    await wrapper.get('.product').trigger('click')
+    expect(wrapper.get('select').element.value).toBe('50')
+    await wrapper.get('select').setValue('')
+    await wrapper.get('.modalend .primary').trigger('click')
+    await flushPromises()
+    const saved = saveItem.mock.calls[0]![0]
+    expect(saved.power).toBeUndefined()
+    draft.items = [saved]
+    fetchOne.mockResolvedValue({ data: lamp })
+    wrapper.vm.edit(0)
+    await flushPromises()
+    expect(wrapper.get('select').element.value).toBe('')
     wrapper.unmount()
   })
   it('retains the original item on cancellation and the same client ID when editing', async () => {

@@ -26,8 +26,8 @@ async function copyReference() {
     <div class="badge"><QuoteIcon name="Check" /></div>
     <h1 tabindex="-1">견적 요청이 접수되었습니다</h1>
     <p>
-      담당자가 요청 내용을 검토한 후<br /><b>{{ draft.company.email.trim() }}</b> 주소로 견적을
-      안내드립니다.
+      검토 후 <b>{{ draft.company.email.trim() }}</b
+      >로 견적을 보내드립니다.
     </p>
     <div class="summary">
       <div class="row ref">
@@ -44,7 +44,6 @@ async function copyReference() {
         <span>{{ draft.items.length }}품목</span><strong>총 {{ total.toLocaleString() }}개</strong>
       </div>
     </div>
-    <p class="muted">문의하실 때 접수번호를 함께 알려주세요.</p>
     <button type="button" class="primary" @click="reset">새 견적 작성</button>
   </section>
 </template>

@@ -3,13 +3,13 @@ import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { productsAPI } from '@/api'
 import type { Product } from '@/types'
 import type { ProductFilterOptions } from '@/types/quote'
-import { emptyFilters } from '@/composables/quote-draft'
+import { emptyFilters, type QuoteFilters } from '@/composables/quote-draft'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import QuoteProductCard from '@/components/common/quote/QuoteProductCard.vue'
 import QuoteDialog from '@/components/common/quote/QuoteDialog.vue'
 import QuoteIcon from '@/components/common/quote/QuoteIcon.vue'
 
-const emit = defineEmits<{ custom: []; pick: [product: Product] }>()
+const emit = defineEmits<{ custom: []; pick: [product: Product, filters: QuoteFilters] }>()
 const { draft } = useQuoteDraft()
 const inCart = computed(() => new Set(draft.items.map((item) => item.productId)))
 const search = ref('')
@@ -230,7 +230,7 @@ defineExpose({ isFiltering: () => filterOpen.value })
         :key="product.id"
         :product="product"
         :selected="inCart.has(product.id)"
-        @pick="emit('pick', $event)"
+        @pick="emit('pick', $event, query().values)"
       />
     </div>
     <div v-if="products.length < total || appendError" class="more" :aria-busy="loadingMore">
@@ -242,7 +242,6 @@ defineExpose({ isFiltering: () => filterOpen.value })
     <div v-else-if="!results.length" class="zero">
       <QuoteIcon name="Search" />
       <h3>일치하는 제품이 없습니다</h3>
-      <p>검색 조건을 줄이거나 필요한 조명을 설명해 주세요.</p>
       <button type="button" class="link" @click="reset">전체 제품 보기</button>
       <button class="secondary" type="button" @click="emit('custom')">직접 요청하기</button>
     </div>

@@ -4,7 +4,7 @@ import publicClient from '@/api/public-client'
 import type { Product } from '@/types'
 import type { QuoteItem } from '@/types/quote'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
-import { specificationKey } from '@/composables/quote-draft'
+import { specificationKey, type QuoteFilters } from '@/composables/quote-draft'
 import QuoteIcon from '@/components/common/quote/QuoteIcon.vue'
 import QuoteDialog from '@/components/common/quote/QuoteDialog.vue'
 import ProductPicker from './ProductPicker.vue'
@@ -19,6 +19,7 @@ const customForm = ref<InstanceType<typeof CustomProductForm> | null>(null)
 const mode = ref<QuoteItem['kind'] | null>(null)
 const original = ref<QuoteItem>()
 const product = ref<Product>()
+const filters = ref<QuoteFilters>()
 const error = ref('')
 const loading = ref(false)
 const saving = ref(false)
@@ -32,8 +33,10 @@ function close() {
   error.value = ''
   original.value = undefined
   product.value = undefined
+  filters.value = undefined
 }
-function pick(value: Product) {
+function pick(value: Product, selected: QuoteFilters) {
+  filters.value = selected
   product.value = value
   mode.value = 'catalog'
 }
@@ -110,12 +113,6 @@ defineExpose({ edit, custom, isEditing: () => !!mode.value || !!picker.value?.is
 <template>
   <section class="stage">
     <h1 tabindex="-1">어떤 조명이 필요하세요?</h1>
-    <p class="intro">
-      <span class="onmobile">접수 시 사업자 정보가 필요합니다.</span>
-      <span class="onpc"
-        >세부 사양은 상담 후 정해도 됩니다. 담당자가 검토 후 이메일로 견적을 보내드립니다.</span
-      >
-    </p>
     <button type="button" class="quick" @click="custom">
       <QuoteIcon name="Camera" />사진·설명으로 직접 요청<QuoteIcon name="ChevronRight" />
     </button>
@@ -126,7 +123,13 @@ defineExpose({ edit, custom, isEditing: () => !!mode.value || !!picker.value?.is
       @close="close"
     >
       <p v-if="loading" role="status">제품 사양을 확인하고 있습니다.</p>
-      <CatalogSpecification v-else-if="product" ref="spec" :item="original" :product="product" />
+      <CatalogSpecification
+        v-else-if="product"
+        ref="spec"
+        :item="original"
+        :product="product"
+        :filters="filters"
+      />
       <CustomProductForm v-else-if="mode === 'custom'" ref="customForm" :item="original" />
       <template #footer>
         <p v-if="error" class="error" role="alert">{{ error }}</p>

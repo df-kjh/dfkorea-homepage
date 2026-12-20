@@ -102,10 +102,9 @@ async function retrySession() {
 <template>
   <section class="stage">
     <h1 tabindex="-1">견적을 어디로 보내드릴까요?</h1>
-    <p class="intro">요청 전 사업자등록증을 준비해 주세요. 선택 항목은 비워도 됩니다.</p>
     <section v-for="(group, index) in groups" :key="group.title" class="formsection">
       <h2>{{ group.title }}</h2>
-      <p v-if="index">사업자등록증과 동일하게 입력해 주세요. 국세청 등록정보와 대조합니다.</p>
+      <p v-if="index">사업자등록증과 동일하게 입력해 주세요.</p>
       <div class="fields" :class="{ contact: !index }">
         <label v-for="[key, title, hint, type, autocomplete, max] in group.fields" :key="key">
           {{ title }} <span v-if="key === 'phone'">선택</span>
@@ -155,9 +154,7 @@ async function retrySession() {
     >
       {{ retrying ? '개인정보 안내를 불러오는 중…' : '개인정보 안내 다시 불러오기' }}
     </button>
-    <p v-if="isVerified()" class="muted" role="status">
-      사업자 정보 확인이 완료되었습니다. 확인 시점부터 30분간 유효합니다.
-    </p>
+    <p v-if="isVerified()" class="muted" role="status">사업자 확인 완료 · 30분간 유효</p>
     <button class="back" type="button" :disabled="locked" @click="emit('go', 1)">
       <QuoteIcon name="ArrowLeft" />제품 선택으로
     </button>

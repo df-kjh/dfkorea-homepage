@@ -254,6 +254,12 @@ describe('product-first quote flow', () => {
     quote.addProduct(product)
     expect(quote.draft.showCart).toBe(true)
     expect(quote.draft.items[0]?.image).toContain('/wall.png')
+    expect(quote.draft.items[0]).toMatchObject({
+      power: 40,
+      colorTemp: 5700,
+      options: [],
+      certifications: [],
+    })
     await quote.next()
     expect(quote.draft.step).toBe(2)
     await quote.next()
@@ -283,6 +289,8 @@ describe('product-first quote flow', () => {
       kind: 'catalog',
       productId: 'id-1',
       quantity: 1,
+      power: 40,
+      colorTemp: 5700,
       options: [],
       certifications: [],
       attachmentIds: [],
@@ -393,7 +401,14 @@ describe('product-first quote flow', () => {
     quote.draft.items[1]!.quantity = 48
     await nextTick()
     expect(JSON.parse(sessionStorage.getItem('dfk.quote.catalog.v1')!)).toEqual([
-      { productId: 'id-1', quantity: 48, options: [], certifications: [] },
+      {
+        productId: 'id-1',
+        quantity: 48,
+        power: 40,
+        colorTemp: 5700,
+        options: [],
+        certifications: [],
+      },
     ])
     await quote.submit()
     await nextTick()

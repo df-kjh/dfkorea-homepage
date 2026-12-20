@@ -1,4 +1,8 @@
 import type { Product } from '@/types'
+import {
+  isConnectionComponent,
+  productCertificationLabels,
+} from '@/components/products/presentation'
 import { getImageUrl } from '@/utils/image'
 import type { QuoteCompany, QuoteDraft, QuoteItem } from '@/types/quote'
 export const emptyFilters = () => ({
@@ -187,7 +191,26 @@ export function catalogSelection(items: QuoteItem[]) {
       options,
     }))
 }
-export function catalogItem(product: Product, clientId: string): QuoteItem {
+export type QuoteFilters = ReturnType<typeof emptyFilters>
+function registeredNumbers(values: number[] = []) {
+  return [...new Set(values.map(Number).filter((v) => Number.isFinite(v) && v > 0 && v <= 1000000))]
+}
+export function catalogChoices(product: Product) {
+  // PIPE는 연결 부품이므로 관리용 전기 사양과 인증을 견적에 사용하지 않는다.
+  if (isConnectionComponent(product)) return emptyFilters()
+  return {
+    power: registeredNumbers(product.power),
+    colorTemp: registeredNumbers(product.colorTemp),
+    options: product.options ?? [],
+    certifications: productCertificationLabels(product),
+  }
+}
+export function catalogItem(product: Product, clientId: string, filters?: QuoteFilters): QuoteItem {
+  const choices = catalogChoices(product)
+  // 단일 모델 끝의 전력이 실제 등록값과 일치할 때만 우선한다. 복수 모델과 규격 번호는 추정하지 않는다.
+  const modelPower = Number(/^DF-[A-Z]+-(\d+)$/i.exec(product.modelName?.trim())?.[1])
+  const power = [...(filters?.power ?? []), modelPower].find((v) => choices.power.includes(v))
+  const colorTemp = filters?.colorTemp.find((v) => choices.colorTemp.includes(v))
   const path = product.images?.[0]?.image
   return {
     clientId,
@@ -197,8 +220,10 @@ export function catalogItem(product: Product, clientId: string): QuoteItem {
     modelName: product.modelName,
     image: path ? getImageUrl(path) : undefined,
     quantity: 1,
-    options: [],
-    certifications: [],
+    power: power ?? choices.power[0],
+    colorTemp: colorTemp ?? choices.colorTemp[0],
+    options: choices.options.filter((v) => filters?.options.includes(v)),
+    certifications: choices.certifications.filter((v) => filters?.certifications.includes(v)),
     attachmentIds: [],
   }
 }
@@ -209,18 +234,19 @@ export function restoredCatalog(rows: unknown[], products: Product[]): QuoteItem
     if (!row || typeof row !== 'object') continue
     const { productId, quantity, power, colorTemp, certifications, options } = row as QuoteItem
     const product = products.find((p) => p.id === productId)
+    if (!product) continue
+    const choices = catalogChoices(product)
     if (
-      !product ||
-      (power !== undefined && !product.power?.map(Number).includes(power)) ||
-      (colorTemp !== undefined && !product.colorTemp?.map(Number).includes(colorTemp))
+      (power !== undefined && !choices.power.includes(power)) ||
+      (colorTemp !== undefined && !choices.colorTemp.includes(colorTemp))
     )
       continue
     if (
       !Array.isArray(options) ||
-      !options.every((option) => typeof option === 'string' && product.options?.includes(option)) ||
+      !options.every((option) => typeof option === 'string' && choices.options.includes(option)) ||
       !Array.isArray(certifications) ||
       !certifications.every(
-        (cert) => typeof cert === 'string' && product.certifications?.includes(cert),
+        (cert) => typeof cert === 'string' && choices.certifications.includes(cert),
       )
     )
       continue

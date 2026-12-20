@@ -371,8 +371,7 @@
   font-weight: 680;
 }
 #quote-widget .caption small,
-#quote-widget .itemtop small,
-#quote-widget .help small {
+#quote-widget .itemtop small {
   display: block;
   margin-top: 3px;
 }
@@ -571,10 +570,6 @@
   justify-content: space-between;
   border-radius: 16px;
 }
-#quote-widget .help small {
-  margin: 0 0 3px;
-  color: #655b47;
-}
 #quote-widget .cam,
 #quote-widget .badge {
   justify-content: center;
@@ -602,7 +597,6 @@
   height: 38px;
   stroke-width: 1.3;
 }
-#quote-widget .blank p,
 #quote-widget .zero p {
   font-size: 14px;
   color: var(--muted);
@@ -836,6 +830,7 @@
 #quote-widget .inside p {
   font-size: 15px;
 }
+#quote-widget .inside > label:first-child,
 #quote-widget .inside .fields:first-child {
   margin: 0;
 }
@@ -1294,8 +1289,7 @@
     transition: none !important;
   }
 }
-#quote-widget .quick,
-#quote-widget .onmobile {
+#quote-widget .quick {
   display: none;
 }
 #quote-widget .product {
@@ -1315,19 +1309,13 @@
   flex-shrink: 0;
 }
 @media (max-width: 900px) {
-  #quote-widget .onpc {
-    display: none;
-  }
-  #quote-widget .onmobile {
-    display: inline;
-  }
   #quote-widget .quick {
     display: flex;
     color: #3b503d;
     gap: 6px;
     font-size: 14px;
     min-height: 42px;
-    margin: -11px 0 10px;
+    margin: 5px 0 12px;
   }
   #quote-widget .quick svg {
     width: 17px;
@@ -1385,9 +1373,6 @@
   }
   #quote-widget .caption {
     min-height: 64px;
-  }
-  #quote-widget .onmobile {
-    font-size: 14px;
   }
 }
 /* 본문으로 이동한 견적 위젯에만 적용한다. 관리자 화면과 공개 페이지의 전역 스타일을 분리한다. */
@@ -1480,11 +1465,6 @@
   color: inherit;
   text-decoration: underline;
 }
-#quote-widget .q-notice {
-  margin: 14px auto;
-  color: #606a62;
-  font-size: 14px;
-}
 #quote-widget .bottom {
   bottom: var(--q-keyboard-offset, 0px);
 }
@@ -1521,6 +1501,107 @@
 }
 #quote-widget .bottom button {
   min-width: 0;
+}
+/* PC에서는 배경 페이지의 맥락을 남기고, 스크롤은 견적 창 안에서만 처리한다. */
+@media (min-width: 901px) {
+  #quote-widget .q-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    background: rgb(12 22 19 / 48%);
+    backdrop-filter: blur(4px);
+  }
+  #quote-widget .q-body {
+    --q-header: 68px;
+    --q-height: min(840px, 90dvh);
+    inset: 0;
+    margin: auto;
+    width: min(1160px, 92vw);
+    height: var(--q-height);
+    border-radius: 24px;
+    box-shadow: 0 24px 96px #07171140;
+    scroll-padding-top: calc(var(--q-header) + 16px);
+    scrollbar-width: thin;
+  }
+  #quote-widget header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  #quote-widget .bar {
+    min-height: var(--q-header);
+  }
+  #quote-widget .wrap {
+    width: calc(100% - clamp(44px, 5vw, 72px));
+  }
+  #quote-widget .layout {
+    gap: clamp(22px, 2.4vw, 34px);
+    margin: 28px auto 36px;
+  }
+  #quote-widget h1 {
+    font-size: clamp(26px, 2.25vw, 32px);
+  }
+  #quote-widget .searchrow {
+    margin-top: 18px;
+  }
+  #quote-widget .tabs {
+    margin: 16px 0 20px;
+  }
+  #quote-widget .tabs button {
+    padding-inline: clamp(10px, 1.15vw, 16px);
+  }
+  #quote-widget aside {
+    top: calc(var(--q-header) + 28px);
+  }
+  #quote-widget .summary {
+    padding: 20px;
+  }
+  #quote-widget aside .summary .items {
+    max-height: max(132px, calc(var(--q-height) - 398px));
+  }
+  #quote-widget aside .total {
+    padding: 14px 0;
+  }
+  #quote-widget aside .items article {
+    padding: 10px 0;
+  }
+  #quote-widget aside .controls {
+    margin-top: 8px;
+  }
+  #quote-widget aside .thumb {
+    width: 54px;
+    height: 44px;
+  }
+  #quote-widget .help {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  #quote-widget .cam {
+    width: 38px;
+    height: 38px;
+  }
+  #quote-widget .toast {
+    bottom: calc((100dvh - var(--q-height)) / 2 + 20px);
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  #quote-widget .modalhead,
+  #quote-widget .modalend {
+    padding: 12px 22px;
+  }
+  #quote-widget .inside {
+    padding: 16px 22px;
+  }
+  #quote-widget .preview img {
+    width: 84px;
+  }
+  #quote-widget .inside h3 {
+    margin-top: 12px;
+  }
+  #quote-widget .quantityrow {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
 }
 @media (max-width: 900px) {
   #quote-widget .q-body {

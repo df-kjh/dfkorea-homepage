@@ -38,7 +38,6 @@ defineExpose({ selection, files: () => photos.value?.files() ?? [] })
 </script>
 
 <template>
-  <p>정확한 모델명을 몰라도 됩니다. 설치할 곳과 원하는 조명을 알려주세요.</p>
   <label
     >제품 종류 또는 용도<input
       v-model="form.name"
@@ -52,7 +51,7 @@ defineExpose({ selection, files: () => photos.value?.files() ?? [] })
       required
       maxlength="2000"
       rows="3"
-      placeholder="예) 차량이 지나갈 때만 밝아지는 센서등으로 교체하고 싶습니다."
+      placeholder="예) 차량 통행 시 밝아지는 센서등"
     ></textarea>
   </label>
   <details>

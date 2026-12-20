@@ -27,17 +27,6 @@ const cta = computed(() => {
   if (step.value === 2) return isVerified() ? '요청 내용 확인' : '사업자 확인 후 다음'
   return isVerified() ? '견적 요청 보내기' : '사업자 다시 확인'
 })
-const hint = computed(
-  () =>
-    [
-      '',
-      '접수 시 사업자등록증 정보가 필요합니다.',
-      '확인 후 요청 내용을 검토할 수 있습니다.',
-      pending.value
-        ? '같은 요청의 접수 여부만 다시 확인합니다.'
-        : '담당자가 검토 후 이메일로 안내드립니다.',
-    ][step.value],
-)
 let timer: ReturnType<typeof setTimeout>
 let media: MediaQueryList | null = null
 let restoreBackground: (() => void) | null = null
@@ -219,6 +208,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
+  <div v-if="draft.open && !mobile" class="q-backdrop" aria-hidden="true" @click="close" />
   <div
     id="quote-panel"
     v-show="draft.open"
@@ -273,10 +263,6 @@ onBeforeUnmount(() => {
                 <a href="mailto:kymkjh2002@dfkorealed.com">이메일</a>로 문의해 주세요.
               </p>
             </div>
-            <p v-if="step === 1" class="q-notice">
-              이 탭에서 새로고침하면 카탈로그에서 담은 제품만 유지됩니다. 직접 입력한 내용과 사진은
-              저장되지 않습니다.
-            </p>
           </div>
           <aside v-if="!mobile">
             <div class="summary">
@@ -298,7 +284,6 @@ onBeforeUnmount(() => {
                 />
                 <div v-else class="blank">
                   <QuoteIcon name="ShoppingBag" /><strong>아직 담은 제품이 없습니다</strong>
-                  <p>제품 사진을 눌러 사양과 수량을 선택하세요.</p>
                 </div>
               </template>
               <div v-else class="checks">
@@ -320,14 +305,10 @@ onBeforeUnmount(() => {
               <button class="primary" @click="advance" :disabled="draft.busy || !items.length">
                 {{ cta }}<QuoteIcon name="ArrowRight" />
               </button>
-              <p class="muted">{{ hint }}</p>
             </div>
             <button v-if="step === 1" class="help" @click="custom">
               <span class="cam"><QuoteIcon name="Camera" /></span
-              ><span class="grow"
-                ><small>찾는 제품이 없으신가요?</small
-                ><strong>사진·설명으로 직접 요청</strong></span
-              ><QuoteIcon name="ChevronRight" />
+              ><span class="grow">사진·설명으로 직접 요청</span><QuoteIcon name="ChevronRight" />
             </button>
             <button v-else-if="!pending" class="back" @click="go(step - 1)">
               <QuoteIcon name="ArrowLeft" />이전 단계

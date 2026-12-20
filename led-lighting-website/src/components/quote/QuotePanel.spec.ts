@@ -65,7 +65,7 @@ afterEach(() => {
 })
 describe('product-first quote panel', () => {
   it.each([false, true])(
-    'confines focus to the full-screen dialog and releases it on escape, mobile %s',
+    'confines focus to the quote dialog and releases it on escape, mobile %s',
     async (mobile) => {
       const { wrapper, background } = render(mobile)
       draft.open = true
@@ -76,6 +76,7 @@ describe('product-first quote panel', () => {
       expect(background.inert).toBe(true)
       expect(wrapper.find('.bottom').exists()).toBe(mobile)
       expect(wrapper.find('aside').exists()).toBe(!mobile)
+      expect(wrapper.find('.q-backdrop').exists()).toBe(!mobile)
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       await nextTick()
       expect(draft.open).toBe(false)
@@ -84,6 +85,17 @@ describe('product-first quote panel', () => {
       wrapper.unmount()
     },
   )
+  it('returns to the page from the desktop backdrop without resetting the draft', async () => {
+    const { wrapper, background } = render()
+    draft.open = true
+    draft.step = 2
+    await flushPromises()
+    await wrapper.get('.q-backdrop').trigger('click')
+    expect(draft.open).toBe(false)
+    expect(draft.step).toBe(2)
+    expect(background.inert).toBe(false)
+    wrapper.unmount()
+  })
   it('allows product selection before consent and checks company fields before verification', async () => {
     const { wrapper } = render()
     draft.open = true
