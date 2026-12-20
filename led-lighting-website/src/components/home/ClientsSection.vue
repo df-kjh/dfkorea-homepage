@@ -47,7 +47,7 @@ const failedLogos = ref(new Set<string>())
 </template>
 <style scoped>
 .home-partners {
-  padding-bottom: clamp(64px, 7vw, 124px);
+  padding-block: clamp(64px, 7vw, 124px);
   background: var(--df-paper);
 }
 .partners-grid {

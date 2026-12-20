@@ -1,21 +1,31 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-vue-next'
+import { useLightJourney } from './useLightJourney'
 import PublicAction from '@/components/common/site/PublicAction.vue'
 
 const emit = defineEmits<{ primaryClick: []; secondaryClick: []; scrollDown: [] }>()
-const hero = ref<HTMLElement>()
 const background = ref<HTMLVideoElement>()
+const { journey, viewport, camera, ready, enabled, controlsHidden, style, seek, destination } =
+  useLightJourney(background)
 const player = ref<HTMLDialogElement>()
 const film = ref<HTMLVideoElement>()
 const playing = ref(false)
 const failed = ref(false)
 const filmError = ref(false)
 const time = ref(0)
+const cameraSources = {
+  desktop: '/videos/journey.mp4',
+  mobile: '/videos/journey-mobile.mp4',
+}
+// The chapter counter changes at the midpoint of each dissolve. For manual
+// navigation, land on a clean frame, including when playback is paused.
 const chapters = [
-  { start: 0, label: '빛의 물결' },
-  { start: 7.5, label: 'LED 소자' },
-  { start: 12.34, label: '공간 조명' },
+  { start: 0, seekTo: 0, label: '빛의 물결' },
+  { start: 7.5, seekTo: 7.85, label: 'LED 소자' },
+  { start: 12, seekTo: 12.35, label: '몰드바' },
+  { start: 17, seekTo: 17, label: '주차장등' },
+  { start: 23, seekTo: 23.55, label: '공간 조명' },
 ]
 const current = computed(() => chapters.filter(({ start }) => time.value >= start).length - 1)
 let observer: IntersectionObserver | undefined
@@ -26,7 +36,7 @@ let wantsMotion = false
 function syncPlayback() {
   const video = background.value
   if (!video || failed.value) return
-  if (!wantsMotion || !inView || document.hidden || player.value?.open) {
+  if (!wantsMotion || controlsHidden.value || !inView || document.hidden || player.value?.open) {
     if (!video.paused) video.pause()
     return
   }
@@ -48,7 +58,7 @@ function move(delta: number) {
   const video = background.value
   if (!video) return
   const index = (current.value + delta + chapters.length) % chapters.length
-  time.value = chapters[index]!.start
+  time.value = chapters[index]!.seekTo
   video.currentTime = time.value
 }
 function openFilm() {
@@ -70,26 +80,24 @@ function finishFilm() {
   syncPlayback()
 }
 function scrollDown() {
-  if (!hero.value) return
+  if (!journey.value) return
   emit('scrollDown')
   window.scrollTo({
-    top:
-      window.scrollY +
-      hero.value.getBoundingClientRect().bottom -
-      (document.querySelector('[data-site-header]')?.getBoundingClientRect().height ?? 0),
+    top: destination(),
     behavior: motion?.matches ? 'auto' : 'smooth',
   })
 }
+watch(controlsHidden, syncPlayback)
 onMounted(() => {
   motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener?.('change', preference)
   document.addEventListener('visibilitychange', syncPlayback)
-  if (hero.value && typeof IntersectionObserver !== 'undefined') {
+  if (background.value && typeof IntersectionObserver !== 'undefined') {
     observer = new IntersectionObserver(([entry]) => {
       inView = !!entry?.isIntersecting
       syncPlayback()
     })
-    observer.observe(hero.value)
+    observer.observe(background.value)
   }
   preference()
 })
@@ -104,101 +112,282 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <section ref="hero" class="hero-shell" data-light-hero aria-label="디에프코리아 LED 조명">
-    <video
-      ref="background"
-      class="hero-video"
-      poster="/videos/light-space.jpg"
-      muted
-      loop
-      playsinline
-      preload="none"
-      aria-hidden="true"
-      tabindex="-1"
-      @playing="playing = true"
-      @pause="playing = false"
-      @timeupdate="time = background?.currentTime || 0"
-      @error="failed = true"
-    >
-      <source src="/videos/light-space-mobile.mp4" media="(max-width: 700px)" type="video/mp4" />
-      <source src="/videos/light-space.mp4" type="video/mp4" />
-    </video>
-    <div class="hero-stage public-container">
-      <div class="hero-copy">
-        <p class="eyebrow">DF KOREA LIGHTING</p>
-        <h1>빛으로 공간을<br />설계합니다<span>.</span></h1>
-        <p class="intro">LED 조명 설계부터 제조, 스마트 제어까지</p>
-        <div class="actions" data-test="hero-actions">
-          <PublicAction variant="light" class="products" @click="emit('primaryClick')"
-            >제품 둘러보기 <ArrowRight :size="19" aria-hidden="true"
-          /></PublicAction>
-          <button class="watch" type="button" @click="openFilm" aria-haspopup="dialog">
-            <span><Play :size="15" fill="currentColor" stroke-width="1" aria-hidden="true" /></span
-            >회사 소개 영상
+  <div ref="journey" data-light-journey class="light-journey">
+    <div ref="viewport" class="hero-viewport" :style="style">
+      <section
+        class="hero-shell"
+        :class="{ illuminated: time >= 11.5 && time < 23.5 }"
+        data-light-hero
+        aria-label="디에프코리아 LED 조명"
+      >
+        <video
+          ref="background"
+          class="hero-video"
+          poster="/videos/light-space.jpg"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          tabindex="-1"
+          @playing="playing = true"
+          @pause="playing = false"
+          @timeupdate="time = background?.currentTime || 0"
+          @error="failed = true"
+        >
+          <source
+            src="/videos/light-space-mobile.mp4"
+            media="(max-width: 700px)"
+            type="video/mp4"
+          />
+          <source src="/videos/light-space.mp4" type="video/mp4" />
+        </video>
+        <div class="hero-stage public-container">
+          <div class="hero-copy">
+            <p class="eyebrow">DF KOREA LIGHTING</p>
+            <h1>빛으로 공간을<br />설계합니다<span>.</span></h1>
+            <p class="intro">LED 조명 설계부터 제조, 스마트 제어까지</p>
+            <div class="actions" :inert="controlsHidden" data-test="hero-actions">
+              <PublicAction variant="light" class="products" @click="emit('primaryClick')"
+                >제품 둘러보기 <ArrowRight :size="19" aria-hidden="true"
+              /></PublicAction>
+              <button class="watch" type="button" @click="openFilm" aria-haspopup="dialog">
+                <span
+                  ><Play :size="15" fill="currentColor" stroke-width="1" aria-hidden="true" /></span
+                >회사 소개 영상
+              </button>
+            </div>
+          </div>
+          <div
+            v-if="!failed"
+            class="reel"
+            :inert="controlsHidden"
+            role="group"
+            aria-label="배경 영상 제어"
+          >
+            <button aria-label="이전 장면" @click="move(-1)"><ChevronLeft :size="20" /></button>
+            <button aria-label="다음 장면" @click="move(1)"><ChevronRight :size="20" /></button>
+            <span class="number" :aria-label="chapters[current]?.label">0{{ current + 1 }}</span>
+            <div class="track" aria-hidden="true">
+              <i :style="{ transform: 'scaleX(' + Math.min(1, time / 27) + ')' }" />
+            </div>
+            <span class="end">0{{ chapters.length }}</span>
+            <button
+              class="motion"
+              data-motion-control
+              :aria-label="playing ? '배경 영상 일시정지' : '배경 영상 재생'"
+              @click="toggle"
+            >
+              <component
+                :is="playing ? Pause : Play"
+                :size="15"
+                fill="currentColor"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+          <button
+            class="discover"
+            :inert="controlsHidden"
+            data-test="hero-scroll-down"
+            aria-label="다음 섹션으로 이동"
+            @click="scrollDown"
+          >
+            <ArrowDown :size="19" stroke-width="1.4" />Scroll
           </button>
         </div>
-      </div>
-      <div v-if="!failed" class="reel" role="group" aria-label="배경 영상 제어">
-        <button aria-label="이전 장면" @click="move(-1)"><ChevronLeft :size="20" /></button>
-        <button aria-label="다음 장면" @click="move(1)"><ChevronRight :size="20" /></button>
-        <span class="number" :aria-label="chapters[current]?.label">0{{ current + 1 }}</span>
-        <div class="track" aria-hidden="true">
-          <i :style="{ transform: 'scaleX(' + Math.min(1, time / 18) + ')' }" />
-        </div>
-        <span class="end">03</span>
-        <button
-          class="motion"
-          data-motion-control
-          :aria-label="playing ? '배경 영상 일시정지' : '배경 영상 재생'"
-          @click="toggle"
+        <dialog
+          ref="player"
+          class="film-player"
+          aria-label="디에프코리아 회사 소개 영상"
+          @close="finishFilm"
+          @click.self="player?.close()"
         >
-          <component
-            :is="playing ? Pause : Play"
-            :size="15"
-            fill="currentColor"
-            aria-hidden="true"
-          />
-        </button>
-      </div>
-      <button
-        class="discover"
-        data-test="hero-scroll-down"
-        aria-label="다음 섹션으로 이동"
-        @click="scrollDown"
-      >
-        <ArrowDown :size="19" stroke-width="1.4" />Scroll
-      </button>
-    </div>
-    <dialog
-      ref="player"
-      class="film-player"
-      aria-label="디에프코리아 회사 소개 영상"
-      @close="finishFilm"
-      @click.self="player?.close()"
-    >
-      <div class="film-frame">
-        <div class="film-tools">
-          <strong>DF KOREA</strong
-          ><button aria-label="영상 닫기" @click="player?.close()"><X :size="24" /></button>
-        </div>
+          <div class="film-frame">
+            <div class="film-tools">
+              <strong>DF KOREA</strong
+              ><button aria-label="영상 닫기" @click="player?.close()"><X :size="24" /></button>
+            </div>
+            <video
+              ref="film"
+              aria-label="디에프코리아 LED 조명 소개"
+              src="/videos/dfk-brand-film.mp4"
+              preload="none"
+              controls
+              playsinline
+              @error="filmError = true"
+            ></video>
+            <div class="film-links">
+              <span v-if="filmError" role="alert">영상을 불러오지 못했습니다.</span
+              ><button @click="showCompany">회사소개 <ArrowRight :size="18" /></button>
+            </div>
+          </div>
+        </dialog>
+      </section>
+      <div class="journey-lens" aria-hidden="true">
         <video
-          ref="film"
-          aria-label="디에프코리아 LED 조명 소개"
-          src="/videos/dfk-brand-film.mp4"
-          preload="none"
-          controls
+          v-if="enabled"
+          ref="camera"
+          class="journey-video"
+          :class="{ ready }"
+          preload="auto"
           playsinline
-          @error="filmError = true"
-        ></video>
-        <div class="film-links">
-          <span v-if="filmError" role="alert">영상을 불러오지 못했습니다.</span
-          ><button @click="showCompany">회사소개 <ArrowRight :size="18" /></button>
-        </div>
+          muted
+          tabindex="-1"
+          @loadedmetadata="seek"
+          @loadeddata="seek"
+          @seeked="seek"
+          @error="ready = false"
+        >
+          <source :src="cameraSources.mobile" media="(max-width: 700px)" type="video/mp4" />
+          <source :src="cameraSources.desktop" type="video/mp4" />
+        </video>
       </div>
-    </dialog>
-  </section>
+      <section class="journey-caption journey-moldbar">
+        <div class="public-container">
+          <h2 class="eyebrow">LED 몰드바</h2>
+          <p>점에서 선으로<span>.</span></p>
+        </div>
+      </section>
+      <section class="journey-caption journey-parking">
+        <div class="public-container">
+          <h2 class="eyebrow">LED 주차장등</h2>
+          <p>선에서 공간으로<span>.</span></p>
+        </div>
+      </section>
+      <div class="journey-facts"><slot /></div>
+    </div>
+  </div>
 </template>
 <style scoped>
+.light-journey {
+  --moldbar-photo: url('/videos/journey-moldbar.jpg');
+  --parking-photo: url('/videos/journey-parking.jpg');
+  background: #070e1b;
+  color: white;
+}
+.hero-viewport {
+  position: relative;
+  overflow: clip;
+}
+.journey-lens {
+  display: none;
+}
+.journey-caption {
+  display: flex;
+  align-items: flex-end;
+  min-height: 60svh;
+  padding-block: max(60px, 11svh);
+  background:
+    linear-gradient(transparent 30%, #030916c9),
+    var(--photo) center / cover;
+}
+.journey-moldbar {
+  --photo: var(--moldbar-photo);
+  --visibility: var(--moldbar);
+}
+.journey-parking {
+  --photo: var(--parking-photo);
+  --visibility: var(--parking);
+}
+.journey-caption .eyebrow {
+  letter-spacing: 0.1em;
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+.journey-caption p {
+  margin: 18px 0 0;
+  font-size: clamp(32px, 6.5vw, 98px);
+  line-height: 1.15;
+  letter-spacing: -0.065em;
+  font-weight: 600;
+}
+.journey-caption span {
+  color: #89baff;
+}
+.journey-facts {
+  position: relative;
+  padding-block: clamp(80px, 10svh, 140px);
+  background: #070e1b;
+}
+/* Reserve the travel distance in CSS, including during SSR. Without scripting,
+   or when a fixed scene could crop the controls, keep the two stills in flow. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 640px) {
+  .light-journey::after {
+    content: '';
+    display: block;
+    height: 300svh;
+  }
+  .hero-viewport {
+    position: sticky;
+    top: 0;
+  }
+  .hero-shell {
+    min-height: 100dvh;
+  }
+  .hero-video {
+    transform: scale(var(--push, 1));
+    transform-origin: 64% 48%;
+  }
+  .hero-stage {
+    opacity: var(--intro, 1);
+    transform: translateY(calc(var(--departure, 0) * -8svh))
+      scale(calc(1 + var(--departure, 0) * 0.06));
+  }
+  .journey-lens,
+  .journey-caption,
+  .journey-facts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .journey-lens {
+    display: block;
+    opacity: var(--travel, 0);
+    background: #070e1b var(--moldbar-photo) center / cover;
+  }
+  .journey-lens::before,
+  .journey-lens::after,
+  .journey-video {
+    position: absolute;
+    content: '';
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .journey-lens::before {
+    opacity: var(--reveal, 0);
+    background: var(--parking-photo) center / cover;
+  }
+  .journey-video {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .journey-video.ready {
+    opacity: 1;
+  }
+  .journey-lens::after {
+    background:
+      linear-gradient(#020a19cc, #020a1977 10%, transparent 24%, transparent 54%, #03091699),
+      linear-gradient(35deg, #0309168c, transparent 45%);
+  }
+  .journey-caption {
+    opacity: var(--visibility, 0);
+    background: none;
+    padding-bottom: clamp(100px, 16svh, 220px);
+    transform: translateY(calc((1 - var(--visibility, 0)) * 5svh));
+  }
+  .journey-facts {
+    display: grid;
+    align-items: end;
+    background: linear-gradient(transparent 30%, #030916ae 70%, #070e1b);
+    opacity: var(--facts, 0);
+    padding-bottom: max(calc(155px + env(safe-area-inset-bottom, 0px)), 18svh);
+  }
+  .journey-facts > :deep(*) {
+    transform: translateY(calc((1 - var(--facts, 0)) * 9svh));
+  }
+}
 .hero-shell {
   position: relative;
   isolation: isolate;
@@ -222,6 +411,22 @@ onBeforeUnmount(() => {
   background:
     linear-gradient(90deg, rgba(3, 9, 19, 0.62), rgba(3, 9, 19, 0.36) 38%, transparent 70%),
     linear-gradient(180deg, #0309195c, transparent 28%, transparent 66%, #03091673);
+}
+/* The linear luminaire crosses the title and the white logo during the loop. */
+.hero-shell::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(#020a19a8, transparent 20%),
+    linear-gradient(90deg, #020a1977, #020a194d 38%, transparent 65%);
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.hero-shell.illuminated::after {
+  opacity: 1;
 }
 .hero-stage {
   min-height: max(640px, 100svh);
@@ -501,6 +706,14 @@ h1 span {
     width: 32px;
   }
 }
+@media (min-height: 640px) and (max-height: 740px) {
+  .hero-stage {
+    padding-block: 90px 114px;
+  }
+  h1 {
+    font-size: min(11.5vw, 10svh);
+  }
+}
 @media (max-width: 420px) {
   .reel button:not(.motion) {
     display: none;
@@ -525,6 +738,7 @@ h1 span {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-shell::after,
   .track i,
   .watch span,
   .discover svg {

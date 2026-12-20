@@ -74,10 +74,13 @@ describe('public navigation', () => {
     expect(wrapper.get('[data-site-header]').attributes('data-tone')).toBe('ink')
   })
   it('keeps the home header readable while scrolling and using the full menu', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
     const hero = document.createElement('section')
     hero.dataset.lightHero = ''
     document.body.append(hero)
-    vi.spyOn(hero, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: 800 } as DOMRect)
+    const rect = vi
+      .spyOn(hero, 'getBoundingClientRect')
+      .mockReturnValue({ top: 0, bottom: 800 } as DOMRect)
     const { wrapper } = await setup()
     const header = wrapper.get('[data-site-header]')
     expect(header.attributes('data-tone')).toBe('ink')
@@ -93,7 +96,12 @@ describe('public navigation', () => {
     vi.stubGlobal('scrollY', 100)
     window.dispatchEvent(new Event('scroll'))
     await flushPromises()
+    expect(header.attributes('data-tone')).toBe('ink')
+    rect.mockReturnValue({ top: -760, bottom: 40 } as DOMRect)
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
     expect(header.attributes('data-tone')).toBe('paper')
+    rect.mockReturnValue({ top: 0, bottom: 800 } as DOMRect)
     vi.stubGlobal('scrollY', 0)
     window.dispatchEvent(new Event('scroll'))
     await flushPromises()

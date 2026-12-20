@@ -4,10 +4,9 @@
     <HeroSection
       @primary-click="router.push('/products')"
       @secondary-click="router.push('/about')"
-    />
-
-    <!-- Stats Section -->
-    <StatsSection />
+    >
+      <StatsSection />
+    </HeroSection>
 
     <!-- Clients Section -->
     <ClientsSection />

@@ -4,14 +4,13 @@ import { useRoute } from 'vue-router'
 import { menuItems, kindaUrl, blogUrl } from './publicLinks'
 
 const route = useRoute()
-const isScrolled = ref(false)
 const isMenuOpen = ref(false)
 const menuToggle = ref<HTMLButtonElement | null>(null)
 const navigation = ref<HTMLElement | null>(null)
 const heroVisible = ref(true)
 const isHome = computed(() => route.path === '/')
 const tone = computed(() =>
-  isHome.value && heroVisible.value && !isScrolled.value && !isMenuOpen.value ? 'ink' : 'paper',
+  isHome.value && heroVisible.value && !isMenuOpen.value ? 'ink' : 'paper',
 )
 const isActive = (path: string) => route.path === path || route.path.startsWith(`${path}/`)
 let mounted = false
@@ -45,9 +44,9 @@ function handleResize() {
   isDesktop = desktop
 }
 function updateHeroPosition() {
-  isScrolled.value = window.scrollY > 12
-  // Once scrolled the header is opaque regardless of the hero position.
-  if (isScrolled.value || !isHome.value || !observedHero) return
+  // The hero stays pinned while the camera moves. Only switch to the paper
+  // header when the image itself moves out from behind the navigation.
+  if (!isHome.value || !observedHero) return
   const rect = observedHero.getBoundingClientRect()
   heroVisible.value = rect.bottom > 80 && rect.top < window.innerHeight
 }
@@ -61,7 +60,6 @@ function disconnectHero() {
 async function observeHomeHero() {
   const version = ++observationVersion
   disconnectHero()
-  if (mounted) isScrolled.value = window.scrollY > 12
   heroVisible.value = isHome.value
   if (!mounted || !isHome.value) return
   await nextTick()
@@ -81,7 +79,7 @@ async function observeHomeHero() {
       return
     }
     updateHeroPosition()
-    if ('IntersectionObserver' in window) {
+    if (typeof IntersectionObserver !== 'undefined') {
       heroObserver = new IntersectionObserver(
         (entries) => {
           if (isHome.value && observedHero === hero && version === observationVersion)
@@ -112,7 +110,8 @@ onMounted(() => {
   document.addEventListener('keydown', handleEscape)
   document.addEventListener('pointerdown', handleOutside, { passive: true })
   window.addEventListener('resize', handleResize, { passive: true })
-  window.addEventListener('scroll', updateHeroPosition, { passive: true })
+  if (typeof IntersectionObserver === 'undefined')
+    window.addEventListener('scroll', updateHeroPosition, { passive: true })
   void observeHomeHero()
 })
 onBeforeUnmount(() => {

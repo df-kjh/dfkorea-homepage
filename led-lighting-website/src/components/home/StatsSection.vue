@@ -31,21 +31,19 @@ withDefaults(defineProps<{ stats?: Stat[] }>(), {
 </template>
 <style scoped>
 .home-facts {
-  background: var(--df-paper);
-  padding-block: clamp(48px, 6vw, 100px);
+  color: white;
 }
 .facts-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   row-gap: 34px;
   margin: 0;
-  color: var(--df-ink);
 }
 .fact {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-left: 1px solid var(--df-line);
+  border-left: 1px solid rgb(255 255 255 / 24%);
   letter-spacing: -0.025em;
   text-align: center;
 }
@@ -54,7 +52,7 @@ withDefaults(defineProps<{ stats?: Stat[] }>(), {
 }
 .fact dt {
   margin-top: 12px;
-  color: var(--df-muted);
+  color: #ffffffe0;
   font-size: clamp(14px, 1.25vw, 18px);
   font-weight: 500;
 }
@@ -66,7 +64,7 @@ withDefaults(defineProps<{ stats?: Stat[] }>(), {
   letter-spacing: -0.06em;
 }
 .fact dd span {
-  color: var(--df-accent);
+  color: #89baff;
   font-size: 0.65em;
   vertical-align: top;
   margin-left: 0.1em;
