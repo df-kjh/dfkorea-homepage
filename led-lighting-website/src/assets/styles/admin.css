@@ -1,0 +1,110 @@
+/* Modals are teleported to body. Keep their theme available only on admin routes. */
+.admin-site,
+body:has(.admin-site) {
+  color-scheme: light;
+  scrollbar-color: #bcc7d7 transparent;
+  --adm-ink: #17233c;
+  --adm-muted: #58677d;
+  --adm-blue: #234ed5;
+  --adm-line: #dce3ee;
+  --adm-bg: #f5f7fa;
+}
+#app.admin-site {
+  background: var(--adm-bg);
+  color: var(--adm-ink);
+  font-family: var(--font-family-sans);
+  letter-spacing: -0.018em;
+}
+.admin-site :where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #7599fb;
+  outline-offset: 2px;
+}
+.adm-title {
+  color: var(--adm-ink);
+  font-size: 26px;
+  line-height: 1.35;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+.adm-panel {
+  background: white;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+}
+.adm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: white;
+  border: 1px solid #cdd6e3;
+  color: var(--adm-ink);
+  border-radius: 8px;
+  min-height: 42px;
+  padding: 8px 15px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.adm-button:hover:not(:disabled) {
+  opacity: 1;
+  background: #f5f8ff;
+  border-color: #9aafd3;
+}
+.adm-button.is-primary {
+  background: var(--adm-blue);
+  border-color: var(--adm-blue);
+  color: white;
+}
+.adm-button.is-primary:hover:not(:disabled) {
+  background: #1b41b6;
+  border-color: #1b41b6;
+}
+.adm-button.is-danger {
+  color: #b42736;
+  border-color: #eac7cc;
+}
+.adm-button.is-danger:hover:not(:disabled) {
+  background: #fff1f2;
+  border-color: #d87781;
+}
+.adm-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 640px) {
+  .adm-button {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .adm-title {
+    font-size: 23px;
+  }
+}
+
+/* 관리자 상단의 저장 버튼과 필드 오류 안내가 알림에 가리지 않도록 한다. */
+.admin-site .toast-stack {
+  top: auto;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: 16px;
+  max-width: min(400px, calc(100vw - 32px));
+}
+.admin-site .toast-stack > div {
+  min-width: 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  background: #17233c;
+  animation: none;
+}
+.admin-site .toast-stack > [data-tone='error'] {
+  background: #9b2937;
+}
+.admin-site .toast-stack > [data-tone='success'] {
+  background: #116151;
+}

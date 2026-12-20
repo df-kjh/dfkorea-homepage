@@ -1,10 +1,10 @@
 <template>
-  <div class="relative">
+  <div class="relative" :aria-busy="uploading" @dragover.prevent @drop.prevent>
     <!-- Upload Area -->
     <label
-      class="relative group cursor-pointer flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 hover:bg-gray-50 transition-colors overflow-hidden"
+      class="relative group focus-within:ring-2 focus-within:ring-blue-600 cursor-pointer flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 hover:bg-gray-50 transition-colors overflow-hidden"
       :class="[{ 'border-primary': isDragging }, aspectRatio === 'video' ? 'aspect-video' : 'h-40']"
-      @dragover.prevent="isDragging = true"
+      @dragover.prevent="isDragging = !uploading"
       @dragleave.prevent="isDragging = false"
       @drop.prevent="handleDrop"
     >
@@ -40,7 +40,9 @@
         ref="fileInput"
         type="file"
         :accept="accept"
-        class="hidden"
+        :disabled="uploading"
+        :aria-label="modelValue ? '이미지 교체' : '이미지 추가'"
+        class="sr-only"
         @change="handleFileChange"
       />
     </label>
@@ -48,6 +50,9 @@
     <!-- Remove Button (shown when image exists) -->
     <button
       v-if="modelValue"
+      type="button"
+      :disabled="uploading"
+      aria-label="이미지 삭제"
       @click.prevent="handleRemove"
       class="absolute -top-2 -right-2 size-8 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg"
     >
@@ -57,11 +62,12 @@
     <!-- Upload Progress -->
     <div
       v-if="uploading"
+      role="status"
       class="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center"
     >
       <div class="flex flex-col items-center gap-2 text-white">
         <span class="material-symbols-outlined text-3xl animate-spin">progress_activity</span>
-        <p class="text-sm font-medium">Uploading...</p>
+        <p class="text-sm font-medium">이미지 업로드 중…</p>
       </div>
     </div>
   </div>
@@ -126,7 +132,7 @@ const validateFile = (file: File): boolean => {
 }
 
 const uploadFile = async (file: File): Promise<void> => {
-  if (!validateFile(file)) return
+  if (uploading.value || !validateFile(file)) return
   if (!imageUpload) {
     toast.error('업로드 서비스를 사용할 수 없습니다')
     return
@@ -150,6 +156,8 @@ const uploadFile = async (file: File): Promise<void> => {
 const handleFileChange = (event: Event): void => {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
+  // 업로드 실패 후 같은 파일을 선택해도 change 이벤트가 발생하도록 한다.
+  target.value = ''
   if (file) {
     uploadFile(file)
   }
@@ -164,6 +172,7 @@ const handleDrop = (event: DragEvent): void => {
 }
 
 const handleRemove = (): void => {
+  if (uploading.value) return
   emit('update:modelValue', '')
   if (fileInput.value) {
     fileInput.value.value = ''

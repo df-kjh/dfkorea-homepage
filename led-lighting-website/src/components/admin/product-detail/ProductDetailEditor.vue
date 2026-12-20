@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Eye } from 'lucide-vue-next'
 import { computed, ref, useId } from 'vue'
 import type {
   Product,
@@ -70,7 +71,7 @@ const featureFields = [
   { key: 'body', label: '설명', limit: 2000 },
 ] as const
 const sections = [
-  { title: '히어로', titleKey: 'heroTitle', imageKey: 'heroImage' },
+  { title: '대표 영역', titleKey: 'heroTitle', imageKey: 'heroImage' },
   { title: '제품 소개', titleKey: 'storyTitle', imageKey: 'storyImage' },
 ] as const
 </script>
@@ -78,13 +79,11 @@ const sections = [
   <section data-detail-editor class="detail-editor" :aria-labelledby="`${id}-title`">
     <div class="detail-editor-header">
       <div>
-        <h2 :id="`${id}-title`">제품 상세 템플릿</h2>
-        <p>
-          제품 사양은 위의 등록 정보를 사용합니다. 빈 문구·이미지 항목에는 공통 기본값을 적용합니다.
-        </p>
+        <h2 :id="`${id}-title`">제품 상세 페이지</h2>
+        <p>비워 둔 문구와 사진에는 공통 기본값을 사용합니다.</p>
       </div>
       <button data-detail-preview type="button" class="detail-button" @click="previewOpen = true">
-        상세 미리보기
+        <Eye :size="16" aria-hidden="true" />상세 미리보기
       </button>
     </div>
     <fieldset class="detail-mode" :disabled="disabled">
@@ -116,7 +115,7 @@ const sections = [
         class="detail-button detail-button-subtle"
         @click="mode(false)"
       >
-        공통 기본값으로 초기화
+        편집 내용 초기화
       </button>
     </fieldset>
     <div
@@ -148,7 +147,7 @@ const sections = [
           v-if="section.titleKey === 'heroTitle'"
           :model-value="content.heroDescription"
           field="heroDescription"
-          label="히어로 설명 (선택)"
+          label="대표 설명 (선택)"
           :limit="2000"
           multiline
           :error="error('heroDescription')"

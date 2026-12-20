@@ -2,11 +2,7 @@
   <div
     id="app"
     class="min-h-screen flex flex-col font-sans"
-    :class="
-      isAdminPage
-        ? 'bg-background-dark text-white'
-        : ['public-site', { 'is-home': route.path === '/' }]
-    "
+    :class="isAdminPage ? 'admin-site' : ['public-site', { 'is-home': route.path === '/' }]"
   >
     <a v-if="!isAdminPage" class="public-skip" href="#public-content">본문으로 이동</a>
     <TheNavigation v-if="!isAdminPage" />
@@ -41,6 +37,7 @@ import TheFooter from '@/components/layout/TheFooter.vue'
 import QuoteLauncher from '@/components/quote/QuoteLauncher.vue'
 import ToastContainer from '@/components/common/ToastContainer.vue'
 import '@/assets/styles/public-site.css'
+import '@/assets/styles/admin.css'
 
 const route = useRoute()
 const isAdminPage = computed(() => route.path.startsWith('/admin'))

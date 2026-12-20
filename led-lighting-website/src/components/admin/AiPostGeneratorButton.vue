@@ -1,18 +1,18 @@
 <template>
   <button
-    class="text-white flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-    :class="buttonClass"
+    type="button"
+    class="adm-button"
     @click="triggerAiGeneration"
     :disabled="aiGenerating"
+    :aria-busy="aiGenerating"
   >
-    <span class="material-symbols-outlined" :class="{ 'animate-spin': aiGenerating }">
-      {{ aiGenerating ? 'progress_activity' : 'auto_awesome' }}
-    </span>
-    <span>{{ aiGenerating ? 'AI 생성 중...' : label }}</span>
+    <LoaderCircle v-if="aiGenerating" :size="16" class="animate-spin" aria-hidden="true" />
+    <Sparkles v-else :size="16" aria-hidden="true" />
+    {{ aiGenerating ? '생성 중' : label }}
   </button>
 </template>
-
 <script setup lang="ts">
+import { LoaderCircle, Sparkles } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { adminOperationTimeoutMessage } from '@/utils/admin-operation-timeout'
 import { schedulerAPI } from '@/api'
@@ -37,12 +37,6 @@ const aiGenerating = ref(false)
 const emit = defineEmits<{
   success: []
 }>()
-
-const buttonClass = computed(() =>
-  props.type === 'productNews'
-    ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
-    : 'bg-gradient-to-r from-purple-500 to-blue-500',
-)
 
 const confirmMessage = computed(() =>
   props.type === 'productNews'
@@ -93,16 +87,8 @@ const triggerAiGeneration = async (): Promise<void> => {
 </script>
 
 <style scoped>
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite;
+.adm-button svg {
+  color: var(--adm-blue);
+  flex: none;
 }
 </style>

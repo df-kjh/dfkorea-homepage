@@ -2,6 +2,8 @@
 
 ## 구현 완료
 
+- 2026-12-20 관리자 입찰 공고는 넓은 화면에서 달력과 검색 결과를 나란히, 모바일에서는 순서대로 표시합니다. 달력 키보드 이동, 필터, 공고 상세, 즉시 수집, 회사 자격과 메일 수신 설정을 정리했습니다. 메일 주소 입력 중 Enter는 주소를 추가하고 미등록 주소가 남아 있으면 저장 전에 안내합니다.
+
 - 2026-12-04 입찰 메일 마감 필터 수정. 정기 발송과 10분 뒤 재시도에서 저장된 입찰 마감 시각이 실행 시각과 같거나 이전인 공고를 제외한다. 신규 공고와 기존 미발송·실패·수락 불명 공고에 같은 기준을 적용한다. 마감 시각을 제공하지 않는 공고는 기존처럼 `미정`으로 포함될 수 있다. 발송할 공고가 없으면 빈 메일을 보내지 않는다. 캘린더와 공고·발송 이력은 계속 조회할 수 있다.
 
 - 2026-10-05 글꼴 통일: 공식 Pretendard v1.3.9 가변 WOFF2를 사이트에서 직접 제공하고 공통 글꼴 토큰을 적용했습니다. 메뉴·제목·본문·버튼·입력·숫자는 Pretendard를 사용하며 기존 글씨 크기·굵기·페이지 구조와 동작은 유지합니다. 아이콘 전용 글꼴과 Markdown 소스의 고정폭 글꼴은 용도에 맞게 유지합니다.
@@ -122,6 +124,8 @@
 - 이미 운영 DB에 적용된 `opportunityType`·`opportunityReasons` 컬럼은 기존 데이터와 마이그레이션 이력을 보호하기 위해 삭제하지 않는다. 현재 애플리케이션은 이 레거시 컬럼을 조회·메일 대상 제한에 사용하지 않는다.
 
 ## 관련 파일
+
+- 관리자 화면은 `led-lighting-website/` 아래 `src/components/admin/TenderManagement.vue`, `src/components/admin/tenders/` 및 `src/components/admin/tenders/tender-dialog.css`에서 관리합니다.
 
 - 공통 글꼴: `led-lighting-website/src/assets/styles/fonts.css`, `src/assets/main.css`, `tailwind.config.js`, `nuxt.config.ts`, `public/fonts/pretendard-v1.3.9/` (원본 WOFF2·출처·SIL OFL 1.1).
 

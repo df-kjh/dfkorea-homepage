@@ -1,190 +1,249 @@
-<template>
-  <div class="min-h-screen bg-background font-display text-text-main flex">
-    <!-- Mobile Overlay -->
-    <div
-      v-if="isSidebarOpen"
-      class="fixed inset-0 bg-black/50 z-40 lg:hidden"
-      @click="isSidebarOpen = false"
-    ></div>
-
-    <!-- Left Sidebar Navigation -->
-    <aside
-      class="w-64 bg-white border-r border-gray-200 fixed left-0 top-0 h-screen flex flex-col z-50 transition-transform duration-300"
-      :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-    >
-      <!-- Mobile Close Button -->
-      <div class="lg:hidden flex justify-end p-4">
-        <button
-          @click="isSidebarOpen = false"
-          class="text-gray-600 hover:text-gray-900 transition-colors"
-        >
-          <span class="material-symbols-outlined !text-[28px]">close</span>
-        </button>
-      </div>
-
-      <!-- Navigation Menu -->
-      <nav class="flex-1 px-4 py-6 space-y-2">
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-left"
-          :class="
-            activeTab === tab.id
-              ? 'bg-primary text-white'
-              : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-          "
-          @click="handleTabClick(tab.id)"
-        >
-          <span class="material-symbols-outlined !text-[24px]">{{ tab.icon }}</span>
-          <span class="text-sm font-semibold">{{ tab.label }}</span>
-        </button>
-      </nav>
-
-      <!-- Logout Button -->
-      <div class="px-4 py-4 border-t border-gray-200">
-        <button
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-600 transition-all"
-          @click="handleLogout"
-        >
-          <span class="material-symbols-outlined !text-[24px]">logout</span>
-          <span class="text-sm font-semibold">로그아웃</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <main class="flex-1 lg:ml-64">
-      <!-- Top Header -->
-      <header class="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-gray-100">
-        <div class="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
-          <!-- Mobile Menu Button -->
-          <button
-            @click="isSidebarOpen = true"
-            class="lg:hidden text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            <span class="material-symbols-outlined !text-[28px]">menu</span>
-          </button>
-
-          <div>
-            <p class="text-xs font-medium text-primary uppercase tracking-widest">Admin</p>
-            <h2 class="text-base sm:text-lg font-bold tracking-tight">
-              {{ tabs.find((t) => t.id === activeTab)?.label || 'Dashboard' }}
-            </h2>
-          </div>
-
-          <!-- Empty div for spacing -->
-          <div class="lg:hidden w-7"></div>
-        </div>
-      </header>
-
-      <!-- Content -->
-      <div class="p-4 sm:p-6 lg:p-8">
-        <!-- Products Only View -->
-        <div v-if="activeTab === 'products'">
-          <ProductManagement />
-        </div>
-
-        <!-- News Only View -->
-        <div v-else-if="activeTab === 'news'">
-          <PostManagement />
-        </div>
-
-        <!-- Certificates Only View -->
-        <div v-else-if="activeTab === 'certificates'">
-          <CertificateManagement />
-        </div>
-
-        <!-- Tender notices -->
-        <div v-else-if="activeTab === 'tenders'">
-          <TenderManagement />
-        </div>
-
-        <!-- Settings Placeholder -->
-        <div v-else-if="activeTab === 'settings'" class="py-12 text-center">
-          <span class="material-symbols-outlined text-gray-300 text-8xl">settings</span>
-          <h3 class="text-xl font-bold mt-4 mb-2">Settings</h3>
-          <p class="text-gray-500">Settings page coming soon...</p>
-        </div>
-      </div>
-    </main>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { ExternalLink, LogOut, Package, Newspaper, FileBadge, CalendarDays } from 'lucide-vue-next'
 import { authAPI } from '@/api'
 import { useToast } from '@/composables/useToast'
 import ProductManagement from '@/components/admin/ProductManagement.vue'
 import PostManagement from '@/components/admin/PostManagement.vue'
 import CertificateManagement from '@/components/admin/CertificateManagement.vue'
 import TenderManagement from '@/components/admin/TenderManagement.vue'
-
 const router = useRouter()
 const route = useRoute()
 const toast = useToast()
-const activeTab = ref('products')
-const isSidebarOpen = ref(false)
-
+const loggingOut = ref(false)
 const tabs = [
-  { id: 'products', icon: 'inventory_2', label: '제품' },
-  { id: 'news', icon: 'newspaper', label: '소식' },
-  { id: 'certificates', icon: 'workspace_premium', label: '인증서' },
-  { id: 'tenders', icon: 'calendar_month', label: '입찰 공고' },
-  { id: 'settings', icon: 'settings', label: '설정' },
-]
-
-// 페이지 로드 시 쿼리 파라미터에서 탭 정보 복원
-onMounted(() => {
-  const tabFromQuery = route.query.tab as string
-  if (tabFromQuery && tabs.some(t => t.id === tabFromQuery)) {
-    activeTab.value = tabFromQuery
-  }
-})
-
-// 탭 변경 시 URL 쿼리 파라미터 업데이트
-watch(activeTab, (newTab) => {
-  router.replace({ query: { tab: newTab } })
-})
-
-const handleTabClick = (tabId: string) => {
-  activeTab.value = tabId
-  // Close sidebar on mobile after selection
-  isSidebarOpen.value = false
-}
-
-const handleLogout = async (): Promise<void> => {
-  if (confirm('로그아웃 하시겠습니까?')) {
-    try {
-      await authAPI.logout()
-      toast.success('로그아웃 되었습니다')
-      await router.push('/admin/login')
-    } catch {
-      toast.error('로그아웃하지 못했습니다. 다시 시도해주세요.')
-    }
+  { id: 'products', label: '제품', icon: Package, view: ProductManagement },
+  { id: 'news', label: '소식', icon: Newspaper, view: PostManagement },
+  { id: 'certificates', label: '인증서', icon: FileBadge, view: CertificateManagement },
+  { id: 'tenders', label: '입찰 공고', icon: CalendarDays, view: TenderManagement },
+] as const
+// Legacy settings links pointed to an empty placeholder. Open the product workspace instead.
+const current = computed(() => tabs.find((tab) => tab.id === route.query.tab) ?? tabs[0])
+async function logout() {
+  if (loggingOut.value || !confirm('로그아웃하시겠습니까?')) return
+  loggingOut.value = true
+  try {
+    await authAPI.logout()
+    await router.replace('/admin/login')
+  } catch {
+    toast.error('로그아웃하지 못했습니다. 다시 시도해 주세요.')
+  } finally {
+    loggingOut.value = false
   }
 }
 </script>
-
+<template>
+  <div class="admin-workspace">
+    <aside class="workspace-nav">
+      <div class="workspace-brand">
+        <img width="517" height="338" src="/branding/df-korea-logo-clear.webp" alt="디에프코리아" />
+        <span>관리자</span>
+      </div>
+      <nav aria-label="관리 메뉴">
+        <RouterLink
+          v-for="tab in tabs"
+          :key="tab.id"
+          :to="{ path: '/admin/dashboard', query: { tab: tab.id } }"
+          custom
+          v-slot="{ href, navigate }"
+        >
+          <a
+            :href="href"
+            :aria-current="tab.id === current.id ? 'page' : undefined"
+            :class="{ selected: tab.id === current.id }"
+            @click="navigate"
+          >
+            <component :is="tab.icon" :size="19" aria-hidden="true" />{{ tab.label }}
+          </a>
+        </RouterLink>
+      </nav>
+      <div class="workspace-actions">
+        <a href="/" target="_blank" rel="noopener noreferrer" aria-label="홈페이지 보기 (새 창)">
+          <ExternalLink :size="17" /><span>홈페이지 보기</span>
+        </a>
+        <button type="button" aria-label="로그아웃" :disabled="loggingOut" @click="logout">
+          <LogOut :size="17" /><span>로그아웃</span>
+        </button>
+      </div>
+    </aside>
+    <div class="workspace-body">
+      <component :is="current.view" />
+    </div>
+  </div>
+</template>
 <style scoped>
-.font-display {
-  font-family: inherit;
+.admin-workspace {
+  --sidebar: 224px;
+  min-height: 100svh;
 }
-
-/* Primary color override for admin dashboard */
-.bg-primary {
-  background-color: #22a8c3;
+.workspace-nav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 25;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar);
+  padding: 20px 16px;
+  border-right: 1px solid var(--adm-line);
+  overflow-y: auto;
 }
-
-.text-primary {
-  color: #22a8c3;
+.workspace-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 9px 35px;
 }
-
-.hover\:bg-primary\/90:hover {
-  background-color: rgba(34, 168, 195, 0.9);
+.workspace-brand img {
+  width: 88px;
 }
-
-.bg-surface {
-  background-color: #f9fafb;
+.workspace-brand span {
+  color: var(--adm-muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding-left: 14px;
+  border-left: 1px solid var(--adm-line);
+}
+.workspace-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--adm-line);
+}
+.workspace-nav nav {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 28px;
+}
+.workspace-nav a,
+.workspace-actions button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: 0 16px;
+  min-height: 46px;
+  border-radius: 8px;
+  color: var(--adm-muted);
+  font-size: 15px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.workspace-actions a,
+.workspace-actions button {
+  font-size: 14px;
+}
+.workspace-nav a:hover,
+.workspace-actions button:hover {
+  opacity: 1;
+  background: var(--adm-bg);
+  color: var(--adm-ink);
+}
+.workspace-nav nav .selected {
+  background: #eaf0ff;
+  color: var(--adm-blue);
+  font-weight: 700;
+}
+.workspace-body {
+  margin-left: var(--sidebar);
+  padding: clamp(28px, 3.2vw, 62px);
+  min-width: 0;
+}
+.workspace-body > :deep(*) {
+  max-width: 1480px;
+  margin-inline: auto;
+}
+@media (max-width: 1023px) {
+  .workspace-nav {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--adm-line);
+    padding: 4px 20px 0;
+  }
+  .workspace-brand {
+    margin: 0;
+    gap: 8px;
+  }
+  .workspace-brand img {
+    width: 73px;
+    margin-left: -6px;
+  }
+  .workspace-brand span {
+    font-size: 13px;
+    padding-left: 10px;
+  }
+  .workspace-actions {
+    display: flex;
+    align-items: center;
+    grid-column: 2;
+    grid-row: 1;
+    border-top: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .workspace-actions a,
+  .workspace-actions button {
+    padding: 0 9px;
+    font-size: 13px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .workspace-nav nav {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    grid-column: 1/-1;
+  }
+  .workspace-nav nav a {
+    width: auto;
+    min-height: 44px;
+    font-size: 14px;
+    gap: 7px;
+    justify-content: center;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    padding: 0 5px;
+  }
+  .workspace-nav nav .selected {
+    background: transparent;
+    border-bottom-color: currentColor;
+  }
+  .workspace-body {
+    margin-left: 0;
+    padding: 25px 20px 48px;
+  }
+}
+@media (max-width: 600px) {
+  .workspace-nav {
+    padding-inline: 16px;
+  }
+  .workspace-actions span,
+  .workspace-nav nav svg {
+    display: none;
+  }
+  .workspace-actions a {
+    min-width: 44px;
+  }
+  .workspace-nav nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .workspace-nav nav a {
+    padding: 0;
+  }
+  .workspace-body {
+    padding: 22px 14px 42px;
+  }
+}
+@media (max-height: 520px) and (max-width: 1023px) {
+  .workspace-nav {
+    position: static;
+  }
 }
 </style>

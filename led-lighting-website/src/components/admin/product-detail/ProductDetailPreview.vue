@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import type { Product } from '@/types'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ProductDetailTemplate from '@/components/products/detail/ProductDetailTemplate.vue'
 defineProps<{ modelValue: boolean; product: Product }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 const size = ref<'desktop' | 'mobile'>('desktop')
+onMounted(() => {
+  if (window.innerWidth < 640) size.value = 'mobile'
+})
 </script>
 <template>
   <BaseModal
     :model-value="modelValue"
     title="제품 상세 미리보기"
-    subtitle="저장 전 현재 입력값입니다. 공개 페이지와 같은 템플릿으로 표시합니다."
+    subtitle="저장 전 변경 사항을 확인하세요."
     width="1440px"
     max-width="96vw"
     max-height="94vh"
@@ -29,9 +32,9 @@ const size = ref<'desktop' | 'mobile'>('desktop')
         :aria-pressed="size === option"
         @click="size = option"
       >
-        {{ option === 'desktop' ? 'PC' : '모바일 375px' }}
+        {{ option === 'desktop' ? 'PC' : '모바일' }}
       </button>
-      <span>견적 담기·페이지 이동·사진 확대는 미리보기에서 비활성화됩니다.</span>
+      <span>미리보기에서는 견적 담기, 링크 이동, 사진 확대가 제한됩니다.</span>
     </div>
     <div class="detail-preview-scroll">
       <div

@@ -1,166 +1,254 @@
-<template>
-  <div class="min-h-screen bg-background font-inter flex flex-col selection:bg-primary/20">
-    <!-- Navigation -->
-    <nav class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-gray-100">
-      <div class="flex items-center justify-between px-6 h-16 max-w-screen-xl mx-auto relative">
-        <!-- Logo -->
-        <div class="flex items-center gap-2 z-10">
-          <div class="size-7 bg-primary rounded-lg flex items-center justify-center">
-            <span class="material-symbols-outlined text-white text-lg font-bold">lightbulb</span>
-          </div>
-          <h2 class="text-text-main text-lg font-bold tracking-tight">(주)디에프코리아</h2>
-        </div>
-      </div>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="flex-grow flex items-center justify-center px-6 pt-16">
-      <div class="w-full max-w-[400px] py-12">
-        <!-- Login Card -->
-        <div class="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-gray-50">
-          <!-- Header -->
-          <div class="flex flex-col items-center mb-10">
-            <div class="size-12 bg-primary rounded-2xl flex items-center justify-center mb-4">
-              <span class="material-symbols-outlined text-white text-3xl font-bold">lightbulb</span>
-            </div>
-            <h1 class="text-2xl font-bold text-text-main tracking-tight">관리자 로그인</h1>
-            <p class="text-text-desc text-sm mt-2">(주)디에프코리아 관리자 전용 보안 접속</p>
-          </div>
-
-          <!-- Login Form -->
-          <form class="space-y-4" @submit.prevent="handleLogin">
-            <!-- Username Field -->
-            <div class="space-y-1.5">
-              <label
-                for="username"
-                class="text-xs font-bold text-text-sub ml-1 uppercase tracking-wider"
-              >
-                아이디
-              </label>
-              <input
-                id="username"
-                v-model="loginForm.username"
-                type="text"
-                name="username"
-                placeholder="아이디를 입력하세요."
-                class="w-full px-4 py-4 rounded-xl bg-surface border-transparent text-text-main text-[15px] font-medium transition-all placeholder:text-text-desc focus:ring-0 focus:border-primary focus:outline-none"
-                :disabled="loading"
-              />
-            </div>
-
-            <!-- Password Field -->
-            <div class="space-y-1.5">
-              <label
-                for="password"
-                class="text-xs font-bold text-text-sub ml-1 uppercase tracking-wider"
-              >
-                비밀번호
-              </label>
-              <input
-                id="password"
-                v-model="loginForm.password"
-                type="password"
-                name="password"
-                placeholder="비밀번호를 입력하세요."
-                class="w-full px-4 py-4 rounded-xl bg-surface border-transparent text-text-main text-[15px] font-medium transition-all placeholder:text-text-desc focus:ring-0 focus:border-primary focus:outline-none"
-                :disabled="loading"
-                @keyup.enter="handleLogin"
-              />
-            </div>
-
-            <!-- Submit Button -->
-            <div class="pt-4">
-              <button
-                type="submit"
-                class="w-full bg-primary text-white font-bold py-4 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all text-[16px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                :disabled="loading || !isFormFiled"
-              >
-                <span v-if="loading" class="material-symbols-outlined animate-spin"
-                  >progress_activity</span
-                >
-                <span>{{ loading ? '로그인 중...' : '로그인' }}</span>
-              </button>
-            </div>
-          </form>
-
-          <!-- Footer Notice -->
-          <div class="mt-8 pt-8 border-t border-gray-200 text-center">
-            <p class="text-[13px] text-text-desc">
-              허가되지 않은 접근은 엄격히 금지됩니다.<br />
-              관리자 계정으로 로그인해 주세요. 보안을 위해 1시간 후 다시 로그인해야 합니다.
-            </p>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ArrowLeft, Eye, EyeOff, LoaderCircle } from 'lucide-vue-next'
 import { authAPI } from '@/api'
-import { useToast } from '@/composables/useToast'
-
 const router = useRouter()
-const toast = useToast()
+const credentials = reactive({ username: '', password: '' })
+const visible = ref(false)
+const checkingSession = ref(true)
 const loading = ref(false)
-
-const loginForm = reactive({
-  username: '',
-  password: '',
-})
-
-const isFormFiled = computed(() => {
-  return loginForm.username.trim() !== '' && loginForm.password.trim() !== ''
-})
-
-const handleLogin = async (): Promise<void> => {
-  // Validation
-  if (!loginForm.username.trim()) {
-    toast.error('아이디를 입력해주세요')
-    return
-  }
-
-  if (!loginForm.password.trim()) {
-    toast.error('비밀번호를 입력해주세요')
-    return
-  }
-
+const error = ref('')
+const username = ref<HTMLInputElement>()
+const password = ref<HTMLInputElement>()
+onMounted(async () => {
+  // 초기 조회의 401 응답이 로그인 성공 후 도착하면 공통 인터셉터가 로그인 화면으로 다시 이동시킨다.
+  // 세션 확인 중에는 입력을 허용하되 제출만 보류한다.
   try {
-    loading.value = true
-
-    await authAPI.login(loginForm)
-
-    toast.success('로그인 성공!')
-
-    await router.push('/admin/dashboard')
-  } catch (error) {
-    const err = error as { response?: { data?: { message?: string } } }
-    toast.error(err.response?.data?.message || '로그인에 실패했습니다')
+    const { data } = await authAPI.session()
+    if (data.user && router.currentRoute.value.path === '/admin/login')
+      await router.replace('/admin/dashboard')
+  } catch {
+    // 미인증 방문 시에는 401이 정상 응답이다.
+  } finally {
+    checkingSession.value = false
+  }
+})
+async function login() {
+  if (checkingSession.value || loading.value) return
+  error.value = ''
+  if (!credentials.username.trim() || !credentials.password.trim()) {
+    const emptyUser = !credentials.username.trim()
+    error.value = emptyUser ? '아이디를 입력해 주세요.' : '비밀번호를 입력해 주세요.'
+    const field = emptyUser ? username : password
+    field.value?.focus()
+    return
+  }
+  loading.value = true
+  try {
+    await authAPI.login({ ...credentials, username: credentials.username.trim() })
+    await router.replace('/admin/dashboard')
+  } catch (err) {
+    const status = (err as { response?: { status?: number } }).response?.status
+    error.value =
+      status === 429
+        ? '로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.'
+        : status && status < 500
+          ? '아이디와 비밀번호를 확인해 주세요.'
+          : '로그인 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.'
   } finally {
     loading.value = false
   }
 }
 </script>
 
+<template>
+  <div class="admin-login">
+    <div class="login-scene" aria-hidden="true">
+      <div>
+        <p>DF KOREA LIGHTING</p>
+        <strong>빛으로 공간을<br />설계합니다<span>.</span></strong>
+      </div>
+    </div>
+    <div class="login-space">
+      <RouterLink to="/" class="return-link"><ArrowLeft :size="17" />홈페이지로</RouterLink>
+      <form @submit.prevent="login" :aria-busy="checkingSession || loading" novalidate>
+        <img src="/branding/df-korea-logo-clear.webp" alt="디에프코리아" width="517" height="338" />
+        <h1>관리자 로그인</h1>
+        <label for="username">아이디</label>
+        <input
+          ref="username"
+          id="username"
+          v-model="credentials.username"
+          type="text"
+          name="username"
+          placeholder="아이디 입력"
+          required
+          autocomplete="username"
+          autocapitalize="none"
+          :spellcheck="false"
+          :disabled="loading"
+          @input="error = ''"
+        />
+        <label for="password">비밀번호</label>
+        <div class="password">
+          <input
+            ref="password"
+            id="password"
+            v-model="credentials.password"
+            :type="visible ? 'text' : 'password'"
+            name="password"
+            placeholder="비밀번호 입력"
+            required
+            autocomplete="current-password"
+            :disabled="loading"
+            @input="error = ''"
+          />
+          <button
+            type="button"
+            :aria-label="visible ? '비밀번호 숨기기' : '비밀번호 보기'"
+            @click="visible = !visible"
+          >
+            <component :is="visible ? EyeOff : Eye" :size="19" />
+          </button>
+        </div>
+        <p v-if="error" role="alert">{{ error }}</p>
+        <button type="submit" class="adm-button is-primary" :disabled="checkingSession || loading">
+          <LoaderCircle v-if="checkingSession || loading" class="animate-spin" :size="19" />
+          {{ checkingSession ? '로그인 상태 확인 중…' : loading ? '로그인 중…' : '로그인' }}
+        </button>
+        <p class="session-time">보안을 위해 로그인 후 1시간이 지나면 다시 인증해야 합니다.</p>
+      </form>
+    </div>
+  </div>
+</template>
 <style scoped>
-.glass-nav {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+.admin-login {
+  display: grid;
+  min-height: 100svh;
+  background: #fff;
+  grid-template-columns: 1fr 1fr;
 }
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.login-scene {
+  position: relative;
+  display: flex;
+  align-items: end;
+  color: white;
+  padding: clamp(36px, 5vw, 110px);
+  background:
+    linear-gradient(0deg, #050f24ed, transparent 65%),
+    url('/videos/light-space.jpg') 73% center/cover #071429;
 }
-
-.animate-spin {
-  animation: spin 1s linear infinite;
+.login-scene p {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+.login-scene strong {
+  font-size: clamp(44px, 4vw, 76px);
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.058em;
+}
+.login-scene span {
+  color: #68aaff;
+}
+.login-space {
+  display: grid;
+  position: relative;
+  place-items: center;
+  padding: 84px 40px;
+}
+.return-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: absolute;
+  top: 24px;
+  right: 36px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--adm-muted);
+}
+form {
+  width: min(100%, 386px);
+  min-width: 0;
+}
+form img {
+  width: 100px;
+  margin-left: -9px;
+  margin-bottom: 22px;
+}
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  margin-bottom: 36px;
+}
+label {
+  display: block;
+  margin: 20px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+input {
+  width: 100%;
+  height: 52px;
+  border: 1px solid #ced7e4;
+  border-radius: 9px;
+  padding: 0 15px;
+  font-size: 16px;
+  background: white;
+}
+input:focus {
+  outline: none !important;
+  border-color: var(--adm-blue);
+  box-shadow: 0 0 0 3px #234ed51c;
+}
+input::placeholder {
+  color: #79869b;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 52px;
+}
+.password button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  display: grid;
+  place-items: center;
+  color: var(--adm-muted);
+  border-radius: 6px;
+}
+button[type='submit'] {
+  width: 100%;
+  margin-top: 28px;
+  height: 52px;
+  font-size: 16px;
+}
+[role='alert'] {
+  color: #b42736;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.session-time {
+  font-size: 13px;
+  color: var(--adm-muted);
+  margin-top: 18px;
+  text-align: center;
+  word-break: keep-all;
+}
+@media (max-width: 820px) {
+  .admin-login {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-scene {
+    display: none;
+  }
+  .login-space {
+    padding: 72px 24px;
+  }
+  .return-link {
+    right: 24px;
+    top: 14px;
+  }
+  h1 {
+    font-size: 28px;
+    margin-bottom: 26px;
+  }
 }
 </style>

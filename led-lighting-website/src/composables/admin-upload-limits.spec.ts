@@ -91,3 +91,83 @@ describe('hosted admin upload size contract', () => {
     },
   )
 })
+
+describe('관리자 동시 업로드', () => {
+  const deferred = () => {
+    let finish!: () => void
+    const promise = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    return { promise, finish }
+  }
+  it('사진과 PDF 중 먼저 끝난 요청만으로 저장을 허용하지 않는다', async () => {
+    const image = deferred()
+    const pdf = deferred()
+    apiClient.defaults.adapter = async (config) => {
+      const isPdf = config.url === '/upload/file'
+      await (isPdf ? pdf : image).promise
+      return {
+        data: { url: isPdf ? 'mark.pdf' : 'mark.png' },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      }
+    }
+    const upload = useImageUpload()
+    const first = upload.upload(file(10))
+    const second = upload.uploadPdf(file(10, true))
+    expect(upload.uploading.value).toBe(true)
+    pdf.finish()
+    expect(await second).toBe('mark.pdf')
+    expect(upload.uploading.value).toBe(true)
+    image.finish()
+    expect(await first).toBe('mark.png')
+    expect(upload.uploading.value).toBe(false)
+    expect(upload.tempImages.value).toEqual(['mark.pdf', 'mark.png'])
+  })
+  it('일괄 업로드가 중간에 실패해도 다른 파일의 전송 완료를 기다린다', async () => {
+    const waiting = deferred()
+    apiClient.defaults.adapter = async (config) => {
+      if (++sent === 1) throw new Error('failed')
+      await waiting.promise
+      return { data: { url: 'ok.png' }, status: 200, statusText: 'OK', headers: {}, config }
+    }
+    const upload = useImageUpload()
+    await expect(upload.uploadMultipleImages([file(10), file(20)])).rejects.toThrow('failed')
+    expect(upload.uploading.value).toBe(true)
+    waiting.finish()
+    await flushPromises()
+    expect(upload.uploading.value).toBe(false)
+    expect(upload.tempImages.value).toEqual(['ok.png'])
+  })
+  it.each([
+    ['이미지', ImageUploader, false],
+    ['PDF', PDFUploader, true],
+  ] as const)('%s 업로드 중 같은 칸의 교체 및 삭제를 차단한다', async (name, component, pdf) => {
+    const waiting = deferred()
+    const upload = vi.fn(async () => {
+      await waiting.promise
+      return 'new'
+    })
+    const wrapper = mount(component, {
+      props: { modelValue: 'old' },
+      global: { provide: { imageUpload: { upload, uploadPdf: upload } } },
+    })
+    const drop = () =>
+      wrapper.get('label').trigger('drop', { dataTransfer: { files: [file(10, pdf)] } })
+    await drop()
+    expect(wrapper.get('input').element.disabled).toBe(true)
+    expect(wrapper.get('button').element.disabled).toBe(true)
+    expect(wrapper.get('[role=status]').text()).toContain(name + ' 업로드 중')
+    await drop()
+    await wrapper.get('button').trigger('click')
+    expect(upload).toHaveBeenCalledTimes(1)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    waiting.finish()
+    await flushPromises()
+    expect(wrapper.get('input').element.disabled).toBe(false)
+    expect(wrapper.emitted('update:modelValue')).toEqual([['new']])
+    wrapper.unmount()
+  })
+})

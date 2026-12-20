@@ -35,4 +35,21 @@ describe('TenderCalendar', () => {
     expect(wrapper.emitted('change-month')).toEqual([['2026-09']])
     expect(wrapper.emitted('select-date')).toEqual([['2026-09-01']])
   })
+
+  it('keeps one Tab stop and lets arrow keys explore dates without loading another list', async () => {
+    const wrapper = mount(TenderCalendar, {
+      props: { month: '2026-08', selectedDate: '2026-08-27', days: [] },
+      attachTo: document.body,
+    })
+    try {
+      expect(wrapper.findAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1)
+      const selected = wrapper.get('[data-date="2026-08-27"]')
+      expect(selected.attributes('aria-selected')).toBe('true')
+      await selected.trigger('keydown', { key: 'ArrowUp' })
+      expect(document.activeElement).toBe(wrapper.get('[data-date="2026-08-20"]').element)
+      expect(wrapper.emitted('select-date')).toBeUndefined()
+    } finally {
+      wrapper.unmount()
+    }
+  })
 })

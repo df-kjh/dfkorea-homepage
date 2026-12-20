@@ -107,7 +107,9 @@ describe('TenderSubscriptionModal', () => {
 
     await setInput('[data-test="recipient-email"]', 'sales@dfkorea.co.kr')
     await click('[data-test="add-recipient"]')
-    expect(modalElement('[data-test="recipient-error"]').textContent).toContain('이미 등록된 이메일')
+    expect(modalElement('[data-test="recipient-error"]').textContent).toContain(
+      '이미 등록된 이메일',
+    )
 
     await setInput('[data-test="recipient-email"]', 'not-an-email')
     await click('[data-test="add-recipient"]')
@@ -118,7 +120,10 @@ describe('TenderSubscriptionModal', () => {
   it('caps recipient addresses at twenty and rejects an invalid shared delivery time', async () => {
     const recipients = Array.from({ length: 20 }, (_, index) => `sales-${index}@dfkorea.co.kr`)
     const wrapper = mount(TenderSubscriptionModal, {
-      props: { modelValue: true, subscription: { enabled: true, deliveryTime: '09:00', recipients } },
+      props: {
+        modelValue: true,
+        subscription: { enabled: true, deliveryTime: '09:00', recipients },
+      },
       attachTo: document.body,
     })
 
@@ -139,8 +144,27 @@ describe('TenderSubscriptionModal', () => {
     })
 
     expect(modalElement('[role="dialog"]').getAttribute('aria-modal')).toBe('true')
-    expect(document.body.textContent).toContain('캘린더 필터와 무관하게 모든 신규 관련 공고가 발송됩니다.')
+    expect(document.body.textContent).toContain(
+      '캘린더 필터와 무관하게 모든 신규 관련 공고가 발송됩니다.',
+    )
     expect(document.body.querySelector('[data-test="filter-keyword"]')).toBeNull()
     expect(document.body.querySelector('[data-test="subscription-source"]')).toBeNull()
+  })
+
+  it('does not save a pending address silently and uses Enter only to add it', async () => {
+    const wrapper = mount(TenderSubscriptionModal, {
+      props: { modelValue: true, subscription },
+      attachTo: document.body,
+    })
+    await setInput('[data-test="recipient-email"]', 'new@example.com')
+    await click('[data-test="save-subscription"]')
+    expect(modalElement('[data-test="recipient-error"]').textContent).toContain('추가하거나')
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    modalElement('[data-test="recipient-email"]').dispatchEvent(enter)
+    await nextTick()
+    expect(enter.defaultPrevented).toBe(true)
+    expect(wrapper.emitted('save')).toBeUndefined()
+    expect(document.body.querySelectorAll('[data-test="recipient-chip"]')).toHaveLength(2)
+    wrapper.unmount()
   })
 })

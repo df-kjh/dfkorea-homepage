@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { uploadAPI } from '@/api'
 import { UPLOAD_CONFIG } from '@/constants'
@@ -9,7 +9,8 @@ export type UploadFolder = 'products' | 'posts' | 'temp' | 'certificates'
  * 이미지 업로드 관련 로직을 재사용 가능한 컴포저블로 제공
  */
 export function useImageUpload(folder: UploadFolder = 'temp') {
-  const uploading = ref(false)
+  const pending = ref(0)
+  const uploading = computed(() => pending.value > 0)
   const tempImages = ref<string[]>([]) // 임시 업로드된 이미지 URL 추적
 
   /**
@@ -48,87 +49,43 @@ export function useImageUpload(folder: UploadFolder = 'temp') {
     return true
   }
 
-  /**
-   * 단일 이미지 업로드
-   */
-  const uploadSingleImage = async (file: File): Promise<string | null> => {
-    if (!validateFile(file)) {
-      return null
-    }
-
-    uploading.value = true
+  // 각 요청을 따로 센다. 일괄 업로드에서 한 건이 실패해 Promise.all이 먼저
+  // 종료되더라도 나머지 요청이 끝날 때까지 저장 버튼은 비활성 상태여야 한다.
+  const send = async (file: File, method: 'uploadImage' | 'uploadFile'): Promise<string> => {
+    pending.value++
     try {
-      const { data } = await uploadAPI.uploadImage(file, folder)
-
-      // temp 폴더에 업로드된 경우 추적
-      if (folder === 'temp') {
-        tempImages.value.push(data.url)
-      }
-
+      const { data } = await uploadAPI[method](file, folder)
+      if (folder === 'temp') tempImages.value.push(data.url)
       return data.url
-    } catch (error) {
-      console.error('Failed to upload image:', error)
+    } finally {
+      pending.value--
+    }
+  }
+
+  const uploadSingleImage = async (file: File): Promise<string | null> => {
+    if (!validateFile(file)) return null
+    try {
+      return await send(file, 'uploadImage')
+    } catch {
       ElMessage.error('이미지 업로드에 실패했습니다')
       return null
-    } finally {
-      uploading.value = false
     }
   }
 
-  /**
-   * PDF 파일 업로드
-   */
   const uploadPdfFile = async (file: File): Promise<string | null> => {
-    if (!validatePdfFile(file)) {
-      return null
-    }
-
-    uploading.value = true
+    if (!validatePdfFile(file)) return null
     try {
-      const { data } = await uploadAPI.uploadFile(file, folder)
-
-      // temp 폴더에 업로드된 경우 추적
-      if (folder === 'temp') {
-        tempImages.value.push(data.url)
-      }
-
-      return data.url
-    } catch (error) {
-      console.error('Failed to upload PDF:', error)
+      return await send(file, 'uploadFile')
+    } catch {
       ElMessage.error('PDF 업로드에 실패했습니다')
       return null
-    } finally {
-      uploading.value = false
     }
   }
 
-  /**
-   * 여러 이미지 업로드 (마크다운 에디터용)
-   */
   const uploadMultipleImages = async (files: File[]): Promise<string[]> => {
     // 배치 일부가 이미 저장된 뒤 큰 파일이 거절되는 상황을 막는다.
     if (!files.every(validateFile)) throw new Error('업로드할 이미지 파일을 확인해주세요')
-    uploading.value = true
-    try {
-      const uploadPromises = files.map(async (file) => {
-        const { data } = await uploadAPI.uploadImage(file, folder)
-
-        // temp 폴더에 업로드된 경우 추적
-        if (folder === 'temp') {
-          tempImages.value.push(data.url)
-        }
-
-        return data.url
-      })
-
-      const urls = await Promise.all(uploadPromises)
-      return urls
-    } catch (error) {
-      console.error('Failed to upload images:', error)
-      throw error
-    } finally {
-      uploading.value = false
-    }
+    return Promise.all(files.map((file) => send(file, 'uploadImage')))
   }
 
   /**

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { TENDER_SOURCE_LABELS } from '@/constants/tender-source'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
@@ -158,6 +159,9 @@ onUnmounted(() => {
 </script>
 <template>
   <BaseModal
+    content-class="adm-tender-dialog"
+    content-padding="px-4 pb-4 sm:px-6 sm:pb-6"
+    overlay-class="bg-slate-950/45"
     :model-value="modelValue"
     title="입찰 공고 상세"
     width="1120px"
@@ -167,7 +171,9 @@ onUnmounted(() => {
     <article v-if="tender" class="tender-detail">
       <div class="flex flex-wrap items-center gap-2">
         <TenderRelevanceBadge :relevance="tender.relevance" /><span class="text-sm text-gray-500"
-          >{{ tender.source }} · {{ tender.sourceNoticeId }}-{{ tender.revision }}</span
+          >{{ TENDER_SOURCE_LABELS[tender.source] }} · {{ tender.sourceNoticeId }}-{{
+            tender.revision
+          }}</span
         ><TenderSuitabilityBadge
           v-if="analysis"
           :status="analysis.status"
@@ -179,6 +185,32 @@ onUnmounted(() => {
         >
       </div>
       <h4 class="mt-3 text-xl font-bold text-gray-900">{{ tender.title }}</h4>
+      <dl class="tender-detail__grid">
+        <div>
+          <dt>발주기관</dt>
+          <dd>{{ tender.orderingOrganization }}</dd>
+        </div>
+        <div>
+          <dt>수요기관</dt>
+          <dd>{{ tender.demandOrganization || '정보 없음' }}</dd>
+        </div>
+        <div>
+          <dt>등록일</dt>
+          <dd>{{ dateTime(tender.registeredAt) }}</dd>
+        </div>
+        <div>
+          <dt>입찰 마감</dt>
+          <dd>{{ dateTime(tender.bidEndedAt) }}</dd>
+        </div>
+        <div>
+          <dt>지역</dt>
+          <dd>{{ tender.region || '정보 없음' }}</dd>
+        </div>
+        <div>
+          <dt>관련도 판정 근거</dt>
+          <dd>{{ tender.relevanceReasons.map((r) => r.keyword).join(', ') }}</dd>
+        </div>
+      </dl>
       <p v-if="loading" role="status" class="mt-4">분석을 불러오는 중입니다.</p>
       <div v-if="error" role="alert" class="mt-4 text-red-700">
         {{ error }}
@@ -197,21 +229,13 @@ onUnmounted(() => {
         role="status"
         class="analysis-notice"
       >
-        아직 분석 작업이 등록되지 않았습니다. 곧 자동으로 등록되며, ‘다시 분석’을 누르면 바로
-        등록할 수 있습니다.
+        아직 분석 작업이 등록되지 않았습니다. 곧 자동으로 등록되며, ‘다시 분석’을 누르면 바로 등록할
+        수 있습니다.
       </p>
-      <p
-        v-else-if="analysis?.status === 'PENDING'"
-        role="status"
-        class="analysis-notice"
-      >
+      <p v-else-if="analysis?.status === 'PENDING'" role="status" class="analysis-notice">
         분석 대기 중입니다. 최신 결과가 준비되면 자동으로 표시합니다.
       </p>
-      <p
-        v-else-if="analysis?.status === 'PROCESSING'"
-        role="status"
-        class="analysis-notice"
-      >
+      <p v-else-if="analysis?.status === 'PROCESSING'" role="status" class="analysis-notice">
         최신 자료를 분석 중입니다. 이전 결과는 현재 판단에 사용하지 않습니다.
       </p>
       <p v-if="pollingPaused" role="status" class="analysis-notice">
@@ -298,32 +322,6 @@ onUnmounted(() => {
           </aside>
         </div>
       </template>
-      <dl class="tender-detail__grid">
-        <div>
-          <dt>발주기관</dt>
-          <dd>{{ tender.orderingOrganization }}</dd>
-        </div>
-        <div>
-          <dt>수요기관</dt>
-          <dd>{{ tender.demandOrganization || '정보 없음' }}</dd>
-        </div>
-        <div>
-          <dt>등록일</dt>
-          <dd>{{ dateTime(tender.registeredAt) }}</dd>
-        </div>
-        <div>
-          <dt>입찰 마감</dt>
-          <dd>{{ dateTime(tender.bidEndedAt) }}</dd>
-        </div>
-        <div>
-          <dt>지역</dt>
-          <dd>{{ tender.region || '정보 없음' }}</dd>
-        </div>
-        <div>
-          <dt>관련도 판정 근거</dt>
-          <dd>{{ tender.relevanceReasons.map((r) => r.keyword).join(', ') }}</dd>
-        </div>
-      </dl>
       <label v-if="ready" class="review-note"
         >내부 검토 메모 (최대 2,000자)<textarea
           v-model="note"
@@ -388,15 +386,15 @@ onUnmounted(() => {
 }
 .tender-detail__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 16px 0 24px;
+  background: #f5f7fa;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 14px;
 }
-.tender-detail__grid div {
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: #f8fafc;
-}
+
 dt {
   font-size: 0.75rem;
   font-weight: 700;
@@ -416,12 +414,14 @@ dd {
 .tender-detail__link {
   padding: 0.65rem 0.85rem;
   border-radius: 0.5rem;
-  background: #0f8198;
-  color: white;
+  color: #234ed5;
+  margin-right: auto;
+  font-size: 14px;
+  background: #ebf1ff;
   font-weight: 700;
 }
 .tender-detail__link:focus-visible {
-  outline: 2px solid #22a8c3;
+  outline: 2px solid #234ed5;
   outline-offset: 3px;
 }
 .evidence {
@@ -451,8 +451,17 @@ textarea {
   border-radius: 0.5rem;
 }
 @media (max-width: 760px) {
-  .analysis-columns,
   .tender-detail__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tender-detail__link {
+    width: 100%;
+    text-align: center;
+  }
+  .detail-actions :deep(.base-button) {
+    flex: 1;
+  }
+  .analysis-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 }

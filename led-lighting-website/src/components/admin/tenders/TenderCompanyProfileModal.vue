@@ -169,6 +169,9 @@ onUnmounted(() => {
 </script>
 <template>
   <BaseModal
+    content-class="adm-tender-dialog"
+    content-padding="px-4 pb-4 sm:px-6 sm:pb-6"
+    overlay-class="bg-slate-950/45"
     :model-value="modelValue"
     title="회사 자격 설정"
     subtitle="선택 사항 · 회사 정보 없이도 사양과 가격 분석을 이용할 수 있습니다."
@@ -381,8 +384,9 @@ onUnmounted(() => {
 label {
   display: block;
   min-width: 0;
-  font-size: 0.8rem;
-  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  color: #46556e;
 }
 input:not([type='checkbox']) {
   display: block;
@@ -392,7 +396,22 @@ input:not([type='checkbox']) {
   border-radius: 0.4rem;
   padding: 0.55rem;
   margin-top: 0.3rem;
-  color: #111827;
+  color: #17233c;
+  font-weight: 400;
+  background: white;
+}
+.profile-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #234ed5;
+}
+.profile-advanced :deep(.base-card) {
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid #dce3ee;
+}
+.profile-advanced :deep(.base-card .card-body) {
+  padding-inline: 0;
 }
 .profile-check {
   display: flex;
@@ -434,6 +453,9 @@ input:not([type='checkbox']) {
   font-size: 0.875rem;
 }
 @media (max-width: 760px) {
+  .profile-heading :deep(.base-button) {
+    width: 100%;
+  }
   .qualification-row,
   .profile-grid {
     grid-template-columns: minmax(0, 1fr);

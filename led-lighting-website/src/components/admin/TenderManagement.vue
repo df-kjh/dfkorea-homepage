@@ -2,8 +2,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { adminOperationTimeoutMessage } from '@/utils/admin-operation-timeout'
 import { tendersAPI } from '@/api/tenders'
-import BaseButton from '@/components/common/BaseButton.vue'
-import BaseCard from '@/components/common/BaseCard.vue'
+import { Building2, RefreshCw, Mail, Search, ChevronDown } from 'lucide-vue-next'
 import TenderCompanyProfileModal from './tenders/TenderCompanyProfileModal.vue'
 import { analysisSummary, isAnalysisActive } from '@/utils/tender-analysis-display'
 import type { TenderAnalysis } from '@/types'
@@ -58,6 +57,7 @@ const collectionLoading = ref(false)
 const collectionFeedback = ref<{ role: 'status' | 'alert'; message: string } | null>(null)
 const filterVisible = ref(false)
 const appliedFilters = reactive<CalendarFilters>({})
+const filterCount = computed(() => Object.values(appliedFilters).filter(Boolean).length)
 const selectedTender = ref<Tender | null>(null)
 const detailOpen = ref(false)
 const profileOpen = ref(false)
@@ -241,21 +241,23 @@ const collectTenders = async () => {
               : failedSourcesMessage,
           }
         : lhCollectionDisabled
-        ? {
-            role: 'alert',
-            message: lhDisabledMessage,
-          }
-        : partialSources.length > 0
           ? {
               role: 'alert',
-              message: `${partialSourceLabels.join(', ')} 출처의 일부 공고 수집에 실패했습니다. 다음 수집에서 다시 시도합니다.`,
+              message: lhDisabledMessage,
             }
-          : { role: 'status', message: '공고 수집이 완료되었습니다.' }
+          : partialSources.length > 0
+            ? {
+                role: 'alert',
+                message: `${partialSourceLabels.join(', ')} 출처의 일부 공고 수집에 실패했습니다. 다음 수집에서 다시 시도합니다.`,
+              }
+            : { role: 'status', message: '공고 수집이 완료되었습니다.' }
     await Promise.all([fetchCalendar(), fetchList(currentListPage.value)])
   } catch (error) {
     collectionFeedback.value = {
       role: 'alert',
-      message: adminOperationTimeoutMessage(error) || '공고 수집을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      message:
+        adminOperationTimeoutMessage(error) ||
+        '공고 수집을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     }
   } finally {
     collectionLoading.value = false
@@ -421,86 +423,78 @@ onMounted(() => {
 
 <template>
   <section class="tender-management" aria-label="입찰 공고 관리">
-    <div class="tender-management__toolbar">
-      <div>
-        <h3 class="text-lg sm:text-xl font-bold text-gray-900">입찰 공고</h3>
-        <p class="mt-1 text-sm text-gray-500">등록일 기준으로 LED 조명 관련 공고를 확인합니다.</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <BaseButton data-test="open-profile" type="button" size="small" @click="profileOpen = true"
-          >회사 자격 설정 (선택)</BaseButton
-        ><BaseButton
+    <header class="toolbar">
+      <h1 class="adm-title">입찰 공고</h1>
+      <div class="actions">
+        <button
+          data-test="open-profile"
+          type="button"
+          class="adm-button"
+          @click="profileOpen = true"
+        >
+          <Building2 :size="17" aria-hidden="true" />회사 자격 설정
+          <span class="sr-only">(선택)</span>
+        </button>
+        <button
+          data-test="open-subscription"
+          type="button"
+          class="adm-button"
+          @click="openSubscription"
+        >
+          <Mail :size="17" aria-hidden="true" />메일 수신 설정
+        </button>
+        <button
           data-test="collect-tenders"
           type="button"
-          variant="default"
-          size="small"
-          icon-left="sync"
-          :loading="collectionLoading"
+          class="adm-button is-primary"
+          :disabled="collectionLoading"
           aria-label="공고 즉시 수집"
           :aria-busy="collectionLoading"
           @click="collectTenders"
-          >즉시 수집</BaseButton
-        ><BaseButton
-          data-test="open-filter"
-          type="button"
-          variant="default"
-          size="small"
-          icon-left="filter_alt"
-          @click="filterVisible = !filterVisible"
-          >필터</BaseButton
-        ><BaseButton
-          data-test="open-subscription"
-          type="button"
-          variant="primary"
-          size="small"
-          icon-left="mail"
-          @click="openSubscription"
-          >수신 설정</BaseButton
         >
+          <RefreshCw
+            :size="17"
+            :class="{ 'motion-safe:animate-spin': collectionLoading }"
+            aria-hidden="true"
+          />{{ collectionLoading ? '수집 중' : '즉시 수집' }}
+        </button>
       </div>
-    </div>
+    </header>
 
-    <TenderFilterPanel
-      v-if="filterVisible"
-      :filters="appliedFilters"
-      class="mt-4"
-      @apply="applyFilters"
-      @reset="resetFilters"
-    />
-    <p
-      v-if="collectionFeedback"
-      class="tender-management__feedback"
-      :role="collectionFeedback.role"
-    >
+    <div class="adm-panel tools">
+      <button
+        data-test="open-filter"
+        type="button"
+        class="expand"
+        :aria-expanded="filterVisible"
+        aria-controls="tender-filters"
+        @click="filterVisible = !filterVisible"
+      >
+        <Search :size="18" aria-hidden="true" /> 검색 및 필터
+        <span v-if="filterCount">{{ filterCount }}개 적용 중</span>
+        <ChevronDown
+          :size="18"
+          class="ml-auto"
+          :class="{ 'rotate-180': filterVisible }"
+          aria-hidden="true"
+        />
+      </button>
+      <TenderFilterPanel
+        id="tender-filters"
+        v-show="filterVisible"
+        :filters="appliedFilters"
+        @apply="applyFilters"
+        @reset="resetFilters"
+      />
+    </div>
+    <p v-if="collectionFeedback" class="feedback" :role="collectionFeedback.role">
       {{ collectionFeedback.message }}
     </p>
-    <p
-      v-if="mailOAuthFeedback"
-      data-test="mail-oauth-feedback"
-      class="tender-management__feedback"
-      role="status"
-    >
+    <p v-if="mailOAuthFeedback" data-test="mail-oauth-feedback" class="feedback" role="status">
       {{ mailOAuthFeedback }}
     </p>
-    <p v-if="calendarError" class="tender-management__error" role="alert">{{ calendarError }}</p>
-
-    <div class="tender-management__summary" aria-label="월간 공고 요약">
-      <BaseCard :hoverable="false" custom-class="tender-summary-card"
-        ><p>이번 달 전체</p>
-        <strong>{{ summary.total }}건</strong></BaseCard
-      >
-      <BaseCard :hoverable="false" custom-class="tender-summary-card tender-summary-card--direct"
-        ><p>💡 직접 관련</p>
-        <strong>{{ summary.direct }}건</strong></BaseCard
-      >
-      <BaseCard :hoverable="false" custom-class="tender-summary-card tender-summary-card--potential"
-        ><p>⚡ 잠재 관련</p>
-        <strong>{{ summary.potential }}건</strong></BaseCard
-      >
-    </div>
-
-    <BaseCard :hoverable="false" custom-class="tender-calendar-card"
-      ><div class="tender-management__calendar-scroll">
+    <div class="workspace">
+      <div class="adm-panel schedule">
         <TenderCalendar
           :month="month"
           :selected-date="selectedDate"
@@ -509,17 +503,36 @@ onMounted(() => {
           @change-month="changeMonth"
           @select-date="selectDate"
           @today="goToday"
-        /></div
-    ></BaseCard>
-    <TenderList
-      :response="listResponse"
-      :loading="listLoading"
-      :error="listError"
-      :selected-date="selectedDate"
-      @select="openDetail"
-      @retry="fetchList(currentListPage)"
-      @page-change="fetchList"
-    />
+        />
+        <p v-if="calendarError" class="feedback" role="alert">
+          {{ calendarError }}
+          <button type="button" class="underline" @click="fetchCalendar">다시 시도</button>
+        </p>
+        <dl v-else class="totals" aria-label="월간 공고 요약">
+          <div>
+            <dt>월 전체</dt>
+            <dd>{{ calendarLoading ? '…' : summary.total + '건' }}</dd>
+          </div>
+          <div>
+            <dt>직접 관련</dt>
+            <dd>{{ calendarLoading ? '…' : summary.direct + '건' }}</dd>
+          </div>
+          <div>
+            <dt>잠재 관련</dt>
+            <dd>{{ calendarLoading ? '…' : summary.potential + '건' }}</dd>
+          </div>
+        </dl>
+      </div>
+      <TenderList
+        :response="listResponse"
+        :loading="listLoading"
+        :error="listError"
+        :selected-date="selectedDate"
+        @select="openDetail"
+        @retry="fetchList(currentListPage)"
+        @page-change="fetchList"
+      />
+    </div>
     <TenderDetailModal
       v-model="detailOpen"
       :tender="selectedTender"
@@ -552,76 +565,124 @@ onMounted(() => {
 
 <style scoped>
 .tender-management {
-  background: white;
-  border-radius: 0.75rem;
-  padding: 1rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-.tender-management__toolbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.tender-management__summary {
+  container: tenders / inline-size;
+  color: var(--adm-ink);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 1.25rem 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
 }
-.tender-management :deep(.tender-summary-card .card-body) {
-  padding: 1rem;
+.toolbar,
+.actions,
+.expand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.tender-management :deep(.tender-summary-card p) {
-  margin: 0;
-  color: #6b7280;
-  font-size: 0.8rem;
+.toolbar {
+  justify-content: space-between;
+  gap: 16px;
+}
+.expand {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.expand:hover,
+.expand span {
+  color: var(--adm-blue);
+}
+.expand span {
+  font-size: 13px;
+}
+.workspace {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.schedule {
+  padding: 16px;
+  min-width: 0;
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  border-top: 1px solid var(--adm-line);
+  padding-top: 16px;
+  margin: 14px 0 0;
+}
+.totals div + div {
+  border-left: 1px solid var(--adm-line);
+}
+dt {
+  font-size: 13px;
+  color: var(--adm-muted);
+}
+dd {
+  font-size: 18px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.tender-management :deep(.tender-summary-card strong) {
-  display: block;
-  margin-top: 0.35rem;
-  color: #111827;
-  font-size: 1.5rem;
+.totals div:not(:first-child) dt::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: var(--adm-blue);
+  vertical-align: middle;
 }
-.tender-management :deep(.tender-summary-card--direct) {
-  border-color: #b7e9f1;
+.totals div:last-child dt::before {
+  border-radius: 1px;
+  background: #925110;
 }
-.tender-management :deep(.tender-summary-card--potential) {
-  border-color: #f7dea1;
+.totals div:nth-child(2) dd {
+  color: var(--adm-blue);
 }
-.tender-management :deep(.tender-calendar-card .card-body) {
-  padding: 1rem;
+.totals div:nth-child(3) dd {
+  color: #925110;
 }
-.tender-management__calendar-scroll {
-  overflow-x: auto;
+.feedback {
+  padding: 12px 16px;
+  background: #e7f7ef;
+  border-radius: 8px;
+  color: #166042;
+  font-size: 14px;
 }
-.tender-management__error,
-.tender-management__feedback {
-  margin-top: 1rem;
-  font-size: 0.875rem;
+.feedback[role='alert'] {
+  color: #923a16;
+  background: #fff1e3;
 }
-.tender-management__error {
-  color: #b42318;
-}
-.tender-management__feedback {
-  color: #176b45;
-}
-.tender-management__feedback[role='alert'] {
-  color: #b54708;
-}
-@media (max-width: 520px) {
-  .tender-management__toolbar {
-    flex-direction: column;
+@container tenders (min-width: 850px) {
+  .workspace {
+    grid-template-columns: minmax(356px, 37%) minmax(0, 1fr);
   }
-  .tender-management__summary {
-    gap: 0.45rem;
+}
+@container tenders (max-width: 510px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
   }
-  .tender-management :deep(.tender-summary-card .card-body) {
-    padding: 0.7rem;
+  .actions button {
+    padding-inline: 4px;
+    font-size: 13px;
   }
-  .tender-management :deep(.tender-summary-card strong) {
-    font-size: 1.15rem;
+  .actions button:last-child {
+    grid-column: 1/-1;
+  }
+  .schedule {
+    padding: 10px;
+  }
+  .tender-management .toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 }
 </style>
+<!-- BaseModal renders in document.body, outside the administrator page. -->
+<style src="./tenders/tender-dialog.css"></style>

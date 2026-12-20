@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import EmptyState from '@/components/common/EmptyState.vue'
+import { CalendarDays, Inbox } from 'lucide-vue-next'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ThePagination from '@/components/common/ThePagination.vue'
 import TenderSuitabilityBadge from './TenderSuitabilityBadge.vue'
@@ -27,75 +27,72 @@ const dateLabel = (value: string | null) => (value ? formatKstDateTime(value) : 
 </script>
 
 <template>
-  <section class="tender-list" :aria-label="`${selectedDate} 등록 공고`">
-    <div class="tender-list__heading">
-      <h3 class="font-bold text-gray-900">{{ selectedDate }} 등록 공고</h3>
-      <span v-if="!loading && !error" class="text-sm text-gray-500">총 {{ response.total }}건</span>
-    </div>
+  <section
+    class="adm-panel tender-list"
+    :aria-label="`${selectedDate} 등록 공고`"
+    :aria-busy="loading"
+  >
+    <header aria-live="polite" aria-atomic="true">
+      <CalendarDays :size="19" aria-hidden="true" />
+      <h2>{{ selectedDate }} 등록 공고</h2>
+      <span v-if="!loading && !error">총 {{ response.total }}건</span>
+    </header>
     <LoadingSpinner v-if="loading" message="공고 목록을 불러오는 중입니다" />
-    <div v-else-if="error" data-test="tender-list-error" class="tender-list__feedback">
+    <div v-else-if="error" data-test="tender-list-error" class="feedback" role="alert">
       <p>{{ error }}</p>
-      <button type="button" class="retry-button" @click="emit('retry')">다시 시도</button>
+      <button type="button" class="adm-button" @click="emit('retry')">다시 시도</button>
     </div>
-    <EmptyState
-      v-else-if="response.data.length === 0"
-      data-test="tender-list-empty"
-      description="선택한 날짜에 등록된 관련 공고가 없습니다."
-    />
+    <div v-else-if="!response.data.length" data-test="tender-list-empty" class="feedback">
+      <Inbox :size="38" :stroke-width="1.5" aria-hidden="true" />
+      <strong>선택한 날짜에 등록된 관련 공고가 없습니다.</strong>
+      <p>다른 날짜를 선택하거나 검색 조건을 변경해 주세요.</p>
+    </div>
     <template v-else>
-      <div class="hidden lg:block overflow-x-auto">
-        <table class="w-full">
-          <thead>
-            <tr>
-              <th>관련도</th>
-              <th>공고명</th>
-              <th>발주기관</th>
-              <th>출처</th>
-              <th>지역</th>
-              <th>유형</th>
-              <th>등록일</th>
-              <th>입찰 마감</th>
-              <th>금액</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="tender in response.data" :key="tender.id">
-              <td>
-                <TenderRelevanceBadge :relevance="tender.relevance" /><TenderSuitabilityBadge
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">공고명 · 발주기관</th>
+            <th scope="col">입찰 마감 · 금액</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="tender in response.data" :key="tender.id">
+            <td>
+              <div class="tags">
+                <TenderRelevanceBadge :relevance="tender.relevance" />
+                <TenderSuitabilityBadge
                   v-if="tender.analysisSummary"
                   :status="tender.analysisSummary.status"
                   :suitability="tender.analysisSummary.suitability"
-                  class="mt-1"
                 />
-              </td>
-              <td>
-                <strong>{{ tender.title }}</strong>
-                <p class="reason">
-                  {{ tender.relevanceReasons.map((reason) => reason.keyword).join(', ') }}
-                </p>
-                <button
-                  :data-test="`tender-details-${tender.id}`"
-                  type="button"
-                  class="tender-list__details"
-                  @click="emit('select', tender)"
-                  @keydown.enter.prevent="emit('select', tender)"
-                  @keyup.space.prevent="emit('select', tender)"
+                <span
+                  >{{ TENDER_SOURCE_LABELS[tender.source] }} ·
+                  {{ procurementLabel[tender.procurementType] }}</span
                 >
-                  상세 보기
-                </button>
-              </td>
-              <td>{{ tender.orderingOrganization }}</td>
-              <td>{{ TENDER_SOURCE_LABELS[tender.source] }}</td>
-              <td>{{ tender.region || '-' }}</td>
-              <td>{{ procurementLabel[tender.procurementType] }}</td>
-              <td>{{ dateLabel(tender.registeredAt) }}</td>
-              <td>{{ dateLabel(tender.bidEndedAt) }}</td>
-              <td>{{ formatTenderAmount(tender.estimatedAmount) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="lg:hidden space-y-3">
+              </div>
+              <button
+                :data-test="`tender-details-${tender.id}`"
+                type="button"
+                class="title"
+                @click="emit('select', tender)"
+                @keydown.enter.prevent="emit('select', tender)"
+              >
+                {{ tender.title }}<span class="sr-only"> 상세 보기</span>
+              </button>
+              <p>{{ tender.orderingOrganization }} · {{ tender.region || '지역 미상' }}</p>
+              <p v-if="tender.relevanceReasons.length" class="reason">
+                {{ tender.relevanceReasons.map((reason) => reason.keyword).join(', ') }}
+              </p>
+            </td>
+            <td>
+              <strong>{{ dateLabel(tender.bidEndedAt) }}</strong>
+              <p>{{ formatTenderAmount(tender.estimatedAmount) }}</p>
+              <p class="reason">등록 {{ dateLabel(tender.registeredAt) }}</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="compact">
         <button
           v-for="tender in response.data"
           :key="tender.id"
@@ -103,26 +100,24 @@ const dateLabel = (value: string | null) => (value ? formatKstDateTime(value) : 
           class="tender-list__mobile-card"
           @click="emit('select', tender)"
         >
-          <div class="flex justify-between gap-2 text-left">
-            <TenderRelevanceBadge :relevance="tender.relevance" /><TenderSuitabilityBadge
+          <span class="tags"
+            ><TenderRelevanceBadge :relevance="tender.relevance" /><TenderSuitabilityBadge
               v-if="tender.analysisSummary"
               :status="tender.analysisSummary.status"
               :suitability="tender.analysisSummary.suitability"
-              class="mt-1"
-            /><span class="text-xs text-gray-500">{{ TENDER_SOURCE_LABELS[tender.source] }}</span>
-          </div>
-          <strong class="block mt-2 text-left">{{ tender.title }}</strong
-          ><span class="block mt-2 text-left text-sm text-gray-600"
-            >{{ tender.orderingOrganization }} · {{ tender.region || '지역 미상' }}</span
-          ><span class="block mt-1 text-left text-sm text-gray-600"
-            >입찰 마감 {{ dateLabel(tender.bidEndedAt) }}</span
+            />{{ TENDER_SOURCE_LABELS[tender.source] }} ·
+            {{ procurementLabel[tender.procurementType] }}</span
           >
+          <strong class="title">{{ tender.title }}</strong>
+          <span>{{ tender.orderingOrganization }} · {{ tender.region || '지역 미상' }}</span>
+          <span>입찰 마감 {{ dateLabel(tender.bidEndedAt) }}</span>
+          <span>{{ formatTenderAmount(tender.estimatedAmount) }}</span>
         </button>
       </div>
       <ThePagination
         :current-page="response.page"
         :total-pages="response.totalPages"
-        :total-items="response.total"
+        class="mb-5"
         @page-change="emit('page-change', $event)"
       />
     </template>
@@ -131,69 +126,125 @@ const dateLabel = (value: string | null) => (value ? formatKstDateTime(value) : 
 
 <style scoped>
 .tender-list {
-  border-top: 1px solid #e5e7eb;
-  padding-top: 1.5rem;
+  container: results / inline-size;
+  min-width: 0;
+  color: var(--adm-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
-.tender-list__heading {
+header,
+.tags {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header {
+  padding: 20px;
+  border-bottom: 1px solid var(--adm-line);
+  color: var(--adm-ink);
+}
+header span {
+  margin-left: auto;
+  color: var(--adm-blue);
+  font-weight: 600;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.feedback {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 72px 20px;
+  text-align: center;
+  word-break: keep-all;
+}
+.feedback svg {
+  margin-bottom: 6px;
+  color: #8e9cb1;
+}
+strong,
+.title {
+  color: var(--adm-ink);
 }
 table {
-  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
 }
-th {
-  text-align: left;
-  padding: 0.7rem 0.5rem;
-  font-size: 0.75rem;
-  color: #6b7280;
-  border-bottom: 1px solid #e5e7eb;
-}
+th,
 td {
-  padding: 0.85rem 0.5rem;
-  border-bottom: 1px solid #f0f1f2;
-  font-size: 0.875rem;
+  padding: 16px 20px;
+  text-align: left;
   vertical-align: top;
 }
-tbody tr:hover {
-  background: #f8fcfd;
+th {
+  padding-block: 10px;
+  font-size: 13px;
+  background: var(--adm-bg);
 }
+th:last-child,
+td:last-child {
+  text-align: right;
+  width: 37%;
+  padding-left: 0;
+  font-variant-numeric: tabular-nums;
+}
+tbody tr + tr,
+.tender-list__mobile-card + .tender-list__mobile-card {
+  border-top: 1px solid var(--adm-line);
+}
+.tags,
 .reason {
-  margin-top: 0.25rem;
-  color: #6b7280;
-  font-size: 0.75rem;
+  font-size: 12px;
 }
-.tender-list__details {
-  margin-top: 0.45rem;
-  color: #0f8198;
-  font-size: 0.78rem;
+.title {
+  display: block;
+  text-align: left;
   font-weight: 700;
+  font-size: 16px;
+  margin-block: 6px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.title:hover,
+.title:focus-visible {
+  color: var(--adm-blue);
   text-decoration: underline;
 }
-.tender-list__details:focus-visible {
-  outline: 2px solid #22a8c3;
-  outline-offset: 2px;
+.reason {
+  margin-top: 5px;
 }
-.tender-list__feedback {
-  padding: 3rem 1rem;
-  text-align: center;
-  color: #b42318;
+tbody tr:hover,
+.tender-list__mobile-card:hover {
+  background: #f7f9ff;
 }
-.retry-button {
-  margin-top: 0.75rem;
-  color: #0f8198;
-  font-weight: 700;
+.compact {
+  display: none;
 }
 .tender-list__mobile-card {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
   width: 100%;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.75rem;
-  padding: 1rem;
-  background: white;
+  padding: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-.tender-list__mobile-card:hover {
-  border-color: #22a8c3;
+@container results (max-width:535px) {
+  table {
+    display: none;
+  }
+  .compact {
+    display: block;
+  }
+  header {
+    padding: 16px;
+  }
+  h2 {
+    font-size: 15px;
+  }
 }
 </style>

@@ -1,0 +1,294 @@
+.adm-editor {
+  min-height: 100dvh;
+  background: var(--adm-bg);
+  color: var(--adm-ink);
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.adm-editor .ae-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: white;
+  border-bottom: 1px solid var(--adm-line);
+}
+.adm-editor :is(.ae-bar, .ae-body) {
+  width: min(1140px, 100% - 64px);
+  margin-inline: auto;
+}
+.adm-editor .ae-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 78px;
+}
+.adm-editor .ae-bar h1 {
+  flex: 1;
+  margin: 0 0 0 12px;
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+.adm-editor .ae-alert {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #aa2424;
+  background: #fff0ee;
+  padding: 8px 12px;
+  font-weight: 600;
+}
+.adm-editor .ae-body {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+  padding: 32px 0 96px;
+}
+.adm-editor .ae-nav {
+  position: sticky;
+  top: 132px;
+  display: grid;
+  gap: 4px;
+}
+.adm-editor .ae-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  font-weight: 600;
+  color: var(--adm-muted);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.adm-editor .ae-nav span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-editor .ae-nav button:hover {
+  background: #edf1f6;
+}
+.adm-editor .ae-nav [aria-current] {
+  background: #e6edff;
+  color: var(--adm-blue);
+}
+.adm-editor .ae-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.adm-editor .ae-content > * {
+  scroll-margin-top: 135px;
+  min-width: 0;
+}
+.adm-editor .ae-block {
+  display: grid;
+  gap: 22px;
+  padding: 28px;
+  border: 1px solid var(--adm-line);
+  background: white;
+  border-radius: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.adm-editor .ae-block h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.adm-editor .ae-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.adm-editor :is(.ae-grid, .ae-images) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.adm-editor .ae-images {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.adm-editor .ae-field {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  font-weight: 600;
+}
+.adm-editor .ae-help {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--adm-muted);
+}
+.adm-editor .ae-required {
+  color: #bc3030;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.adm-editor :is(.ae-input, .base-select__display) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #cbd5e3;
+  border-radius: 8px;
+  background: white;
+  color: var(--adm-ink);
+  font-size: 15px;
+  font-weight: 400;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.adm-editor :is(.ae-input:focus, .base-select--open .base-select__display) {
+  border-color: var(--adm-blue);
+  outline: 3px solid #e6edff;
+  outline-offset: 0;
+}
+.adm-editor .ae-input::placeholder {
+  color: #788598;
+}
+.adm-editor .ae-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-editor .ae-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid var(--adm-line);
+  cursor: pointer;
+  font-weight: 500;
+}
+.adm-editor .ae-choices label:has(:checked) {
+  border-color: #97b1ff;
+  background: #f2f6ff;
+  color: var(--adm-blue);
+}
+.adm-editor .ae-choices label:has(:disabled) {
+  color: var(--adm-muted);
+  background: var(--adm-bg);
+  cursor: not-allowed;
+}
+.adm-editor .ae-choices input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--adm-blue);
+}
+.adm-editor .ae-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-editor .ae-row .ae-input {
+  flex: 1;
+}
+.adm-editor .ae-cover {
+  width: min(100%, 480px);
+}
+.adm-editor .ae-cover img,
+.adm-editor .ae-images img {
+  object-fit: contain;
+}
+.adm-editor .md-editor {
+  max-width: 100%;
+}
+@media (max-width: 900px) {
+  .adm-editor :is(.ae-body, .ae-bar) {
+    width: calc(100% - 32px);
+  }
+  .adm-editor .ae-body {
+    display: block;
+    padding-top: 0;
+  }
+  .adm-editor .ae-nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    top: 64px;
+    padding: 8px 0;
+    background: var(--adm-bg);
+    margin-bottom: 8px;
+    z-index: 10;
+  }
+  .adm-editor .ae-nav span {
+    display: none;
+  }
+  .adm-editor .ae-nav button {
+    flex: none;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .adm-editor .ae-bar {
+    min-height: 64px;
+    gap: 6px;
+  }
+  .adm-editor .ae-header:has(.ae-alert) + .ae-body .ae-nav {
+    position: relative;
+    top: 0;
+  }
+  .adm-editor .ae-bar h1 {
+    font-size: 18px;
+    margin-left: 2px;
+  }
+  .adm-editor .ae-bar .adm-button {
+    padding: 8px 11px;
+    min-height: 40px;
+  }
+  .adm-editor .ae-back span {
+    display: none;
+  }
+  .adm-editor .ae-block {
+    padding: 18px;
+    gap: 18px;
+  }
+}
+@media (max-width: 640px) {
+  .adm-editor :is(.ae-grid, .ae-images) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .adm-editor .ae-input {
+    font-size: 16px;
+  }
+  .adm-editor .ae-content {
+    gap: 14px;
+  }
+}
+
+/* 사진 삭제 버튼은 공통 업로더의 다른 화면에 영향을 주지 않도록 편집 영역으로 한정한다. */
+.adm-editor :is(.ae-images, .detail-image-grid, .ae-cover, .ae-field) .relative > button.absolute {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  color: #ab2837;
+  background: white;
+  border: 1px solid #ebc8cc;
+  box-shadow: 0 2px 4px #17233c14;
+}
+.adm-editor
+  :is(.ae-images, .detail-image-grid, .ae-cover, .ae-field)
+  .relative
+  > button.absolute:hover {
+  background: #fff1f2;
+}
+.adm-editor
+  :is(.ae-images, .detail-image-grid, .ae-cover, .ae-field)
+  .relative
+  > button.absolute
+  span {
+  font-size: 17px;
+}

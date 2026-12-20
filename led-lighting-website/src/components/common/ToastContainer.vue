@@ -35,18 +35,22 @@ const getColorClass = (type: string) => {
 </script>
 
 <template>
-  <div class="fixed top-6 right-6 z-[9999] flex flex-col gap-3">
+  <div class="toast-stack fixed top-6 right-6 z-[9999] flex flex-col gap-3">
     <div
       v-for="toast in toasts"
       :key="toast.id"
+      :role="toast.type === 'error' ? 'alert' : 'status'"
+      :data-tone="toast.type"
       :class="[
         'flex items-center gap-3 px-6 py-4 rounded-lg shadow-xl text-white min-w-[300px] animate-slide-in',
         getColorClass(toast.type),
       ]"
     >
-      <span class="material-symbols-outlined">{{ getIcon(toast.type) }}</span>
+      <span class="material-symbols-outlined" aria-hidden="true">{{ getIcon(toast.type) }}</span>
       <span class="flex-1">{{ toast.message }}</span>
       <button
+        type="button"
+        aria-label="알림 닫기"
         @click="remove(toast.id)"
         class="hover:bg-white/20 rounded-full p-1 transition-colors"
       >

@@ -38,7 +38,7 @@ const relevanceMeta = {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 9999px;
+  border-radius: 6px;
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 700;
@@ -47,13 +47,13 @@ const relevanceMeta = {
 }
 
 .tender-relevance-badge--direct {
-  background: #e2f7fb;
-  color: #0f8198;
+  background: #eaf0ff;
+  color: #234ed5;
 }
 
 .tender-relevance-badge--potential {
   background: #fff6d9;
-  color: #9a6700;
+  color: #925110;
 }
 
 .tender-relevance-badge--compact {

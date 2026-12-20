@@ -1,0 +1,82 @@
+.adm-tender-dialog[role='dialog'] {
+  color-scheme: light;
+  --color-primary: var(--adm-blue, #234ed5);
+  --color-primary-dark: #193aaf;
+  border-radius: 12px;
+  font-family: var(--font-family-sans);
+  color: #17233c;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  scroll-padding-bottom: 88px;
+}
+.adm-tender-dialog :where(input, textarea, select) {
+  background-color: white;
+  color: var(--adm-ink);
+}
+.adm-tender-dialog h3 {
+  font-size: 20px;
+  line-height: 1.45;
+  color: #17233c;
+}
+.adm-tender-dialog .base-card {
+  border-color: #dce3ee;
+  border-radius: 10px;
+}
+.adm-tender-dialog .base-card .card-body {
+  padding: 16px;
+}
+.adm-tender-dialog .base-button {
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.adm-tender-dialog .base-button:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+.adm-tender-dialog .base-button--default {
+  background: white;
+  border: 1px solid #d1dae8;
+  color: #17233c;
+}
+.adm-tender-dialog .base-button--danger {
+  background: white;
+  border: 1px solid #f4c7c7;
+  color: #af2b2b;
+}
+.adm-tender-dialog .base-button--danger:hover:not(:disabled) {
+  background: #fff0f0;
+  color: #af2b2b;
+}
+.adm-tender-dialog :is(button, input, textarea):focus-visible {
+  outline: 2px solid #234ed5;
+  outline-offset: 2px;
+}
+.adm-tender-dialog :is(.profile-actions, .detail-actions, .subscription-actions) {
+  position: sticky;
+  bottom: -24px;
+  padding: 14px 0 20px;
+  background: white;
+  border-top: 1px solid #dce3ee;
+  z-index: 1;
+  margin-bottom: -20px;
+}
+@media (max-width: 639px) {
+  .adm-tender-dialog :is(.profile-actions, .detail-actions, .subscription-actions) {
+    bottom: -16px;
+    padding-bottom: 16px;
+    margin-bottom: -16px;
+  }
+  .adm-tender-dialog h3 {
+    font-size: 18px;
+  }
+  .adm-tender-dialog .base-button {
+    padding-inline: 12px;
+  }
+  .adm-tender-dialog .base-card .card-body {
+    padding: 12px;
+  }
+}

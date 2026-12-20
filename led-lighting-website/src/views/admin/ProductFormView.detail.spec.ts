@@ -12,9 +12,11 @@ const boundary = vi.hoisted(() => ({
   getOne: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
+  generate: vi.fn(),
   uploadImage: vi.fn(),
   deleteImage: vi.fn(),
   push: vi.fn(),
+  beforeResolve: vi.fn(),
   error: vi.fn(),
 }))
 vi.mock('@/api', () => ({
@@ -23,13 +25,13 @@ vi.mock('@/api', () => ({
     getOne: boundary.getOne,
     create: boundary.create,
     update: boundary.update,
-    generateDescription: vi.fn(),
+    generateDescription: boundary.generate,
   },
   uploadAPI: { uploadImage: boundary.uploadImage, deleteImage: boundary.deleteImage },
 }))
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: boundary.params, query: {} }),
-  useRouter: () => ({ push: boundary.push }),
+  useRouter: () => ({ push: boundary.push, beforeResolve: boundary.beforeResolve }),
 }))
 vi.mock('@/composables/useToast', () => ({
   useToast: () => ({ error: boundary.error, success: vi.fn() }),
@@ -108,9 +110,9 @@ async function renderProduct(product: Product | null = fixture()) {
 }
 const field = (wrapper: VueWrapper, key: string) => wrapper.get(`[data-detail-field="${key}"]`)
 async function save(wrapper: VueWrapper) {
-  const button = wrapper.findAll('button').find((node) => /^(수정|등록)\s*send$/.test(node.text()))
-  expect(button).toBeDefined()
-  await button!.trigger('click')
+  const button = wrapper.get('[data-editor-save]')
+  expect(button.text()).toMatch(/^(수정|등록)$/)
+  await button.trigger('click')
   await flushPromises()
 }
 async function customize(wrapper: VueWrapper) {
@@ -151,6 +153,70 @@ afterEach(() => {
 })
 
 describe('product detail administration', () => {
+  it('allows returning to the list after viewing the mobile preview without edits', async () => {
+    const wrapper = await renderProduct()
+    await wrapper.get('[data-detail-preview]').trigger('click')
+    await flushPromises()
+    document.querySelector<HTMLButtonElement>('[data-detail-preview-size="mobile"]')!.click()
+    await flushPromises()
+    document.querySelector<HTMLButtonElement>('[aria-label="모달 닫기"]')!.click()
+    await flushPromises()
+    const guard = boundary.beforeResolve.mock.calls[0]![0]
+    expect(guard({ path: '/admin/dashboard' })).toBe(true)
+    await wrapper.get('.ae-back').trigger('click')
+    expect(boundary.push).toHaveBeenCalledWith({
+      path: '/admin/dashboard',
+      query: { tab: 'products' },
+    })
+  })
+
+  it('keeps manual edits made while AI text is in flight if the second confirmation is declined', async () => {
+    const wrapper = await renderProduct()
+    const confirm = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false)
+    vi.stubGlobal('confirm', confirm)
+    let resolve!: (value: unknown) => void
+    boundary.generate.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done
+      }),
+    )
+    await wrapper.get('#description button').trigger('click')
+    await wrapper.get('[data-markdown]').setValue('직접 편집')
+    resolve({ data: { description: 'AI 설명' } })
+    await flushPromises()
+    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(wrapper.get('[data-markdown]').element).toHaveProperty('value', '직접 편집')
+  })
+  it('prevents duplicate saves during an upload and while navigating after a successful save', async () => {
+    const wrapper = await renderProduct()
+    let finishUpload!: (value: unknown) => void
+    boundary.uploadImage.mockReturnValueOnce(
+      new Promise((done) => {
+        finishUpload = done
+      }),
+    )
+    await upload(wrapper, '.ae-images input[type=file]')
+    const saveButton = wrapper.get('[data-editor-save]')
+    expect(saveButton.text()).toBe('업로드 중')
+    expect(saveButton.attributes('disabled')).toBeDefined()
+    await saveButton.trigger('click')
+    expect(boundary.update).not.toHaveBeenCalled()
+    finishUpload({ data: { url: '/updated.webp', filename: 'updated.webp' } })
+    await flushPromises()
+    let navigate!: () => void
+    boundary.push.mockReturnValueOnce(
+      new Promise<void>((done) => {
+        navigate = done
+      }),
+    )
+    await save(wrapper)
+    expect(boundary.beforeResolve.mock.calls[0]![0]({ path: '/admin/dashboard' })).toBe(true)
+    expect(saveButton.attributes('disabled')).toBeDefined()
+    await saveButton.trigger('click')
+    expect(boundary.update).toHaveBeenCalledTimes(1)
+    navigate()
+    await flushPromises()
+  })
   it('loads and saves all editable content without changing source data, specifications or technical Markdown', async () => {
     const product = fixture()
     const original = structuredClone(product)
