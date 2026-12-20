@@ -13,6 +13,7 @@ import {
 } from '../presentation'
 import { stripMarkdown } from '@/utils/seo'
 import { resolveApplicationProfile } from './application-profiles'
+import { productPhotos } from './product-photos'
 
 export const MOLDBAR_PRESET_ID = 'c2f1977b-3572-44c6-b6a7-d59a37b237f7'
 const presetAsset = (file: string) => `/images/product-detail/moldbar/${file}`
@@ -154,9 +155,13 @@ export function resolveProductDetail(product: Product) {
   const applicationProfile = isMoldbar ? undefined : resolveApplicationProfile(product)
   const legacyIntroduction = legacyHeroDescription(product.description || '')
   const originalOverview = registeredImages[0]
+  // Avoid repeating the story photo when the archive has another view of the product.
+  const additionalPhotos = productPhotos(product).filter(
+    (photo) => !registeredImages.some((registered) => registered.url === photo.url),
+  )
   const defaultStructureImages =
-    registeredImages.length > 1
-      ? registeredImages.slice(1)
+    registeredImages.length > 1 || additionalPhotos.length
+      ? [...registeredImages.slice(1), ...additionalPhotos]
       : registeredImages.map((image) => ({
           ...image,
           caption: image.caption || '등록된 제품 원본 사진 · 전체 형태를 확대해 살펴보세요.',
@@ -277,9 +282,12 @@ export function resolveProductDetail(product: Product) {
     ...registeredImages,
     content.heroImage,
     content.storyImage,
-    ...(content.structureImages || []),
+    // Default structure photos were already listed in registeredImages. Keep
+    // explicit editorial shots in their original order for existing ?image links.
+    ...(custom.structureImages ?? []),
     content.application?.image,
     content.dimensionImage,
+    ...(custom.structureImages ? [] : additionalPhotos),
   ]
   const gallery: ProductGalleryImage[] = []
   for (const image of allImages) {

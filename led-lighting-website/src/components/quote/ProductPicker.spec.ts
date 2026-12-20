@@ -333,6 +333,35 @@ describe('quote product dialog', () => {
     )
     wrapper.unmount()
   })
+  it('shows all optional specifications on opening a direct request and saves them', async () => {
+    const wrapper = mount(ProductStep, { attachTo: document.body })
+    await wrapper.get('.quick').trigger('click')
+    const dialog = wrapper.get('dialog')
+    expect(dialog.find('details').exists()).toBe(false)
+    const fields = dialog.get('fieldset')
+    expect(fields.get('legend').text()).toContain('선택')
+    const inputs = fields.findAll('input')
+    expect(inputs).toHaveLength(4)
+    expect(inputs.every(({ element }) => !element.required)).toBe(true)
+    await dialog.get('input[required]').setValue('주차장등')
+    await dialog.get('textarea').setValue('센서 연동')
+    await inputs[0]!.setValue('40')
+    await inputs[1]!.setValue('5700')
+    await inputs[2]!.setValue('1200mm')
+    await inputs[3]!.setValue('KS, 고효율')
+    await dialog.get('.modalend .primary').trigger('click')
+    await flushPromises()
+    expect(saveItem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        power: 40,
+        colorTemp: 5700,
+        dimensions: '1200mm',
+        certifications: ['KS', '고효율'],
+      }),
+      [],
+    )
+    wrapper.unmount()
+  })
   it('keeps new photo previews local until the item is saved and releases them when cancelled', async () => {
     const preview = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local')
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})

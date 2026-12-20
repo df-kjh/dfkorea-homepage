@@ -2,8 +2,8 @@
 
 ## 구현 완료
 
-- 2026-12-20 공개 사이트 개편(로컬). 주차장 조명 연출과 제조 분야를 함께 보여 주며, 제품 목록으로 바로 이동할 수 있다. 회사 소개와 연혁의 본문 시작선을 맞추고 데스크톱에서는 연혁을 읽는 동안 인증 자료 링크를 왼쪽에 고정한다. 기존 연혁 15건은 유지한다.
-- 상단 메뉴는 어두운 이미지 위에서 흰색 로고와 글자를 사용한다. 밝은 본문으로 내려가거나 전체 메뉴를 열면 흰 바탕과 어두운 로고로 바뀐다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
+- 2026-12-20 회사 소개에 LED 소자 연출 이미지를 배치했다. 본문에서 회사 보유 원본인 엣지평판 7종 점등과 차량유도등 사진을 볼 수 있으며, 제품 목록으로 바로 이동할 수 있다. 회사 소개와 연혁의 본문 시작선을 맞추고 데스크톱에서는 연혁을 읽는 동안 인증 자료 링크를 왼쪽에 고정한다. 기존 연혁 15건은 유지한다.
+- 상단 메뉴는 배경과 관계없이 공식 컬러 로고를 유지하고 글자 색만 배경에 맞춰 전환한다. 하단에는 기존 메뉴와 연혁, 네이버 블로그, 킨다, 회사 주소와 팩스 번호를 두고 견적 버튼과 겹치지 않도록 여백을 확보한다.
 
 - 2026-10-05 글꼴 통일: 공식 Pretendard v1.3.9 가변 WOFF2를 사이트에서 직접 제공하고 공통 글꼴 토큰을 적용했습니다. 메뉴·제목·본문·버튼·입력·숫자는 Pretendard를 사용하며 기존 글씨 크기·굵기·페이지 구조와 동작은 유지합니다. 아이콘 전용 글꼴과 Markdown 소스의 고정폭 글꼴은 용도에 맞게 유지합니다.
 
@@ -37,7 +37,7 @@
 
 ## 부족하거나 개선이 필요한 기능
 
-- 기본 이미지 `public/videos/journey-parking.jpg`는 조명 배치 예시로 사용한다. 디에프코리아의 직접 시공 실적이나 공장 사진으로 확인된 자료가 아니다. 선택적 `heroImage` prop으로 제공한 자료는 표시할 수 있지만 관리자 편집·자동 동기화는 없다. 실제 브라우저 검수와 운영 배포 범위는 이번 사이트 리디자인 검수 기록과 구분해서 관리한다.
+- 상단 LED 기판 이미지는 AI로 제작한 장식용 연출이다. 본문의 실물 사진은 개별 납품처나 직접 시공 실적을 의미하지 않는다. 선택적 `heroImage` prop으로 제공한 자료는 표시할 수 있지만 관리자 편집·자동 동기화는 없다. 실제 브라우저 검수와 운영 배포 범위는 이번 사이트 리디자인 검수 기록과 구분해서 관리한다.
 
 - 2026-09-06 Google Search Console과 네이버 서치어드바이저의 사이트 등록 및 `https://dfkorealed.com/sitemap.xml` 제출을 확인했다. 이후 회사 소개 URL의 색인 상태와 선택된 canonical을 정기적으로 확인한다.
 - 매월 Search Console과 서치어드바이저에서 색인 제외 사유, 크롤링 오류, 중복 canonical, 구조화 데이터 오류를 점검한다. 사이트맵 제출만으로 검색 노출이나 순위가 보장되지는 않는다.
@@ -47,7 +47,7 @@
 
 ## 관련 파일
 
-- 상단 연출 이미지 `led-lighting-website/public/videos/journey-parking.jpg`
+- 상단 연출 및 실물 사진 `led-lighting-website/public/images/about/{led-board,panels-lit}.webp`, `led-lighting-website/public/images/product-detail/photos/guidance-lit.webp`
 
 - 공개 메뉴 경로와 외부 링크는 `led-lighting-website/src/components/layout/publicLinks.ts`에서 관리한다.
 
@@ -55,7 +55,7 @@
 
 - 가독성 공통 기준: `led-lighting-website/src/assets/styles/public-site.css`, `src/components/common/site/PublicPageHeader.vue`.
 
-- `led-lighting-website/public/branding/df-korea-logo-white.png`
+- `led-lighting-website/public/branding/df-korea-logo-color.png`
 - `output/logo-comments-20261005/README.md`
 
 - `output/site-redesign-20261004/about-320.jpg`

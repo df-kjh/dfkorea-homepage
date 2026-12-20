@@ -1,10 +1,7 @@
 <template>
   <div class="home-page">
     <div data-light-hero class="home-spaces">
-      <HeroSection
-        @primary-click="router.push('/products')"
-        @secondary-click="router.push('/about')"
-      >
+      <HeroSection @primary-click="router.push('/products')">
         <StatsSection />
       </HeroSection>
 

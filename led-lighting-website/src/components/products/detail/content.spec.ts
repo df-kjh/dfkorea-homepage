@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Product, ProductDetailContent } from '@/types'
 
 import { resolveProductDetail as resolve, safeDetailImage } from './content'
+import { productPhotos } from './product-photos'
 const safeImage = (url: string) => safeDetailImage({ url, alt: '사진' })
 export const sampleProduct = (changes: Partial<Product> = {}): Product => ({
   id: 'other-product',
@@ -183,8 +184,12 @@ describe('consistent catalog detail defaults', () => {
       expect(detail.dimensionsTitle).toBe('설치 전,\n공간의 치수부터.')
       expect(detail.storyImage?.url).toBe(product.images[0]?.image)
       expect(detail.structureImages.length).toBeGreaterThan(0)
+      const originalUrls = [
+        ...product.images.map((entry) => entry.image),
+        ...productPhotos(product as Product).map((entry) => entry.url),
+      ]
       for (const image of detail.structureImages) {
-        expect(product.images.map((entry) => entry.image)).toContain(image.url)
+        expect(originalUrls).toContain(image.url)
       }
       for (const image of product.images)
         expect(detail.gallery.some((entry) => entry.url === image.image)).toBe(true)

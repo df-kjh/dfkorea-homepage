@@ -323,6 +323,20 @@
 .product-detail-template .detail-structure-grid--single img {
   max-height: 650px;
 }
+/* Keep mixed-aspect archive shots aligned without trimming the fixture. */
+@media (min-width: 801px) {
+  .product-detail-template .detail-structure-grid:not(.detail-structure-grid--single) img {
+    aspect-ratio: 4 / 3;
+    background: white;
+  }
+  .product-detail-template .detail-structure-grid .detail-image:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .product-detail-template .detail-structure-grid .detail-image:last-child:nth-child(odd) img {
+    aspect-ratio: auto;
+    max-height: 600px;
+  }
+}
 .product-detail-template .detail-thumbnails {
   display: flex;
   gap: 9px;

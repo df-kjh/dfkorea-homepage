@@ -11,11 +11,10 @@ const fps = 30
 const lastFrame = 359
 const frameTime = (frame: number) => frame / fps
 
-// The 15s loop holds the end cap until 6.5s, then plays the take at 2× speed. When we are already
-// near its start, carry that pose forward and converge at the parking reveal.
-// For a later shot, dissolve through the push-in instead of rewinding on screen.
+// The 30s background and scroll video share the same take at normal speed.
+// Carry the opening pose across the dissolve. Later shots start a new push-in.
 export function journeyFrame(progress: number, loopTime: number) {
-  const start = loopTime >= 6.5 && loopTime <= 7.75 ? (loopTime - 6.5) * 2 : 0
+  const start = loopTime >= 12.5 && loopTime <= 15 ? loopTime - 12.5 : 0
   // Accelerate for the first 20% and brake for the final 8%. Integrating
   // these linear speed ramps leaves 70% at cruising speed. The end cap is
   // still in view when the crossfade finishes, even on a slow scroll.
@@ -91,8 +90,7 @@ export function useLightJourney(background: Ref<HTMLVideoElement | undefined>) {
     const root = journey.value
     const next = distance && root ? clamp(-root.getBoundingClientRect().top / distance) : 0
     if (next === progress.value) return
-    // Until the controls fade, playback or a manual chapter change can still
-    // alter the pose. Capture it at the same threshold that pauses the loop.
+    // Capture the last playing frame at the same threshold that pauses the loop.
     if (!controlsHidden.value && next > handoff) loopTime = background.value?.currentTime ?? 0
     if (next <= handoff) loopTime = 0
     progress.value = next

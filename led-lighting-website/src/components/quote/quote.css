@@ -636,6 +636,7 @@
   grid-template-columns: 1fr 2fr;
 }
 #quote-widget label,
+#quote-widget .custom-specs legend,
 #quote-widget summary {
   font-size: 15px;
   display: block;
@@ -808,6 +809,12 @@
   overflow: auto;
   padding: 24px 26px;
   overscroll-behavior: contain;
+}
+#quote-widget .custom-specs {
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  margin: 18px 0 0;
 }
 #quote-widget .inside h3,
 #quote-widget .inside > label,

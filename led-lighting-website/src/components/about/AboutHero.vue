@@ -26,7 +26,7 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
   <section class="about-hero">
     <PublicPageHeader
       :label="label"
-      :image="heroImage || '/videos/journey-parking.jpg'"
+      :image="heroImage || '/images/about/led-board.webp'"
       :title="heading"
       :description="
         subtitle || '학교와 주차장, 산업 현장의 설치 환경에 맞춰 LED 조명을 설계하고 생산합니다.'
@@ -46,6 +46,28 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
         </div>
         <p class="about-description__text">{{ description }}</p>
       </div>
+      <div class="about-photos">
+        <figure>
+          <img
+            src="/images/about/panels-lit.webp"
+            width="960"
+            height="960"
+            alt="크기와 빛의 색이 다른 엣지평판 조명 일곱 개"
+            loading="lazy"
+          />
+          <figcaption>엣지평판 조명 점등 모습</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="/images/product-detail/photos/guidance-lit.webp"
+            width="1280"
+            height="622"
+            alt="지하 3층에서 주차 구역과 출구 방향을 안내하는 차량유도등"
+            loading="lazy"
+          />
+          <figcaption>지하주차장 차량유도등</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 </template>
@@ -56,6 +78,7 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
 .about-hero :deep(.public-page-header) {
   min-height: clamp(490px, 44vw, 710px);
   --masthead-width: 82%;
+  --masthead-position: 76% 53%;
 }
 .about-hero :deep(.public-page-header::before) {
   background:
@@ -72,9 +95,34 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
 .about-description {
   display: grid;
   gap: 5vw;
-  padding: 69px 0 76px;
-  border-bottom: 1px solid var(--df-line);
+  padding: 69px 0 48px;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
+}
+.about-photos {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: clamp(16px, 2vw, 32px);
+  padding-bottom: 68px;
+}
+.about-photos figure {
+  margin: 0;
+  min-width: 0;
+}
+.about-photos img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.12;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+}
+.about-photos figure:last-child img {
+  aspect-ratio: 2.016;
+}
+.about-photos figcaption {
+  margin-top: 12px;
+  font-size: var(--df-font-meta, 13px);
+  color: var(--df-muted);
 }
 .about-description__name {
   margin: 22px 0 0;
@@ -105,7 +153,6 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
   .about-hero :deep(.public-page-header) {
     min-height: 540px;
     align-content: end;
-    --masthead-position: 54% center;
   }
   .about-hero :deep(.public-page-header__image) {
     width: 100%;
@@ -120,7 +167,15 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
   .about-description {
     grid-template-columns: 1fr;
     gap: 30px;
-    padding: 39px 0 43px;
+    padding: 39px 0 30px;
+  }
+  .about-photos {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-bottom: 40px;
+  }
+  .about-photos img {
+    aspect-ratio: 1.55;
   }
   .about-description__name {
     font-size: 19px;

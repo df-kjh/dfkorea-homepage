@@ -12,61 +12,40 @@ describe('DF Korea film hero', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   })
   afterEach(() => vi.restoreAllMocks())
-  it('loads the introduction only when requested and keeps both route actions', async () => {
+  it('keeps the product action and 30s loop without film or scene controls', async () => {
     const wrapper = mountHero()
     expect(wrapper.findAll('h1')).toHaveLength(1)
-    const bg = wrapper.get('.hero-video').element as HTMLVideoElement
-    const film = wrapper.get('dialog video').element as HTMLVideoElement
-    expect(bg.muted).toBe(true)
-    expect(film.preload).toBe('none')
-    expect(film.src).toContain('dfk-brand-film.mp4')
-    expect(film.controls).toBe(true)
+    const bg = wrapper.get<HTMLVideoElement>('.hero-video')
+    expect(bg.element.muted).toBe(true)
+    expect(bg.element.loop).toBe(true)
+    expect(bg.findAll('source').map((source) => source.attributes('src'))).toEqual([
+      '/videos/light-space-mobile.mp4?v=30s',
+      '/videos/light-space.mp4?v=30s',
+    ])
+    expect(wrapper.find('.watch, .reel, dialog, [data-motion-control]').exists()).toBe(false)
     await wrapper.get('.products').trigger('click')
     expect(wrapper.emitted('primaryClick')).toHaveLength(1)
-    await wrapper.get('.watch').trigger('click')
-    expect(wrapper.get('dialog').element.open).toBe(true)
-    expect(vi.mocked(film.play).mock.contexts).toContain(film)
-    await wrapper.get('.film-links button').trigger('click')
-    expect(wrapper.emitted('secondaryClick')).toHaveLength(1)
     wrapper.unmount()
   })
-  it('respects reduced motion, permits manual playback and loops the scene controls', async () => {
+  it('leaves the poster and product stills visible with reduced motion', () => {
     vi.mocked(window.matchMedia).mockReturnValue({ matches: true } as MediaQueryList)
     const wrapper = mountHero()
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    expect(wrapper.get('.hero-video').attributes('poster')).toBe('/videos/light-space.jpg')
     expect(wrapper.find('.journey-video').exists()).toBe(false)
     expect(wrapper.get('.journey-moldbar').text()).toContain('LED 몰드바')
     expect(wrapper.get('.journey-parking').text()).toContain('LED 주차장등')
-    await wrapper.get('[data-motion-control]').trigger('click')
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce()
-    await wrapper.get('[aria-label="이전 장면"]').trigger('click')
-    expect(wrapper.get('.number').text()).toBe('05')
-    await wrapper.get('[aria-label="다음 장면"]').trigger('click')
-    expect(wrapper.get('.number').text()).toBe('01')
-    await wrapper.get('.hero-video').trigger('error')
-    expect(wrapper.find('.reel').exists()).toBe(false)
-    expect(wrapper.find('.watch').exists()).toBe(true)
-    wrapper.unmount()
-  })
-
-  it('seeks to the product scenes and wraps after the last space', async () => {
-    const wrapper = mountHero()
-    const video = wrapper.get<HTMLVideoElement>('.hero-video').element
-    for (const start of [3.75, 6.25, 8.5, 12.75, 0]) {
-      await wrapper.get('[aria-label="다음 장면"]').trigger('click')
-      expect(video.currentTime).toBe(start)
-    }
     wrapper.unmount()
   })
 
   it('preserves the matching pose, always advances and holds the last decoded frame', () => {
-    expect(journeyFrame(0, 6.25)).toBe(0)
-    expect(journeyFrame(0, 6.75)).toBe(15)
+    expect(journeyFrame(0, 12.5)).toBe(0)
+    expect(journeyFrame(0, 13)).toBe(15)
     expect(journeyFrame(0, 0)).toBe(0)
     expect(journeyFrame(0.16, 0)).toBeLessThanOrEqual(5)
     expect(journeyFrame(0.24, 0)).toBe(25)
     expect(journeyFrame(0.5, 0)).toBe(154)
-    for (const start of [0, 6.25, 6.75, 7.75, 8.5, 12.75]) {
+    for (const start of [0, 12.5, 13, 15, 16.5, 24.55]) {
       const frames = Array.from({ length: 101 }, (_, i) => journeyFrame(i / 100, start))
       expect(frames).toEqual([...frames].sort((a, b) => a - b))
       expect(frames[94]).toBe(359)
@@ -134,7 +113,7 @@ describe('DF Korea film hero', () => {
     wrapper.unmount()
   })
 
-  it('coalesces rapid seeks, disables faded controls and restores the paused hero on return', async () => {
+  it('coalesces rapid seeks, disables faded controls and resumes the hero on return', async () => {
     const { wrapper, viewport, camera, scroll, setSeeking } = await mountJourney()
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
     await wrapper.get('.discover').trigger('click')
@@ -142,25 +121,24 @@ describe('DF Korea film hero', () => {
       top: expect.closeTo(window.scrollY + 408),
       behavior: 'smooth',
     })
-    await wrapper.get('.hero-video').trigger('playing')
-    await wrapper.get('[data-motion-control]').trigger('click')
+    const background = wrapper.get<HTMLVideoElement>('.hero-video').element
+    Object.defineProperty(background, 'paused', { value: false })
     vi.mocked(HTMLMediaElement.prototype.play).mockClear()
 
     await scroll(0.04)
-    expect(wrapper.get('.reel').attributes('inert')).toBeUndefined()
-    const background = wrapper.get<HTMLVideoElement>('.hero-video').element
-    background.currentTime = 6.75
+    expect(wrapper.get('.actions').attributes('inert')).toBeUndefined()
+    background.currentTime = 13
     await scroll(0.07)
+    expect(vi.mocked(background.pause).mock.contexts).toContain(background)
     expect(camera.element.currentTime).toBe(0.5)
     await scroll(0.04)
-    background.currentTime = 7.25
+    background.currentTime = 14
     await scroll(0.07)
     expect(camera.element.currentTime).toBe(1.5)
     await scroll(0.25)
     const first = camera.element.currentTime
     expect(first).toBeGreaterThan(0)
     expect(wrapper.get('.actions').attributes('inert')).toBeDefined()
-    expect(wrapper.get('.reel').attributes('inert')).toBeDefined()
     expect(wrapper.get('.discover').attributes('inert')).toBeDefined()
     setSeeking(true)
     await scroll(0.8)
@@ -173,10 +151,11 @@ describe('DF Korea film hero', () => {
     expect(viewport.style.getPropertyValue('--facts')).toBe('1')
     await camera.trigger('error')
     expect(camera.classes()).not.toContain('ready')
+    vi.mocked(background.play).mockClear()
     await scroll(0)
     expect(camera.element.currentTime).toBe(0)
     expect(wrapper.get('.actions').attributes('inert')).toBeUndefined()
-    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    expect(vi.mocked(background.play).mock.contexts).toContain(background)
     wrapper.unmount()
   })
 

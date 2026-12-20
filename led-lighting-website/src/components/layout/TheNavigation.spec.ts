@@ -84,12 +84,19 @@ describe('public navigation', () => {
     const { wrapper } = await setup()
     const header = wrapper.get('[data-site-header]')
     expect(header.attributes('data-tone')).toBe('ink')
+    expect(wrapper.get('.public-brand').attributes('href')).toBe('/')
+    expect(wrapper.get('.public-brand__logo').attributes('src')).toBe(
+      '/branding/df-korea-logo-color.png',
+    )
     expect(wrapper.get('.public-nav__kinda').attributes('href')).toBe(
       'https://kinda.dfkorealed.com/',
     )
     const toggle = wrapper.get('[data-menu-toggle]')
     await toggle.trigger('click')
     expect(header.attributes('data-tone')).toBe('paper')
+    expect(wrapper.get('.public-brand__logo').attributes('src')).toBe(
+      '/branding/df-korea-logo-color.png',
+    )
     expect(wrapper.get('.public-nav__secondary a').attributes('href')).toBe('/about#history')
     await toggle.trigger('click')
     expect(header.attributes('data-tone')).toBe('ink')

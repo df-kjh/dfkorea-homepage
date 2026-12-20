@@ -54,8 +54,8 @@ defineExpose({ selection, files: () => photos.value?.files() ?? [] })
       placeholder="예) 차량 통행 시 밝아지는 센서등"
     ></textarea>
   </label>
-  <details>
-    <summary>전력·색온도·규격·인증 입력 <small>선택</small></summary>
+  <fieldset class="custom-specs">
+    <legend>전력·색온도·규격·인증 입력 <small>선택</small></legend>
     <div class="fields">
       <label
         >소비전력(W)<input v-model="form.power" type="number" step="any" min="0.1" max="1000000"
@@ -66,7 +66,7 @@ defineExpose({ selection, files: () => photos.value?.files() ?? [] })
         >필요한 인증<input v-model="form.certifications" placeholder="KS, 고효율" maxlength="200"
       /></label>
     </div>
-  </details>
+  </fieldset>
   <QuotePhotos ref="photos" :item-id="itemId" />
   <div class="row quantityrow">
     <b>수량 (개)</b><QuoteQuantity v-model="form.quantity" name="요청" />

@@ -137,10 +137,10 @@ onBeforeUnmount(() => {
       <NuxtLink to="/" class="public-brand" aria-label="DF KOREA, 홈" @click="closeMenu()">
         <img
           class="public-brand__logo"
-          src="/branding/df-korea-logo-white.png"
+          src="/branding/df-korea-logo-color.png"
           alt="DF KOREA — DEAR FRIEND KOREA"
-          width="128"
-          height="64"
+          width="338"
+          height="221"
         />
       </NuxtLink>
       <nav class="public-nav__desktop" aria-label="주요 메뉴">
@@ -235,15 +235,12 @@ onBeforeUnmount(() => {
 }
 .public-brand {
   justify-self: start;
-  /* The official PNG includes transparent margins on all four sides. */
-  margin-left: -10px;
 }
 .public-brand__logo {
+  display: block;
   width: auto;
   height: 68px;
-}
-.public-nav[data-tone='paper'] .public-brand__logo {
-  filter: brightness(0);
+  border-radius: 8px;
 }
 .public-nav a {
   text-decoration: none;

@@ -1,83 +1,33 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-vue-next'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ArrowDown, ArrowRight } from 'lucide-vue-next'
 import { useLightJourney } from './useLightJourney'
 import PublicAction from '@/components/common/site/PublicAction.vue'
 
-const emit = defineEmits<{ primaryClick: []; secondaryClick: []; scrollDown: [] }>()
+const emit = defineEmits<{ primaryClick: []; scrollDown: [] }>()
 const background = ref<HTMLVideoElement>()
 const { journey, viewport, camera, ready, enabled, controlsHidden, style, seek, destination } =
   useLightJourney(background)
-const player = ref<HTMLDialogElement>()
-const film = ref<HTMLVideoElement>()
-const playing = ref(false)
-const failed = ref(false)
-const filmError = ref(false)
 const time = ref(0)
 const cameraSources = {
   desktop: '/videos/journey.mp4',
   mobile: '/videos/journey-mobile.mp4',
 }
-// The chapter counter changes at the midpoint of each dissolve. For manual
-// navigation, land on a clean frame, including when playback is paused.
-const chapters = [
-  { start: 0, seekTo: 0, label: '빛의 물결' },
-  { start: 3.5, seekTo: 3.75, label: 'LED 소자' },
-  { start: 6, seekTo: 6.25, label: '몰드바' },
-  { start: 8.5, seekTo: 8.5, label: '주차장등' },
-  { start: 12.5, seekTo: 12.75, label: '공간 조명' },
-]
-const current = computed(() => chapters.filter(({ start }) => time.value >= start).length - 1)
 let observer: IntersectionObserver | undefined
 let motion: MediaQueryList | undefined
 let inView = true
-let wantsMotion = false
 
 function syncPlayback() {
   const video = background.value
-  if (!video || failed.value) return
-  if (!wantsMotion || controlsHidden.value || !inView || document.hidden || player.value?.open) {
+  if (!video || video.error) return
+  if (motion?.matches || controlsHidden.value || !inView || document.hidden) {
     if (!video.paused) video.pause()
     return
   }
-  // 저전력 모드 등에서 자동 재생이 거절되면 정지 화면과 수동 재생을 유지한다.
   video.muted = true
   void video.play()?.catch(() => {
-    playing.value = !video.paused
+    // 저전력 모드 등에서 자동 재생이 거절되면 포스터를 그대로 유지한다.
   })
-}
-function preference() {
-  wantsMotion = !motion?.matches
-  syncPlayback()
-}
-function toggle() {
-  wantsMotion = !playing.value
-  syncPlayback()
-}
-function move(delta: number) {
-  const video = background.value
-  if (!video) return
-  const index = (current.value + delta + chapters.length) % chapters.length
-  time.value = chapters[index]!.seekTo
-  video.currentTime = time.value
-}
-function openFilm() {
-  if (!player.value || !film.value) return
-  player.value.showModal()
-  syncPlayback()
-  filmError.value = false
-  film.value.currentTime = 0
-  void film.value.play()?.catch(() => {
-    filmError.value = !!film.value?.error
-  })
-}
-function showCompany() {
-  player.value?.close()
-  emit('secondaryClick')
-}
-function finishFilm() {
-  film.value?.pause()
-  syncPlayback()
 }
 function scrollDown() {
   if (!journey.value) return
@@ -90,7 +40,7 @@ function scrollDown() {
 watch(controlsHidden, syncPlayback)
 onMounted(() => {
   motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  motion.addEventListener?.('change', preference)
+  motion.addEventListener?.('change', syncPlayback)
   document.addEventListener('visibilitychange', syncPlayback)
   if (background.value && typeof IntersectionObserver !== 'undefined') {
     observer = new IntersectionObserver(([entry]) => {
@@ -99,16 +49,14 @@ onMounted(() => {
     })
     observer.observe(background.value)
   }
-  preference()
+  syncPlayback()
 })
 onBeforeUnmount(() => {
   observer?.disconnect()
-  motion?.removeEventListener?.('change', preference)
+  motion?.removeEventListener?.('change', syncPlayback)
   document.removeEventListener('visibilitychange', syncPlayback)
-  wantsMotion = false
-  if (player.value?.open) player.value.close()
-  if (film.value && !film.value.paused) film.value.pause()
-  syncPlayback()
+  const video = background.value
+  if (video && !video.paused) video.pause()
 })
 </script>
 <template>
@@ -116,7 +64,7 @@ onBeforeUnmount(() => {
     <div ref="viewport" class="hero-viewport" :style="style">
       <section
         class="hero-shell"
-        :class="{ illuminated: time >= 5.7 && time < 12.75 }"
+        :class="{ illuminated: time >= 12.4 && time < 24.55 }"
         aria-label="디에프코리아 LED 조명"
       >
         <video
@@ -129,17 +77,14 @@ onBeforeUnmount(() => {
           preload="none"
           aria-hidden="true"
           tabindex="-1"
-          @playing="playing = true"
-          @pause="playing = false"
           @timeupdate="time = background?.currentTime || 0"
-          @error="failed = true"
         >
           <source
-            src="/videos/light-space-mobile.mp4"
+            src="/videos/light-space-mobile.mp4?v=30s"
             media="(max-width: 700px)"
             type="video/mp4"
           />
-          <source src="/videos/light-space.mp4" type="video/mp4" />
+          <source src="/videos/light-space.mp4?v=30s" type="video/mp4" />
         </video>
         <div class="hero-stage public-container">
           <div class="hero-copy">
@@ -150,40 +95,7 @@ onBeforeUnmount(() => {
               <PublicAction variant="light" class="products" @click="emit('primaryClick')"
                 >제품 둘러보기 <ArrowRight :size="19" aria-hidden="true"
               /></PublicAction>
-              <button class="watch" type="button" @click="openFilm" aria-haspopup="dialog">
-                <span
-                  ><Play :size="15" fill="currentColor" stroke-width="1" aria-hidden="true" /></span
-                >회사 소개 영상
-              </button>
             </div>
-          </div>
-          <div
-            v-if="!failed"
-            class="reel"
-            :inert="controlsHidden"
-            role="group"
-            aria-label="배경 영상 제어"
-          >
-            <button aria-label="이전 장면" @click="move(-1)"><ChevronLeft :size="20" /></button>
-            <button aria-label="다음 장면" @click="move(1)"><ChevronRight :size="20" /></button>
-            <span class="number" :aria-label="chapters[current]?.label">0{{ current + 1 }}</span>
-            <div class="track" aria-hidden="true">
-              <i :style="{ transform: 'scaleX(' + Math.min(1, time / 15) + ')' }" />
-            </div>
-            <span class="end">0{{ chapters.length }}</span>
-            <button
-              class="motion"
-              data-motion-control
-              :aria-label="playing ? '배경 영상 일시정지' : '배경 영상 재생'"
-              @click="toggle"
-            >
-              <component
-                :is="playing ? Pause : Play"
-                :size="15"
-                fill="currentColor"
-                aria-hidden="true"
-              />
-            </button>
           </div>
           <button
             class="discover"
@@ -195,33 +107,6 @@ onBeforeUnmount(() => {
             <ArrowDown :size="19" stroke-width="1.4" />Scroll
           </button>
         </div>
-        <dialog
-          ref="player"
-          class="film-player"
-          aria-label="디에프코리아 회사 소개 영상"
-          @close="finishFilm"
-          @click.self="player?.close()"
-        >
-          <div class="film-frame">
-            <div class="film-tools">
-              <strong>DF KOREA</strong
-              ><button aria-label="영상 닫기" @click="player?.close()"><X :size="24" /></button>
-            </div>
-            <video
-              ref="film"
-              aria-label="디에프코리아 LED 조명 소개"
-              src="/videos/dfk-brand-film.mp4"
-              preload="none"
-              controls
-              playsinline
-              @error="filmError = true"
-            ></video>
-            <div class="film-links">
-              <span v-if="filmError" role="alert">영상을 불러오지 못했습니다.</span
-              ><button @click="showCompany">회사소개 <ArrowRight :size="18" /></button>
-            </div>
-          </div>
-        </dialog>
       </section>
       <div class="journey-lens" aria-hidden="true">
         <video
@@ -411,7 +296,7 @@ onBeforeUnmount(() => {
     linear-gradient(90deg, rgba(3, 9, 19, 0.62), rgba(3, 9, 19, 0.36) 38%, transparent 70%),
     linear-gradient(180deg, #0309195c, transparent 28%, transparent 66%, #03091673);
 }
-/* The linear luminaire crosses the title and the white logo during the loop. */
+/* 몰드바와 주차장등이 제목 뒤를 지나는 동안에만 대비를 높인다. */
 .hero-shell::after {
   content: '';
   position: absolute;
@@ -482,8 +367,6 @@ h1 span {
 }
 .actions {
   display: flex;
-  align-items: center;
-  gap: 32px;
   margin-top: 42px;
 }
 .hero-shell .products {
@@ -492,29 +375,6 @@ h1 span {
   gap: 20px;
   font-weight: 650;
 }
-.watch {
-  font-size: 16px;
-  gap: 12px;
-  font-weight: 580;
-  letter-spacing: -0.02em;
-}
-.watch span {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid #ffffff90;
-  transition: 0.25s;
-}
-.watch svg {
-  margin-left: 2px;
-}
-.watch:hover span {
-  background: white;
-  color: var(--df-ink);
-}
-.reel,
 .discover {
   position: absolute;
   bottom: clamp(29px, 5.3vh, 64px);
@@ -522,45 +382,6 @@ h1 span {
   align-items: center;
   gap: 6px;
   height: 44px;
-}
-.reel {
-  left: var(--df-gutter);
-  font-size: 14px;
-  font-weight: 570;
-  font-variant-numeric: tabular-nums;
-}
-.reel button {
-  width: 38px;
-  height: 42px;
-  transition: background 0.2s;
-  border-radius: 40px;
-}
-.reel button:hover {
-  background: #fff2;
-}
-.number {
-  margin-left: 18px;
-}
-.track {
-  width: clamp(84px, 10vw, 165px);
-  height: 2px;
-  background: #ffffff4d;
-  margin-inline: 10px;
-}
-.track i {
-  display: block;
-  background: white;
-  height: 100%;
-  transform-origin: left;
-  transition: transform 0.2s linear;
-}
-.end {
-  opacity: 0.65;
-}
-.motion {
-  margin-left: 5px;
-}
-.discover {
   left: 50%;
   transform: translateX(-50%);
   font-size: 11px;
@@ -573,58 +394,6 @@ h1 span {
 }
 .discover:hover svg {
   transform: translateY(4px);
-}
-.film-player {
-  position: fixed;
-  inset: 0;
-  max-width: none;
-  max-height: none;
-  width: 100%;
-  height: 100dvh;
-  border: 0;
-  padding: 0;
-  background: #030713ee;
-  color: white;
-  overflow: auto;
-  margin: 0;
-}
-.film-player[open] {
-  display: grid;
-  place-items: center;
-}
-.film-player::backdrop {
-  background: #060a15b3;
-  backdrop-filter: blur(10px);
-}
-.film-frame {
-  width: min(92vw, 1440px, calc((100dvh - 120px) * 16 / 9));
-}
-.film-tools,
-.film-links {
-  display: flex;
-  align-items: center;
-  min-height: 54px;
-  gap: 14px;
-  justify-content: space-between;
-  font-size: 15px;
-}
-.film-tools button {
-  width: 44px;
-  height: 44px;
-}
-.film-links button {
-  margin-left: auto;
-  gap: 10px;
-  min-height: 44px;
-}
-.film-player video {
-  width: 100%;
-  aspect-ratio: 16/9;
-  background: #000;
-  display: block;
-}
-:global(body:has(.film-player[open])) {
-  overflow: hidden;
 }
 @media (max-width: 900px) {
   .hero-shell .discover {
@@ -675,34 +444,11 @@ h1 span {
   }
   .actions {
     margin-top: 26px;
-    gap: 20px;
-  }
-  .hero-shell .products,
-  .watch {
-    font-size: 14px;
-    gap: 9px;
   }
   .hero-shell .products {
+    font-size: 14px;
+    gap: 9px;
     padding: 13px 16px;
-  }
-  .watch span {
-    width: 32px;
-    height: 32px;
-  }
-  .reel {
-    bottom: 24px;
-    gap: 2px;
-    font-size: 12px;
-  }
-  .track {
-    width: 60px;
-    margin-inline: 6px;
-  }
-  .number {
-    margin-left: 6px;
-  }
-  .reel button {
-    width: 32px;
   }
 }
 @media (min-height: 640px) and (max-height: 740px) {
@@ -713,33 +459,13 @@ h1 span {
     font-size: min(11.5vw, 10svh);
   }
 }
-@media (max-width: 420px) {
-  .reel button:not(.motion) {
-    display: none;
-  }
-  .number {
-    margin-left: 0;
-  }
-}
 @media (max-width: 365px) {
   .hero-shell .products {
     padding: 10px 12px;
   }
-  .actions {
-    gap: 12px;
-  }
-  .watch {
-    gap: 6px;
-  }
-  .watch span {
-    width: 27px;
-    height: 27px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-shell::after,
-  .track i,
-  .watch span,
   .discover svg {
     transition: none;
   }
