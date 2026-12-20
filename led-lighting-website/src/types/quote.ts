@@ -13,6 +13,7 @@ export interface QuoteItem {
   productId?: string
   name?: string
   modelName?: string
+  image?: string
   quantity: number
   power?: number
   colorTemp?: number
@@ -59,6 +60,7 @@ export interface ProductFilterOptions extends ProductFilters {
 }
 export interface QuoteDraft {
   open: boolean
+  showCart: boolean
   step: 1 | 2 | 3
   company: QuoteCompany
   items: QuoteItem[]

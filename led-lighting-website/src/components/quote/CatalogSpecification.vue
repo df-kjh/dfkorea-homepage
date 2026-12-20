@@ -1,94 +1,86 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive } from 'vue'
 import type { Product } from '@/types'
 import type { QuoteItem } from '@/types/quote'
-import QuoteField from '@/components/common/quote/QuoteField.vue'
-import QuoteButton from '@/components/common/quote/QuoteButton.vue'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
-import { revealQuoteElement } from './quote-focus'
-const heading = ref<HTMLElement | null>(null)
-defineExpose({ reveal: () => revealQuoteElement(heading.value) })
-const props = defineProps<{ product: Product }>()
-const emit = defineEmits<{ added: []; cancel: [] }>()
-const { add, uid } = useQuoteDraft()
-const selection = reactive({
-  power: '',
-  colorTemp: '',
-  options: [] as string[],
-  certifications: [] as string[],
-  quantity: 1,
+import { catalogItem } from '@/composables/quote-draft'
+import QuoteQuantity from '@/components/common/quote/QuoteQuantity.vue'
+
+const props = defineProps<{ product: Product; item?: QuoteItem }>()
+const { uid } = useQuoteDraft()
+const { product, item } = props
+const groups = [
+  ['options', '희망 옵션'],
+  ['certifications', '필요한 인증'],
+] as const
+const base = catalogItem(product, item?.clientId ?? uid())
+// 수정 중에는 원래 항목을 건드리지 않는다. 등록 해제된 사양이 있으면 현재 선택지에서 다시 고르게 한다.
+const power = product.power?.map(Number) ?? []
+const colors = product.colorTemp?.map(Number) ?? []
+const form = reactive({
+  power: item?.power && power.includes(item.power) ? item.power : '',
+  colorTemp: item?.colorTemp && colors.includes(item.colorTemp) ? item.colorTemp : '',
+  options: item?.options.filter((v) => product.options?.includes(v)) ?? [],
+  certifications: item?.certifications.filter((v) => product.certifications?.includes(v)) ?? [],
+  quantity: item?.quantity ?? 1,
 })
-function save() {
-  const item: QuoteItem = {
-    clientId: uid(),
-    kind: 'catalog',
-    productId: props.product.id,
-    name: props.product.name,
-    modelName: props.product.modelName,
-    quantity: Number(selection.quantity),
-    power: selection.power ? Number(selection.power) : undefined,
-    colorTemp: selection.colorTemp ? Number(selection.colorTemp) : undefined,
-    options: [...selection.options],
-    certifications: [...selection.certifications],
-    attachmentIds: [],
+const changed =
+  item &&
+  ((item.power ?? '') !== form.power ||
+    (item.colorTemp ?? '') !== form.colorTemp ||
+    groups.some(([key]) => form[key].length !== item[key].length))
+
+function selection(): QuoteItem {
+  return {
+    ...base,
+    quantity: form.quantity,
+    power: form.power ? Number(form.power) : undefined,
+    colorTemp: form.colorTemp ? Number(form.colorTemp) : undefined,
+    options: [...form.options],
+    certifications: [...form.certifications],
   }
-  if (add(item)) emit('added')
 }
+defineExpose({ selection })
 </script>
+
 <template>
-  <div class="q-specification">
-    <h4 ref="heading" tabindex="-1" class="q-subtitle">{{ product.name }} · 희망 사양</h4>
-    <p class="q-help">
-      아래 사양과 수량을 확인한 뒤 ‘견적 목록에 담기’를 눌러 주세요. 미정 항목은 상담 후 결정할 수
-      있어요.
-    </p>
-    <div class="q-pair">
-      <QuoteField label="소비전력"
-        ><select v-model="selection.power">
-          <option value="">상담 후 결정</option>
-          <option v-for="power in product.power || []" :key="power" :value="String(power)">
-            {{ power }}W
-          </option>
-        </select></QuoteField
-      ><QuoteField label="색온도"
-        ><select v-model="selection.colorTemp">
-          <option value="">상담 후 결정</option>
-          <option v-for="temp in product.colorTemp || []" :key="temp" :value="String(temp)">
-            {{ temp }}K
-          </option>
-        </select></QuoteField
-      >
+  <div class="preview">
+    <img v-if="base.image" :src="base.image" alt="" />
+    <div>
+      <h2>{{ product.name }}</h2>
+      <small>{{ product.modelName }}</small>
     </div>
-    <fieldset v-if="product.options?.length" class="q-choice-group">
-      <legend>희망 옵션 · 미선택 시 상담 후 결정</legend>
-      <label v-for="option in product.options" :key="option" class="q-check"
-        ><input v-model="selection.options" type="checkbox" :value="option" />{{ option }}</label
-      >
-    </fieldset>
-    <fieldset v-if="product.certifications?.length" class="q-choice-group">
-      <legend>필요한 인증 · 선택</legend>
-      <label v-for="certification in product.certifications" :key="certification" class="q-check"
-        ><input v-model="selection.certifications" type="checkbox" :value="certification" />{{
-          certification
-        }}</label
-      >
-    </fieldset>
-    <QuoteField label="수량(개)" required
-      ><input
-        v-model.number="selection.quantity"
-        type="number"
-        min="1"
-        max="999999"
-        step="1"
-        inputmode="numeric"
-    /></QuoteField>
-    <p class="q-help">
-      표시된 인증은 제품의 등록 정보입니다. 선택한 사양·인증 조합의 공급 가능 여부는 담당자가
-      검토합니다.
-    </p>
-    <div class="q-actions">
-      <QuoteButton @click="emit('cancel')">취소</QuoteButton
-      ><QuoteButton variant="primary" @click="save">견적 목록에 담기</QuoteButton>
-    </div>
+  </div>
+  <p v-if="changed" role="alert" class="error">
+    제품 정보가 변경되어 일부 사양을 해제했습니다. 현재 사양을 확인해 주세요.
+  </p>
+  <p>정하지 않은 사양은 상담 후 결정할 수 있습니다.</p>
+  <div class="fields">
+    <label
+      >소비전력<select v-model="form.power">
+        <option value="">상담 후 결정</option>
+        <option v-for="w in power" :key="w" :value="w">{{ w }}W</option>
+      </select></label
+    >
+    <label
+      >색온도<select v-model="form.colorTemp">
+        <option value="">상담 후 결정</option>
+        <option v-for="c in colors" :key="c" :value="c">{{ c }}K</option>
+      </select></label
+    >
+  </div>
+  <template v-for="[key, title] in groups" :key="key">
+    <template v-if="product[key]?.length">
+      <h3>{{ title }} <small>선택</small></h3>
+      <div class="choices" role="group" :aria-label="title">
+        <label v-for="value in product[key]" :key="value">
+          <input v-model="form[key]" type="checkbox" :value="value" />{{ value }}
+        </label>
+      </div>
+    </template>
+  </template>
+  <p>선택하신 사양과 인증 조합은 담당자가 공급 가능 여부를 확인합니다.</p>
+  <div class="row quantityrow">
+    <b>수량 (개)</b><QuoteQuantity v-model="form.quantity" name="요청" />
   </div>
 </template>

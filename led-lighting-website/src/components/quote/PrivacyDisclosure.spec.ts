@@ -11,9 +11,10 @@ describe('quote photo retention disclosure', () => {
     { requestDays: 3, photoDays: 3 },
   ])(
     'separates request retention $requestDays days from temporary photo retention $photoDays days',
-    ({ requestDays, photoDays }) => {
+    async ({ requestDays, photoDays }) => {
       state.draft.session.privacy.retentionDays = requestDays
-      const wrapper = mount(PrivacyDisclosure)
+      const wrapper = mount(PrivacyDisclosure, { attachTo: document.body })
+      await wrapper.get('button').trigger('click')
       const requestNotice = wrapper
         .findAll('p')
         .find((paragraph) => paragraph.text().includes('견적 정보 및 첨부 기록'))

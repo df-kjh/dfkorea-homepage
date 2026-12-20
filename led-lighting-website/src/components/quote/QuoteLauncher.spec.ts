@@ -15,8 +15,7 @@ describe('quote floating actions', () => {
       global: { stubs: { teleport: true, QuotePanel: true } },
     })
     expect(wrapper.get('#quote-widget').classes()).not.toContain('q-widget--with-back-top')
-    expect(wrapper.get('#quote-launcher').attributes('aria-label')).toBe('온라인 견적')
-    expect(wrapper.get('.q-launcher-label').text()).toBe('온라인 견적')
+    expect(wrapper.get('.q-launcher-label').text()).toBe('견적 요청')
     await wrapper.setProps({ backToTopVisible: true })
     expect(wrapper.get('#quote-widget').classes()).toContain('q-widget--with-back-top')
     await wrapper.setProps({ backToTopVisible: false })

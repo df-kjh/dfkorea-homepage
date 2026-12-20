@@ -1,55 +1,75 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
-import { validateItem } from '@/composables/quote-draft'
-import QuoteButton from '@/components/common/quote/QuoteButton.vue'
-import QuotePhotos from './QuotePhotos.vue'
+import QuoteIcon from '@/components/common/quote/QuoteIcon.vue'
+import QuoteQuantity from '@/components/common/quote/QuoteQuantity.vue'
 defineProps<{ readonly?: boolean }>()
-const { draft, removeItem } = useQuoteDraft()
+const emit = defineEmits<{ edit: [index: number]; remove: [id: string] }>()
+const { draft } = useQuoteDraft()
+const rows = computed(() =>
+  draft.items.map((item) => {
+    const photos = draft.photos.filter((p) => p.itemId === item.clientId)
+    const specs = [
+      item.power && item.power + 'W',
+      item.colorTemp && item.colorTemp + 'K',
+      ...item.options,
+      ...item.certifications,
+      item.dimensions,
+    ].filter(Boolean)
+    return {
+      item,
+      photos,
+      caption: specs.join(' · ') || '사양 상담 후 결정',
+      image: item.image || photos[0]?.preview,
+    }
+  }),
+)
 </script>
 <template>
-  <section v-if="draft.items.length" class="q-cart" aria-label="담은 제품">
-    <h4 class="q-subtitle">담은 제품 {{ draft.items.length }} / 20품목</h4>
-    <article v-for="item in draft.items" :key="item.clientId" class="q-cart-item">
-      <div class="q-row">
-        <strong>{{ item.name }}</strong
-        ><span class="q-badge">{{ item.kind === 'custom' ? '직접 입력' : '카탈로그' }}</span>
-      </div>
-      <p v-if="item.modelName" class="q-help">{{ item.modelName }}</p>
-      <p class="q-item-spec">
-        {{ item.power ? `${item.power}W` : '소비전력 상담 후 결정' }} ·
-        {{ item.colorTemp ? `${item.colorTemp}K` : '색온도 상담 후 결정' }}<br />옵션:
-        {{ item.options.join(', ') || '상담 후 결정' }}<br />필요한 인증:
-        {{ item.certifications.join(', ') || '선택 없음'
-        }}<template v-if="item.dimensions"><br />규격: {{ item.dimensions }}</template>
-      </p>
-      <p v-if="item.description" class="q-item-description">{{ item.description }}</p>
-      <div class="q-row">
-        <label class="q-quantity"
-          >수량
-          <input
-            v-if="!readonly"
-            v-model.number="item.quantity"
-            type="number"
-            min="1"
-            max="999999"
-            step="1"
-            :aria-label="`${item.name} 수량`"
-            :disabled="draft.busy || !!draft.pendingSubmission"
-          /><strong v-else>{{ item.quantity.toLocaleString() }}</strong> 개</label
-        ><QuoteButton
+  <div class="items">
+    <article v-for="({ item, photos, caption, image }, index) in rows" :key="item.clientId">
+      <div class="itemtop">
+        <div class="thumb">
+          <img v-if="image" :src="image" alt="" /><QuoteIcon v-else name="PenLine" />
+        </div>
+        <div class="grow">
+          <strong>{{ item.name }}</strong
+          ><small v-if="readonly">{{ item.modelName || '직접 입력' }}</small>
+          <small>{{ caption }}</small>
+        </div>
+        <button
           v-if="!readonly"
-          variant="link"
-          :disabled="draft.busy || !!draft.pendingSubmission"
-          :aria-label="`${item.name} 삭제`"
-          @click="removeItem(item.clientId)"
-          >삭제</QuoteButton
+          class="remove"
+          :disabled="draft.busy"
+          @click="emit('remove', item.clientId)"
+          :aria-label="item.name + ' 삭제'"
         >
+          <QuoteIcon name="X" />
+        </button>
+        <b v-else class="amount">{{ item.quantity.toLocaleString() }}개</b>
       </div>
-      <p v-if="validateItem(item)" class="q-error">{{ validateItem(item) }}</p>
-      <QuotePhotos v-if="!readonly && item.kind === 'custom'" :item-id="item.clientId" />
-      <p v-else-if="draft.photos.some((photo) => photo.itemId === item.clientId)" class="q-help">
-        사진 {{ draft.photos.filter((photo) => photo.itemId === item.clientId).length }}장
-      </p>
+      <p v-if="item.description" class="desc">{{ item.description }}</p>
+      <div class="photos" v-if="photos.length">
+        <div v-for="p in photos" :key="p.clientId">
+          <a :href="p.preview" target="_blank" rel="noopener"
+            ><img :src="p.preview" :alt="p.file.name" /></a
+          ><small v-if="p.error" class="error">{{ p.error }}</small>
+        </div>
+      </div>
+      <div class="row controls" v-if="!readonly">
+        <button
+          class="edit"
+          :disabled="draft.busy"
+          @click="emit('edit', index)"
+          :aria-label="item.name + ' 사양 수정'"
+        >
+          <QuoteIcon name="Pencil" />사양 수정</button
+        ><QuoteQuantity
+          v-model="item.quantity"
+          :name="item.name || '제품'"
+          :disabled="draft.busy"
+        />
+      </div>
     </article>
-  </section>
+  </div>
 </template>

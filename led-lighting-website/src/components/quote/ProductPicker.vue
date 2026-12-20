@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { productsAPI } from '@/api'
 import type { Product } from '@/types'
 import type { ProductFilterOptions } from '@/types/quote'
 import { emptyFilters } from '@/composables/quote-draft'
-import QuoteField from '@/components/common/quote/QuoteField.vue'
-import QuoteButton from '@/components/common/quote/QuoteButton.vue'
-import ProductFilters from '@/components/common/quote/ProductFilters.vue'
-import CatalogSpecification from './CatalogSpecification.vue'
-import { revealQuoteElement } from './quote-focus'
-const emit = defineEmits<{ custom: [event: MouseEvent]; added: [] }>()
-const search = ref(''),
-  category = ref(''),
-  filters = ref(emptyFilters())
+import { useQuoteDraft } from '@/composables/useQuoteDraft'
+import QuoteProductCard from '@/components/common/quote/QuoteProductCard.vue'
+import QuoteDialog from '@/components/common/quote/QuoteDialog.vue'
+import QuoteIcon from '@/components/common/quote/QuoteIcon.vue'
+
+const emit = defineEmits<{ custom: []; pick: [product: Product] }>()
+const { draft } = useQuoteDraft()
+const inCart = computed(() => new Set(draft.items.map((item) => item.productId)))
+const search = ref('')
 const options = ref<ProductFilterOptions>({ categories: [], ...emptyFilters() })
 const products = ref<Product[]>([]),
   total = ref(0),
@@ -22,13 +22,94 @@ const loading = ref(false),
   appendError = ref(''),
   error = ref(''),
   optionsError = ref(false)
-const selected = ref<Product | null>(null),
-  specification = ref<InstanceType<typeof CatalogSpecification> | null>(null),
-  browser = ref<HTMLElement | null>(null)
-let selectionOrigin: HTMLElement | null = null
-defineExpose({
-  isEditing: () => !!selected.value,
+const filterOpen = ref(false)
+const fields = [
+  ['power', '소비전력', 'W'],
+  ['colorTemp', '색온도', 'K'],
+  ['options', '옵션', ''],
+  ['certifications', '인증', ''],
+] as const
+const clearFilters = () => ({
+  power: '',
+  colorTemp: '',
+  options: '',
+  certifications: '',
+  category: '',
 })
+const filters = ref(clearFilters())
+const temporary = ref(clearFilters())
+const popular = ['몰드바', '벽부등', '주차장조명', '실내등', '가로등']
+const indoor = new Set(['원형센서', '원형직부', '다운라이트', '엣지평판', '실내등', 'COB조명'])
+const tabs = computed(() => [
+  '',
+  ...popular.filter((name) =>
+    name === '실내등'
+      ? options.value.categories.some((category) => indoor.has(category))
+      : options.value.categories.includes(name),
+  ),
+])
+const chips = computed(() =>
+  [
+    ...fields.map(([key, , unit]) => (filters.value[key] ? filters.value[key] + unit : '')),
+    tabs.value.includes(filters.value.category) ? '' : filters.value.category,
+  ].filter(Boolean),
+)
+const priority = [
+  '몰드바',
+  '벽부등',
+  '원형센서',
+  '주차장조명',
+  '다운라이트',
+  '엣지평판',
+  '가로등',
+  '원형직부',
+]
+function rank(p: Product) {
+  // 같은 모델명이 다른 카테고리에서도 쓰인다. 순서만 조정하고 행의 실제 SKU와 사양은 합치지 않는다.
+  if (p.category === '주차장조명' && !p.name.includes('디밍')) return 7
+  if (p.category === '엣지평판' && !p.name.includes('1280*640')) return 10
+  const i = priority.indexOf(p.category)
+  return i < 0 ? 9 : i
+}
+const results = computed(() =>
+  products.value.filter((p) => filters.value.category !== '실내등' || indoor.has(p.category)),
+)
+function openFilters() {
+  temporary.value = { ...filters.value }
+  filterOpen.value = true
+}
+function apply() {
+  filters.value = { ...temporary.value }
+  filterOpen.value = false
+}
+function reset() {
+  search.value = ''
+  filters.value = clearFilters()
+}
+
+function query() {
+  const f = filters.value
+  const values = emptyFilters()
+  if (f.power) values.power = [Number(f.power)]
+  if (f.colorTemp) values.colorTemp = [Number(f.colorTemp)]
+  if (f.options) values.options = [f.options]
+  if (f.certifications) values.certifications = [f.certifications]
+  // 단위가 붙은 독립적인 소비전력만 필터로 해석한다. DF-MOL-40처럼 모델에 속하는 숫자는 그대로 보낸다.
+  const text = search.value
+    .trim()
+    .replace(/(?:^|\s)(\d{1,6}(?:\.\d+)?)\s*w(?=\s|$)/i, (match: string, power: string) => {
+      if (!Number(power) || (f.power && Number(f.power) !== Number(power))) return match
+      values.power = [Number(power)]
+      return ' '
+    })
+    .trim()
+  // 검색에 표시용 명칭을 사용해도 운영 카탈로그의 표준 제품명으로 찾는다.
+  return {
+    text: text.replaceAll('주차장등', '주차장조명').replace(/원형\s*(센서|직부)등/, '원형$1'),
+    category: f.category === '실내등' ? '' : f.category,
+    values,
+  }
+}
 let generation = 0,
   debounce: ReturnType<typeof setTimeout> | undefined,
   disposed = false
@@ -40,15 +121,19 @@ async function fetchProducts(append = false) {
   error.value = ''
   appendError.value = ''
   try {
+    const { text, category, values } = query()
     const { data } = await productsAPI.getPaginated(
       append ? page.value + 1 : 1,
-      8,
-      search.value.trim(),
-      category.value,
-      filters.value,
+      36,
+      text,
+      category,
+      values,
     )
     if (request !== generation || disposed) return
-    products.value = append ? [...products.value, ...data.data] : data.data
+    // 첫 화면 우선순위를 적용하되 더 보기로 받은 페이지를 중간에 끼워 넣지 않는다.
+    products.value = append
+      ? [...products.value, ...data.data]
+      : [...data.data].sort((a, b) => rank(a) - rank(b))
     total.value = data.total
     page.value = data.page
   } catch {
@@ -76,7 +161,7 @@ async function loadOptions() {
   }
 }
 watch(
-  [search, category, filters],
+  [search, filters],
   () => {
     ++generation
     loading.value = true
@@ -87,11 +172,6 @@ watch(
   },
   { deep: true },
 )
-function reset() {
-  search.value = ''
-  category.value = ''
-  filters.value = emptyFilters()
-}
 onMounted(() => {
   void fetchProducts()
   void loadOptions()
@@ -101,116 +181,106 @@ onBeforeUnmount(() => {
   ++generation
   clearTimeout(debounce)
 })
-async function selectProduct(product: Product, event: MouseEvent) {
-  selectionOrigin = event.currentTarget as HTMLElement
-  selected.value = product
-  await nextTick()
-  specification.value?.reveal()
-}
-async function cancelSelection() {
-  selected.value = null
-  await nextTick()
-  if (selectionOrigin?.isConnected) revealQuoteElement(selectionOrigin)
-  else revealQuoteElement(browser.value?.querySelector('input') ?? null)
-}
-function onAdded() {
-  selected.value = null
-  emit('added')
-}
+defineExpose({ isFiltering: () => filterOpen.value })
 </script>
+
 <template>
-  <div class="q-product-layout">
-    <div ref="browser" class="q-catalog-browser">
-      <h3 class="q-title">어떤 제품이 필요하세요?</h3>
-      <p class="q-help">
-        제품의 사양 선택을 누른 뒤, 사양과 수량을 확인해 견적 목록에 담아 주세요.
-      </p>
-      <QuoteField label="제품명 또는 모델명 검색"
-        ><input v-model="search" type="search" placeholder="예: 주차장 조명, DF-WP"
-      /></QuoteField>
-      <QuoteField label="카테고리"
-        ><select v-model="category">
-          <option value="">전체 카테고리</option>
-          <option v-for="value in options.categories" :key="value">{{ value }}</option>
-        </select></QuoteField
-      >
-      <ProductFilters v-model="filters" :options="options" />
-      <p v-if="optionsError" class="q-help">
-        검색 조건을 불러오지 못했습니다.
-        <QuoteButton variant="link" @click="loadOptions">다시 불러오기</QuoteButton>
-      </p>
-      <div class="q-row">
-        <span class="q-help">검색 결과 {{ total }}개</span
-        ><QuoteButton variant="link" @click="reset">조건 초기화</QuoteButton>
-      </div>
-      <p v-if="loading" role="status" class="q-status">제품을 불러오는 중…</p>
-      <div v-else-if="error" role="alert" class="q-status">
-        <p>{{ error }}</p>
-        <QuoteButton @click="fetchProducts()">다시 시도</QuoteButton>
-      </div>
-      <template v-else
-        ><p v-if="!products.length" class="q-empty">
-          조건에 맞는 제품이 없습니다.<br />조건을 초기화하거나 원하는 사양을 직접 입력해 주세요.
-        </p>
-        <article v-for="product in products" :key="product.id" class="q-product">
-          <img
-            v-if="product.images?.[0]?.image"
-            :src="product.images[0].image"
-            :alt="product.name"
-            class="q-thumb"
-            loading="lazy"
-          /><span v-else class="q-thumb q-placeholder" aria-hidden="true">✦</span>
-          <div class="q-product-info">
-            <strong>{{ product.name }}</strong
-            ><small>{{ product.modelName || '모델명 미등록' }}</small>
-            <div class="q-tags">
-              <span v-for="power in product.power" :key="power">{{ power }}W</span
-              ><span v-for="certification in product.certifications" :key="certification">{{
-                certification
-              }}</span>
-            </div>
-          </div>
-          <QuoteButton
-            :aria-label="`${product.name} 사양 선택하고 담기`"
-            @click="selectProduct(product, $event)"
-            >사양 선택</QuoteButton
-          >
-        </article>
-        <div v-if="products.length" class="q-load-more q-gap" :aria-busy="loadingMore">
-          <p class="q-append-error q-error" :role="appendError ? 'alert' : undefined">
-            {{ appendError }}
-          </p>
-          <QuoteButton
-            v-if="products.length < total || appendError"
-            class="q-wide"
-            :disabled="loadingMore"
-            @click="fetchProducts(true)"
-          >
-            {{
-              loadingMore ? '제품을 더 불러오는 중…' : appendError ? '다시 시도' : '제품 더 보기'
-            }}
-          </QuoteButton>
-          <span v-if="loadingMore" role="status" class="q-sr-only">제품을 더 불러오는 중…</span>
-        </div>
-      </template>
-      <QuoteButton class="q-custom-entry q-wide" @click="emit('custom', $event)"
-        ><span>원하는 사양 직접 입력</span><span aria-hidden="true">↗</span></QuoteButton
-      >
-    </div>
-    <aside class="q-selection-sidebar" aria-label="사양과 견적 목록">
-      <CatalogSpecification
-        v-if="selected"
-        ref="specification"
-        :key="selected.id"
-        :product="selected"
-        @added="onAdded"
-        @cancel="cancelSelection"
-      />
-      <p v-else class="q-selection-help q-help">
-        제품의 ‘사양 선택’을 눌러 필요한 사양을 입력하세요. 목록에 담은 제품은 이곳에서 확인할 수
-        있어요.
-      </p>
-      <slot />
-    </aside>
+  <div class="searchrow">
+    <label class="search"
+      ><QuoteIcon name="Search" /><input
+        v-model="search"
+        type="search"
+        maxlength="200"
+        placeholder="제품명, 모델명, 40W 등 검색"
+        aria-label="제품 검색"
+    /></label>
+    <button type="button" class="filter" :class="{ active: chips.length }" @click="openFilters">
+      <QuoteIcon name="SlidersHorizontal" />필터 {{ chips.length || '' }}
+    </button>
   </div>
+  <div class="tabs" role="group" aria-label="제품 분류">
+    <button
+      v-for="category in tabs"
+      :key="category"
+      type="button"
+      :aria-pressed="filters.category === category"
+      @click="filters.category = category"
+    >
+      {{ category === '주차장조명' ? '주차장등' : category || '전체' }}
+    </button>
+  </div>
+  <div v-if="chips.length" class="row filterline">
+    <span>{{ chips.join(' · ') }}</span>
+    <button type="button" class="link" @click="filters = clearFilters()">필터 초기화</button>
+  </div>
+  <p v-if="optionsError" class="row" role="alert">
+    검색 조건을 불러오지 못했습니다.<button type="button" class="link" @click="loadOptions">
+      다시 불러오기
+    </button>
+  </p>
+  <div v-if="loading" role="status" class="zero">제품을 불러오는 중…</div>
+  <div v-else-if="error" class="zero" role="alert">
+    <p>{{ error }}</p>
+    <button type="button" class="secondary" @click="fetchProducts()">다시 시도</button>
+  </div>
+  <template v-else>
+    <div class="grid">
+      <QuoteProductCard
+        v-for="product in results"
+        :key="product.id"
+        :product="product"
+        :selected="inCart.has(product.id)"
+        @pick="emit('pick', $event)"
+      />
+    </div>
+    <div v-if="products.length < total || appendError" class="more" :aria-busy="loadingMore">
+      <p v-if="appendError" class="error" role="alert">{{ appendError }}</p>
+      <button class="secondary" type="button" :disabled="loadingMore" @click="fetchProducts(true)">
+        {{ loadingMore ? '제품을 더 불러오는 중…' : appendError ? '다시 시도' : '제품 더 보기' }}
+      </button>
+    </div>
+    <div v-else-if="!results.length" class="zero">
+      <QuoteIcon name="Search" />
+      <h3>일치하는 제품이 없습니다</h3>
+      <p>검색 조건을 줄이거나 필요한 조명을 설명해 주세요.</p>
+      <button type="button" class="link" @click="reset">전체 제품 보기</button>
+      <button class="secondary" type="button" @click="emit('custom')">직접 요청하기</button>
+    </div>
+  </template>
+  <QuoteDialog v-if="filterOpen" title="상세 필터" @close="filterOpen = false">
+    <div class="fields">
+      <label v-for="[key, title, unit] in fields" :key="key"
+        >{{ title }}
+        <select v-model="temporary[key]">
+          <option value="">전체</option>
+          <option v-for="value in options[key]" :key="value" :value="String(value)">
+            {{ value }}{{ unit }}
+          </option>
+        </select>
+      </label>
+      <label
+        >전체 제품 분류
+        <select v-model="temporary.category">
+          <option value="">전체</option>
+          <option v-if="tabs.includes('실내등') && !options.categories.includes('실내등')">
+            실내등
+          </option>
+          <option v-for="category in options.categories" :key="category">{{ category }}</option>
+        </select>
+      </label>
+    </div>
+    <template #footer>
+      <div class="row">
+        <button type="button" class="secondary" @click="temporary = clearFilters()">초기화</button>
+        <button type="button" class="primary" @click="apply">필터 적용</button>
+      </div>
+    </template>
+  </QuoteDialog>
 </template>
+<style scoped>
+.more {
+  margin-top: 24px;
+  display: grid;
+  gap: 8px;
+}
+</style>

@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AxiosError } from 'axios'
+import type { Product } from '@/types'
+import { nextTick } from 'vue'
 const api = vi.hoisted(() => ({
+  catalog: vi.fn(),
   session: vi.fn(),
   verify: vi.fn(),
   upload: vi.fn(),
@@ -21,10 +24,10 @@ const company = {
   phone: '',
 }
 const future = () => new Date(Date.now() + 3600000).toISOString()
-function failure(status: number) {
+function failure(status: number, code?: string) {
   return new AxiosError('request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
     status,
-    data: {},
+    data: { code },
     statusText: 'failed',
     headers: {},
     config: {} as never,
@@ -55,6 +58,7 @@ async function controller() {
 beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
+  sessionStorage.clear()
   api.session.mockResolvedValue({
     data: {
       sessionToken: 'renewed',
@@ -228,5 +232,200 @@ describe('quote asynchronous draft lifecycle', () => {
     expect(quote.draft.pendingSubmission).not.toBeNull()
     expect(api.session).not.toHaveBeenCalled()
     expect(quote.draft.reference).toBe('')
+  })
+})
+
+const product = {
+  id: 'id-1',
+  name: '벽부등',
+  modelName: 'DF-WR-40',
+  images: [{ image: '/wall.png' }],
+  power: [25, 40],
+  colorTemp: [5700],
+  options: ['센서'],
+  certifications: ['KS'],
+} as Product
+
+describe('product-first quote flow', () => {
+  it('accepts product selection without identity and requires contact, consent and verification before review', async () => {
+    const quote = (await import('./useQuoteDraft')).useQuoteDraft()
+    await quote.next()
+    expect(quote.draft.step).toBe(1)
+    quote.addProduct(product)
+    expect(quote.draft.showCart).toBe(true)
+    expect(quote.draft.items[0]?.image).toContain('/wall.png')
+    await quote.next()
+    expect(quote.draft.step).toBe(2)
+    await quote.next()
+    expect(quote.draft.error).toBe('담당자명을 입력해 주세요.')
+    Object.assign(quote.draft.company, company)
+    await quote.next()
+    expect(quote.draft.error).toContain('동의')
+    expect(api.verify).not.toHaveBeenCalled()
+    api.verify.mockResolvedValue({ data: { verificationToken: 'verified', expiresAt: future() } })
+    quote.draft.consent = true
+    await Promise.all([quote.next(), quote.next()])
+    expect(api.verify).toHaveBeenCalledTimes(1)
+    expect(quote.draft.step).toBe(3)
+    quote.draft.step = 2
+    quote.draft.company.contactName = '담당자2'
+    await quote.next()
+    expect(api.verify).toHaveBeenCalledTimes(1)
+    quote.draft.step = 2
+    quote.draft.company.representativeName = '대표2'
+    await quote.next()
+    expect(api.verify).toHaveBeenCalledTimes(2)
+    await quote.submit()
+    const request = api.submit.mock.calls[0]![1]
+    expect(request.company.businessNumber).toBe('1234567890')
+    expect(request.items[0]).toEqual({
+      clientId: expect.any(String),
+      kind: 'catalog',
+      productId: 'id-1',
+      quantity: 1,
+      options: [],
+      certifications: [],
+      attachmentIds: [],
+    })
+    expect(quote.draft.reference).toBe('DQ-one')
+    quote.addProduct(product)
+    expect(quote.draft.reference).toBe('')
+    expect(quote.draft.items[0]?.quantity).toBe(1)
+    expect(quote.draft.consent).toBe(false)
+  })
+  it('blocks mismatched businesses with entered values preserved and no mail request', async () => {
+    const quote = await controller()
+    await quote.next()
+    quote.draft.company.openingDate = '2024-01-31'
+    api.verify.mockRejectedValueOnce(failure(422, 'BUSINESS_MISMATCH'))
+    await quote.next()
+    expect(quote.draft.step).toBe(2)
+    expect(quote.draft.error).toContain('등록번호')
+    expect(quote.draft.items).toHaveLength(1)
+    expect(api.submit).not.toHaveBeenCalled()
+  })
+  it('blocks stale consent upon session renewal', async () => {
+    const quote = await controller()
+    quote.draft.step = 2
+    quote.draft.session!.expiresAt = '2000-01-01'
+    api.session.mockResolvedValueOnce({
+      data: {
+        sessionToken: 'new',
+        expiresAt: future(),
+        privacy: { version: 'v2', retentionDays: 60 },
+      },
+    })
+    await quote.next()
+    expect(quote.draft.consent).toBe(false)
+    expect(quote.draft.step).toBe(2)
+    expect(api.verify).not.toHaveBeenCalled()
+  })
+  it('moves review back for expired verification without losing notes or the cart', async () => {
+    vi.useFakeTimers()
+    const quote = await controller()
+    quote.draft.verification!.expiresAt = new Date(Date.now() + 1000).toISOString()
+    quote.draft.step = 3
+    quote.draft.notes = '현장 납품'
+    await vi.advanceTimersByTimeAsync(1001)
+    expect(quote.draft.step).toBe(2)
+    expect(quote.draft.notes).toBe('현장 납품')
+    expect(quote.draft.items).toHaveLength(1)
+  })
+  it.each([
+    [410, 'ATTACHMENT_PAYLOAD_UNAVAILABLE', 1, '사진', true],
+    [410, 'VERIFICATION_EXPIRED', 2, '사업자', false],
+    [422, 'SPECIFICATION_UNAVAILABLE', 1, '사양', true],
+    [422, 'CONSENT_REQUIRED', 2, '동의', false],
+  ] as const)(
+    'routes %i %s to the correct correction step',
+    async (status, code, step, message, verified) => {
+      const quote = await controller()
+      quote.draft.step = 3
+      api.submit.mockRejectedValueOnce(failure(status, code))
+      await quote.submit()
+      expect(quote.draft.pendingSubmission).toBeNull()
+      expect(quote.draft.step).toBe(step)
+      expect(quote.draft.error).toContain(message)
+      expect(quote.isVerified()).toBe(verified)
+    },
+  )
+  it('merges an edited SKU into an existing row and keeps originals when the merge overflows', async () => {
+    const quote = await controller()
+    quote.addProduct(product)
+    const first = quote.draft.items[1]!
+    await quote.saveItem({ ...first, clientId: 'other', power: 25, quantity: 2 })
+    expect(quote.draft.items).toHaveLength(3)
+    expect(await quote.saveItem({ ...first, power: 25, quantity: 999999 })).toBe(false)
+    expect(quote.draft.items[1]?.quantity).toBe(1)
+    expect(await quote.saveItem({ ...first, power: 25, quantity: 4 })).toBe(true)
+    expect(quote.draft.items).toHaveLength(2)
+    expect(quote.draft.items[1]).toMatchObject({ clientId: 'other', quantity: 6 })
+  })
+  it('preserves custom photos during editing and restores files with fresh IDs after undo', async () => {
+    const quote = await controller()
+    const file = new File(['x'], 'lamp.jpg', { type: 'image/jpeg' })
+    const original = quote.draft.items[0]!
+    await quote.saveItem(original, [file])
+    const photo = quote.draft.photos[0]!
+    const id = photo.clientId
+    photo.attachmentId = 'old'
+    expect(await quote.saveItem({ ...original, quantity: 10 }, [photo])).toBe(true)
+    expect(quote.draft.photos[0]?.attachmentId).toBe('old')
+    api.remove.mockRejectedValueOnce(new Error('offline'))
+    expect(await quote.removeItem(original.clientId)).toBe(false)
+    expect(quote.draft.photos).toHaveLength(1)
+    expect(quote.draft.items).toHaveLength(1)
+    api.remove.mockResolvedValueOnce({})
+    expect(await quote.removeItem(original.clientId)).toBe(true)
+    expect(quote.draft.photos).toHaveLength(0)
+    expect(quote.undoRemove()).toBe(true)
+    expect(quote.undoRemove()).toBe(false)
+    expect(quote.draft.items[0]?.quantity).toBe(10)
+    expect(quote.draft.photos[0]?.clientId).not.toBe(id)
+    expect(quote.draft.photos[0]?.attachmentId).toBeUndefined()
+    expect(quote.draft.photos[0]?.file).toBe(file)
+  })
+  it('saves only the catalog selection in session storage and clears it after submission', async () => {
+    const quote = await controller()
+    quote.draft.notes = 'private'
+    await quote.restore()
+    quote.addProduct(product)
+    quote.draft.items[1]!.quantity = 48
+    await nextTick()
+    expect(JSON.parse(sessionStorage.getItem('dfk.quote.catalog.v1')!)).toEqual([
+      { productId: 'id-1', quantity: 48, options: [], certifications: [] },
+    ])
+    await quote.submit()
+    await nextTick()
+    expect(sessionStorage.getItem('dfk.quote.catalog.v1')).toBeNull()
+  })
+  it('reloads only currently offered specifications, deriving display fields from catalog', async () => {
+    const quote = (await import('./useQuoteDraft')).useQuoteDraft()
+    const row = {
+      productId: product.id,
+      quantity: 4,
+      power: 40,
+      options: [],
+      certifications: ['KS'],
+      name: 'untrusted',
+      description: 'ignored',
+    }
+    sessionStorage.setItem(
+      'dfk.quote.catalog.v1',
+      JSON.stringify([
+        row,
+        { ...row, power: 100 },
+        { ...row, options: ['other'] },
+        { ...row, certifications: 'other' },
+      ]),
+    )
+    vi.stubGlobal('performance', { getEntriesByType: () => [{ type: 'reload' }] })
+    api.catalog.mockResolvedValue({ data: [product] })
+    await quote.restore()
+    expect(quote.draft.items).toHaveLength(1)
+    expect(quote.draft.items[0]).toMatchObject({ name: '벽부등', power: 40, quantity: 4 })
+    expect(quote.draft.items[0]?.description).toBeUndefined()
+    expect(quote.draft.error).toContain('복원')
+    expect(api.session).not.toHaveBeenCalled()
   })
 })

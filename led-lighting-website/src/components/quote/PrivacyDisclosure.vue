@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import QuoteDialog from '@/components/common/quote/QuoteDialog.vue'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 const { draft } = useQuoteDraft()
+const showPrivacy = ref(false)
 </script>
 <template>
-  <details class="q-privacy">
-    <summary>개인정보 수집·이용 안내 전문</summary>
+  <button type="button" class="link" aria-haspopup="dialog" @click="showPrivacy = true">
+    내용 보기
+  </button>
+  <QuoteDialog v-if="showPrivacy" title="개인정보 수집·이용 안내" @close="showPrivacy = false">
     <div v-if="draft.session">
       <p><strong>수집·이용 목적</strong><br />사업자 등록정보 확인, 견적 요청 접수 및 상담·회신</p>
       <p>
@@ -34,36 +39,8 @@ const { draft } = useQuoteDraft()
       </p>
     </div>
     <p v-else>개인정보 안내를 불러오는 중입니다. 연결을 확인한 후 다시 시도해 주세요.</p>
-  </details>
+    <template #footer
+      ><button type="button" class="primary" @click="showPrivacy = false">확인</button></template
+    >
+  </QuoteDialog>
 </template>
-<style scoped>
-.q-privacy {
-  font-size: var(--df-font-body, 17px);
-  color: #586779;
-  line-height: 1.7;
-  margin: 10px 0;
-  overflow-wrap: anywhere;
-}
-.q-privacy summary {
-  cursor: pointer;
-  color: #0066ff;
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-  font-size: var(--df-font-label, 14px);
-  font-weight: var(--df-weight-control, 600);
-}
-.q-privacy p {
-  margin: 10px 0;
-}
-.q-privacy > div {
-  padding: 12px;
-  background: #f5f7fa;
-  border-radius: 9px;
-}
-@media (max-width: 700px) {
-  .q-privacy {
-    font-size: var(--df-font-body, 16px);
-  }
-}
-</style>

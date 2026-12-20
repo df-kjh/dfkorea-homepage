@@ -1,3 +1,5 @@
+import type { Product } from '@/types'
+import { getImageUrl } from '@/utils/image'
 import type { QuoteCompany, QuoteDraft, QuoteItem } from '@/types/quote'
 export const emptyFilters = () => ({
   power: [] as number[],
@@ -8,6 +10,7 @@ export const emptyFilters = () => ({
 export function createDraft(): QuoteDraft {
   return {
     open: false,
+    showCart: false,
     step: 1,
     company: {
       companyName: '',
@@ -53,22 +56,45 @@ export function validDate(value: string) {
   const date = new Date(`${value}T00:00:00Z`)
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
+const businessKeys = ['companyName', 'businessNumber', 'representativeName', 'openingDate'] as const
+const companyKeys = ['contactName', 'email', 'phone', ...businessKeys] as const
+export function companyFieldError(company: QuoteCompany, key: keyof QuoteCompany): string {
+  const value = company[key]?.trim() ?? ''
+  switch (key) {
+    case 'companyName':
+      if (!value) return '회사명을 입력해 주세요.'
+      return value.length > 100 ? '회사명을 100자 이내로 입력해 주세요.' : ''
+    case 'businessNumber':
+      return /^\d{10}$/.test(value.replace(/-/g, ''))
+        ? ''
+        : '사업자등록번호 10자리를 입력해 주세요.'
+    case 'representativeName':
+      if (!value) return '대표자명을 입력해 주세요.'
+      return value.length > 100 ? '대표자명을 100자 이내로 입력해 주세요.' : ''
+    case 'openingDate':
+      if (!value) return '개업일자를 입력해 주세요.'
+      return validDate(value) && value <= new Date().toISOString().slice(0, 10)
+        ? ''
+        : '사업자등록증의 개업일자를 확인해 주세요.'
+    case 'contactName':
+      if (!value) return '담당자명을 입력해 주세요.'
+      return value.length > 50 ? '담당자명을 50자 이내로 입력해 주세요.' : ''
+    case 'email':
+      if (!value) return '이메일을 입력해 주세요.'
+      return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        ? ''
+        : '회신받을 이메일 주소를 확인해 주세요.'
+    case 'phone':
+      return !value || /^[+\d][\d ()-]{6,24}$/.test(value)
+        ? ''
+        : '전화번호는 숫자 또는 +로 시작해 7~25자로 입력하거나 비워 주세요.'
+  }
+}
 export function validateCompany(c: QuoteCompany, businessOnly = false): string {
-  if (!c.companyName.trim() || c.companyName.length > 100)
-    return '회사명(상호)을 100자 이내로 입력해 주세요.'
-  if (!/^\d{10}$/.test(c.businessNumber.replace(/-/g, '')))
-    return '사업자등록번호 숫자 10자리를 입력해 주세요.'
-  if (!c.representativeName.trim() || c.representativeName.length > 100)
-    return '대표자명을 100자 이내로 입력해 주세요.'
-  if (!validDate(c.openingDate) || c.openingDate > new Date().toISOString().slice(0, 10))
-    return '사업자등록증의 개업일자를 확인해 주세요.'
-  if (businessOnly) return ''
-  if (!c.contactName.trim() || c.contactName.length > 50)
-    return '담당자명을 50자 이내로 입력해 주세요.'
-  if (c.email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim()))
-    return '회신받을 이메일 주소를 확인해 주세요.'
-  if (c.phone?.trim() && !/^[+\d][\d ()-]{6,24}$/.test(c.phone.trim()))
-    return '전화번호는 숫자 또는 +로 시작해 7~25자로 입력하거나 비워 주세요.'
+  for (const key of businessOnly ? businessKeys : companyKeys) {
+    const error = companyFieldError(c, key)
+    if (error) return error
+  }
   return ''
 }
 export function normalizeSpecValues(value: string): string[] {
@@ -109,7 +135,7 @@ export function validateItem(item: QuoteItem): string {
     return '소비전력과 색온도는 1,000,000 이하의 양수로 입력하거나 비워 주세요.'
   return ''
 }
-function specificationKey(item: QuoteItem) {
+export function specificationKey(item: QuoteItem) {
   return JSON.stringify([
     item.productId,
     item.power ?? null,
@@ -146,4 +172,87 @@ export function validatePhoto(file: File, currentCount: number): string {
     return 'JPEG, PNG, WebP 사진만 첨부할 수 있습니다.'
   if (file.size > 5 * 1024 * 1024) return '사진은 한 장당 5MB 이하로 선택해 주세요.'
   return ''
+}
+
+// 직접 입력과 연락처가 섞인 초안 전체를 저장하지 않는다. 카탈로그 선택만 명시적으로 허용한다.
+export function catalogSelection(items: QuoteItem[]) {
+  return items
+    .filter((item) => item.kind === 'catalog')
+    .map(({ productId, quantity, power, colorTemp, certifications, options }) => ({
+      productId,
+      quantity,
+      power,
+      colorTemp,
+      certifications,
+      options,
+    }))
+}
+export function catalogItem(product: Product, clientId: string): QuoteItem {
+  const path = product.images?.[0]?.image
+  return {
+    clientId,
+    kind: 'catalog',
+    productId: product.id,
+    name: product.name,
+    modelName: product.modelName,
+    image: path ? getImageUrl(path) : undefined,
+    quantity: 1,
+    options: [],
+    certifications: [],
+    attachmentIds: [],
+  }
+}
+// 세션 저장소 값은 신뢰하지 않는다. 현재 판매 중인 원 제품과 선택 사양이 일치할 때만 복원한다.
+export function restoredCatalog(rows: unknown[], products: Product[]): QuoteItem[] {
+  let items: QuoteItem[] = []
+  for (const row of rows.slice(0, 20)) {
+    if (!row || typeof row !== 'object') continue
+    const { productId, quantity, power, colorTemp, certifications, options } = row as QuoteItem
+    const product = products.find((p) => p.id === productId)
+    if (
+      !product ||
+      (power !== undefined && !product.power?.map(Number).includes(power)) ||
+      (colorTemp !== undefined && !product.colorTemp?.map(Number).includes(colorTemp))
+    )
+      continue
+    if (
+      !Array.isArray(options) ||
+      !options.every((option) => typeof option === 'string' && product.options?.includes(option)) ||
+      !Array.isArray(certifications) ||
+      !certifications.every(
+        (cert) => typeof cert === 'string' && product.certifications?.includes(cert),
+      )
+    )
+      continue
+    const item = {
+      ...catalogItem(product, crypto.randomUUID()),
+      quantity,
+      power,
+      colorTemp,
+      options,
+      certifications,
+    }
+    if (validateItem(item)) continue
+    try {
+      items = addItem(items, item)
+    } catch {
+      // 오래되거나 손상된 중복 행의 합산 한도 초과가 나머지 정상 제품의 복원을 막지 않게 한다.
+      continue
+    }
+  }
+  return items
+}
+export function saveDraftItem(items: QuoteItem[], item: QuoteItem) {
+  const index = items.findIndex((i) => i.clientId === item.clientId)
+  if (index < 0) return addItem(items, item)
+  const result = addItem(
+    items.filter((i) => i.clientId !== item.clientId),
+    item,
+  )
+  // 다른 행과 합쳐지지 않았다면 수정한 행을 원래 위치에 돌려놓는다.
+  if (result.length === items.length) {
+    result.pop()
+    result.splice(index, 0, item)
+  }
+  return result
 }

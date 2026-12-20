@@ -1,16 +1,36 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { QuoteItem, QuotePhoto } from '@/types/quote'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import ProductPicker from './ProductPicker.vue'
 import ProductStep from './ProductStep.vue'
 const api = vi.hoisted(() => ({ getPaginated: vi.fn(), getFilterOptions: vi.fn() }))
 vi.mock('@/api', () => ({ productsAPI: api }))
+const draft = {
+  items: [] as QuoteItem[],
+  photos: [] as QuotePhoto[],
+  busy: false,
+  pendingSubmission: null,
+}
+const saveItem = vi.fn()
+const fetchOne = vi.hoisted(() => vi.fn())
+vi.mock('@/api/public-client', () => ({ default: { get: fetchOne } }))
 vi.mock('@/composables/useQuoteDraft', () => ({
-  useQuoteDraft: () => ({
-    add: () => true,
-    uid: () => 'id',
-    draft: { items: [], busy: false, pendingSubmission: null },
-  }),
+  useQuoteDraft: () => ({ saveItem, uid: () => 'id', draft }),
 }))
+beforeEach(() => {
+  draft.items = []
+  draft.photos = []
+  saveItem.mockReset().mockResolvedValue(true)
+  api.getFilterOptions.mockResolvedValue({
+    data: {
+      categories: ['벽부등', '몰드바', '원형센서'],
+      power: [40, 50],
+      colorTemp: [5700],
+      options: ['센서'],
+      certifications: ['KS'],
+    },
+  })
+})
 afterEach(() => {
   vi.useRealTimers()
   document.body.innerHTML = ''
@@ -24,7 +44,7 @@ describe('product picker search', () => {
     const wrapper = mount(ProductPicker)
     await flushPromises()
     expect(wrapper.find('[role="alert"]').text()).toContain('불러오지 못했습니다')
-    expect(wrapper.text()).not.toContain('조건에 맞는 제품이 없습니다')
+    expect(wrapper.text()).not.toContain('일치하는 제품이 없습니다')
     wrapper.unmount()
   })
   it('discards stale catalog responses after a new search condition', async () => {
@@ -51,7 +71,7 @@ describe('product picker search', () => {
     })
     await flushPromises()
     expect(wrapper.text()).not.toContain('오래된 제품')
-    expect(wrapper.text()).toContain('조건에 맞는 제품이 없습니다')
+    expect(wrapper.text()).toContain('일치하는 제품이 없습니다')
     wrapper.unmount()
   })
 })
@@ -89,27 +109,27 @@ describe('catalog append and selection continuity', () => {
       document.body.append(host)
       const wrapper = mount(ProductPicker, { attachTo: host })
       await flushPromises()
-      const first = wrapper.get('.q-product').element
+      const first = wrapper.get('.product').element
       host.scrollTop = 413
       await button(wrapper, '제품 더 보기').trigger('click')
-      expect(wrapper.get('.q-product').element).toBe(first)
+      expect(wrapper.get('.product').element).toBe(first)
       expect(host.scrollTop).toBe(413)
-      expect(wrapper.find('.q-load-more button').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('.more button').attributes('disabled')).toBeDefined()
       // Keep the user's current position, including movement while the network is pending.
       host.scrollTop = 389
       if (outcome === 'success') resolve(page('second', 2))
       else reject(new Error('offline'))
       await flushPromises()
-      expect(wrapper.get('.q-product').element).toBe(first)
+      expect(wrapper.get('.product').element).toBe(first)
       expect(host.scrollTop).toBe(389)
       if (outcome === 'failure') {
         api.getPaginated.mockResolvedValueOnce(page('second', 2))
         await button(wrapper, '다시 시도').trigger('click')
         await flushPromises()
-        expect(wrapper.get('.q-product').element).toBe(first)
+        expect(wrapper.get('.product').element).toBe(first)
         expect(host.scrollTop).toBe(389)
       }
-      expect(wrapper.findAll('.q-product')).toHaveLength(2)
+      expect(wrapper.findAll('.product')).toHaveLength(2)
       wrapper.unmount()
       host.remove()
     },
@@ -134,46 +154,218 @@ describe('catalog append and selection continuity', () => {
     await vi.advanceTimersByTimeAsync(300)
     oldResponse(page('stale', 2))
     await flushPromises()
-    expect(wrapper.findAll('.q-product')).toHaveLength(1)
-    expect(wrapper.get('.q-product').text()).toContain('제품 filtered')
+    expect(wrapper.findAll('.product')).toHaveLength(1)
+    expect(wrapper.get('.product').text()).toContain('제품 filtered')
     wrapper.unmount()
   })
-  it('reveals and focuses the specification immediately, and restores the selection button on cancel', async () => {
-    api.getPaginated.mockReset().mockResolvedValue(page('first'))
-    const host = document.createElement('div')
-    host.className = 'q-body'
-    document.body.append(host)
-    const wrapper = mount(ProductPicker, { attachTo: host })
+  it('orders the featured categories without discarding other SKUs or cart badges', async () => {
+    draft.items = [
+      {
+        kind: 'catalog',
+        productId: '벽부등',
+        clientId: 'id',
+        quantity: 12,
+        options: [],
+        certifications: [],
+        attachmentIds: [],
+      },
+    ]
+    const data = ['방습등', '원형센서', '벽부등', '몰드바'].map((category) => ({
+      ...product(category),
+      category,
+    }))
+    api.getPaginated.mockReset().mockResolvedValue({ data: { data, total: data.length, page: 1 } })
+    const wrapper = mount(ProductPicker)
     await flushPromises()
-    const origin = wrapper.get('.q-product button')
+    expect(wrapper.findAll('.product strong').map((el) => el.text())).toEqual([
+      '제품 몰드바',
+      '제품 벽부등',
+      '제품 원형센서',
+      '제품 방습등',
+    ])
+    expect(wrapper.findAll('.product')[1]!.find('.tag').exists()).toBe(true)
+    wrapper.unmount()
+  })
+  it('parses only standalone wattage terms, keeping the model number intact', async () => {
+    vi.useFakeTimers()
+    api.getPaginated.mockReset().mockResolvedValue(page('first'))
+    const wrapper = mount(ProductPicker)
+    await wrapper.get('input[type="search"]').setValue('DF-MOL-40 40w')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(api.getPaginated).toHaveBeenLastCalledWith(
+      1,
+      36,
+      'DF-MOL-40',
+      '',
+      expect.objectContaining({ power: [40] }),
+    )
+    await wrapper.get('input[type="search"]').setValue('DF-MOL-40')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(api.getPaginated).toHaveBeenLastCalledWith(
+      1,
+      36,
+      'DF-MOL-40',
+      '',
+      expect.objectContaining({ power: [] }),
+    )
+    wrapper.unmount()
+  })
+  it('applies detailed filter changes only upon confirmation', async () => {
+    vi.useFakeTimers()
+    api.getPaginated.mockReset().mockResolvedValue(page('first'))
+    const wrapper = mount(ProductPicker, { attachTo: document.body })
+    await flushPromises()
+    await wrapper.get('.filter').trigger('click')
+    await wrapper.get('dialog select').setValue('40')
+    await wrapper.get('dialog').trigger('cancel')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(api.getPaginated).toHaveBeenCalledTimes(1)
+    await wrapper.get('.filter').trigger('click')
+    await wrapper.get('dialog select').setValue('50')
+    await wrapper.get('dialog .primary').trigger('click')
+    await vi.advanceTimersByTimeAsync(300)
+    expect(api.getPaginated).toHaveBeenLastCalledWith(
+      1,
+      36,
+      '',
+      '',
+      expect.objectContaining({ power: [50] }),
+    )
+    wrapper.unmount()
+  })
+})
+
+describe('quote product dialog', () => {
+  beforeEach(() => {
+    api.getPaginated.mockReset().mockResolvedValue(page('first'))
+  })
+  it('opens the selected SKU in a modal and returns to the same result on cancel', async () => {
+    const wrapper = mount(ProductStep, { attachTo: document.body })
+    await flushPromises()
+    const origin = wrapper.get('.product')
+    ;(origin.element as HTMLElement).focus()
     await origin.trigger('click')
-    await flushPromises()
-    expect(document.activeElement).toBe(wrapper.get('.q-specification h4').element)
-    expect(wrapper.get('.q-specification').text()).toContain('목록에 담기')
-    await button(wrapper, '취소').trigger('click')
-    expect(document.activeElement).toBe(origin.element)
-    wrapper.unmount()
-    host.remove()
-  })
-  it('treats pending catalog specifications as editing until cancelled or added', async () => {
-    api.getPaginated.mockReset().mockResolvedValue(page('first'))
-    const wrapper = mount(ProductStep, {
-      attachTo: document.body,
-      global: { stubs: { QuotePhotos: true } },
-    })
-    await flushPromises()
-    expect(wrapper.vm.isEditing()).toBe(false)
-    await wrapper.get('.q-product button').trigger('click')
     expect(wrapper.vm.isEditing()).toBe(true)
-    await button(wrapper, '취소').trigger('click')
+    expect(wrapper.get('dialog').element.open).toBe(true)
+    expect(wrapper.get('.preview h2').text()).toBe('제품 first')
+    await wrapper.get('dialog button[aria-label="창 닫기"]').trigger('click')
     expect(wrapper.vm.isEditing()).toBe(false)
-    await wrapper.get('.q-product button').trigger('click')
-    await button(wrapper, '견적 목록에 담기').trigger('click')
+    expect(wrapper.get('.product').element).toBe(origin.element)
+    expect(saveItem).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+  it('submits numeric power and quantity for the original SKU', async () => {
+    const wrapper = mount(ProductStep, { attachTo: document.body })
+    await flushPromises()
+    await wrapper.get('.product').trigger('click')
+    await wrapper.get('select').setValue('40')
+    await wrapper.get('.qty input').setValue('24')
+    await wrapper.get('.modalend .primary').trigger('click')
+    await flushPromises()
+    expect(saveItem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        productId: 'first',
+        quantity: 24,
+        power: 40,
+        colorTemp: undefined,
+      }),
+      [],
+    )
     expect(wrapper.vm.isEditing()).toBe(false)
-    expect(wrapper.find('[role="status"]').exists()).toBe(false)
-    expect(button(wrapper, '제품 더 선택하기')).toBeUndefined()
-    expect(document.activeElement).toBe(wrapper.get('.q-item-summary').element)
-    expect(wrapper.get('.q-item-summary').attributes('aria-label')).toBe('담은 제품 요약')
+    expect(wrapper.emitted('saved')?.[0]?.[0]).toContain('24개')
+    wrapper.unmount()
+  })
+  it('retains the original item on cancellation and the same client ID when editing', async () => {
+    draft.items = [
+      {
+        kind: 'catalog',
+        name: '제품 old',
+        productId: 'old',
+        clientId: 'original',
+        quantity: 10,
+        options: ['센서'],
+        certifications: [],
+        attachmentIds: [],
+      },
+    ]
+    fetchOne.mockResolvedValue({ data: { ...product('old'), options: ['센서'] } })
+    const wrapper = mount(ProductStep, { attachTo: document.body })
+    wrapper.vm.edit(0)
+    await flushPromises()
+    expect(fetchOne).toHaveBeenCalledWith('/products/old', expect.anything())
+    await wrapper.get('.choices input').setValue(false)
+    await wrapper.get('dialog').trigger('cancel')
+    expect(draft.items[0]!.options).toEqual(['센서'])
+    wrapper.vm.edit(0)
+    await flushPromises()
+    await wrapper.get('.modalend .primary').trigger('click')
+    await flushPromises()
+    expect(saveItem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientId: 'original',
+        productId: 'old',
+        quantity: 10,
+        options: ['센서'],
+      }),
+      [],
+    )
+    wrapper.unmount()
+  })
+  it('keeps new photo previews local until the item is saved and releases them when cancelled', async () => {
+    const preview = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local')
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const wrapper = mount(ProductStep, { attachTo: document.body })
+    await wrapper.get('.quick').trigger('click')
+    const input = wrapper.get('.upload input')
+    const photo = new File(['example'], 'example.png', { type: 'image/png' })
+    Object.defineProperty(input.element, 'files', { value: [photo] })
+    await input.trigger('change')
+    expect(wrapper.get('.photos img').attributes('src')).toBe('blob:local')
+    expect(draft.photos).toEqual([])
+    await wrapper.get('dialog').trigger('cancel')
+    expect(revoke).toHaveBeenCalledWith('blob:local')
+    expect(saveItem).not.toHaveBeenCalled()
+    wrapper.unmount()
+    preview.mockRestore()
+    revoke.mockRestore()
+  })
+  it('does not mutate original photos when discarding changes to a custom product', async () => {
+    draft.items = [
+      {
+        kind: 'custom',
+        name: '현장 조명',
+        clientId: 'original',
+        quantity: 10,
+        options: [],
+        certifications: [],
+        attachmentIds: [],
+        description: '개별디밍',
+      },
+    ]
+    draft.photos = [
+      {
+        itemId: 'original',
+        clientId: 'photo',
+        file: new File(['test'], 'test.png', { type: 'image/png' }),
+        preview: 'blob:existing',
+      },
+    ]
+    const wrapper = mount(ProductStep, { attachTo: document.body })
+    wrapper.vm.edit(0)
+    await flushPromises()
+    await wrapper.get('.photos button').trigger('click')
+    expect(wrapper.find('.photos img').exists()).toBe(false)
+    await wrapper.get('dialog').trigger('cancel')
+    expect(draft.photos).toHaveLength(1)
+    wrapper.vm.edit(0)
+    await flushPromises()
+    await wrapper.get('textarea').setValue('그룹디밍')
+    await wrapper.get('.modalend .primary').trigger('click')
+    await flushPromises()
+    expect(saveItem).toHaveBeenCalledWith(
+      expect.objectContaining({ clientId: 'original', description: '그룹디밍' }),
+      draft.photos,
+    )
     wrapper.unmount()
   })
 })

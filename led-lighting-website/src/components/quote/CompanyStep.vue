@@ -1,126 +1,165 @@
 <script setup lang="ts">
-import QuoteField from '@/components/common/quote/QuoteField.vue'
-import QuoteButton from '@/components/common/quote/QuoteButton.vue'
-import PrivacyDisclosure from './PrivacyDisclosure.vue'
+import { computed, nextTick, reactive, ref } from 'vue'
+import QuoteIcon from '@/components/common/quote/QuoteIcon.vue'
+import { companyFieldError } from '@/composables/quote-draft'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
-const { draft, verify, isVerified, ensureSession } = useQuoteDraft()
-function formatBusiness(event: Event) {
-  const value = (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 10)
-  draft.company.businessNumber =
-    value.length > 5
-      ? `${value.slice(0, 3)}-${value.slice(3, 5)}-${value.slice(5)}`
-      : value.length > 3
-        ? `${value.slice(0, 3)}-${value.slice(3)}`
-        : value
+import type { QuoteCompany } from '@/types/quote'
+import PrivacyDisclosure from './PrivacyDisclosure.vue'
+
+type CompanyKey = keyof QuoteCompany
+const emit = defineEmits<{ go: [step: 1] }>()
+const { draft, ensureSession, isVerified } = useQuoteDraft()
+const locked = computed(() => draft.busy || !!draft.pendingSubmission)
+const retrying = ref(false)
+const attempted = ref(false)
+const touched = reactive(new Set<CompanyKey>())
+
+const groups = [
+  {
+    title: '회신받을 담당자',
+    fields: [
+      ['contactName', '담당자명', '이름', 'text', 'name', 50],
+      ['email', '이메일', 'name@company.co.kr', 'email', 'email', 254],
+      ['phone', '전화번호', '연락 가능한 번호', 'tel', 'tel', 25],
+    ],
+  },
+  {
+    title: '사업자 정보',
+    fields: [
+      ['companyName', '회사명 (상호)', '등록증에 적힌 상호', 'text', 'organization', 100],
+      ['businessNumber', '사업자등록번호', '숫자 10자리', 'text', 'off', 12],
+      ['representativeName', '대표자명', '대표자 이름', 'text', 'off', 100],
+      ['openingDate', '개업일자', '연도 4자리, 월 2자리, 일 2자리', 'text', 'off', 10],
+    ],
+  },
+] as const
+
+const keys: CompanyKey[] = groups.flatMap(({ fields }) => fields.map(([key]) => key))
+const errors = computed(() => {
+  const messages: Partial<Record<CompanyKey, string>> = {}
+  for (const key of keys) {
+    if (attempted.value || touched.has(key)) messages[key] = companyFieldError(draft.company, key)
+  }
+  return messages
+})
+const consentError = computed(() => {
+  if (!attempted.value) return ''
+  if (!draft.session) return '개인정보 안내를 다시 불러온 후 동의해 주세요.'
+  return draft.consent ? '' : '견적을 요청하려면 개인정보 수집·이용에 동의해 주세요.'
+})
+
+function formatNumeric(key: CompanyKey, event: Event) {
+  if (key !== 'businessNumber' && key !== 'openingDate') return
+  const el = event.target as HTMLInputElement
+  const digits = el.value.replace(/\D/g, '').slice(0, key === 'businessNumber' ? 10 : 8)
+  const start = key === 'businessNumber' ? 3 : 4
+  const formatted = [
+    digits.slice(0, start),
+    digits.slice(start, start + 2),
+    digits.slice(start + 2),
+  ]
+    .filter(Boolean)
+    .join('-')
+  // 수동으로 구분 기호를 넣거나 중간 숫자를 수정해도 커서가 끝으로 튀지 않도록 한다.
+  if (el.value !== formatted) {
+    const cursor = el.selectionStart ?? el.value.length
+    const before = el.value.slice(0, cursor).replace(/\D/g, '').length
+    const after = before + Number(before > start) + Number(before > start + 2)
+    el.value = formatted
+    el.setSelectionRange(after, after)
+  }
+  draft.company[key] = formatted
 }
+
+function validate() {
+  attempted.value = true
+  const firstError = keys.find((key) => errors.value[key])
+  if (!firstError && !consentError.value) return true
+  const id = firstError || (draft.session ? 'consent' : 'retry')
+  void nextTick(() => {
+    const target = document.getElementById('quote-' + id)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'center' })
+  })
+  return false
+}
+defineExpose({ validate })
+
 async function retrySession() {
+  if (retrying.value) return
+  retrying.value = true
   try {
     await ensureSession()
     draft.error = ''
   } catch {
     draft.error = '연결을 확인한 후 다시 시도해 주세요.'
+  } finally {
+    retrying.value = false
   }
 }
 </script>
+
 <template>
-  <div>
-    <h3 class="q-title">먼저 기업 정보를 알려주세요</h3>
-    <p class="q-help">사업자등록증에 기재된 정보로 입력해 주세요.</p>
-    <fieldset :disabled="draft.busy || !!draft.pendingSubmission" class="q-company-layout">
-      <section class="q-form-section">
-        <h4 class="q-subtitle q-section-heading">사업자 정보</h4>
-        <QuoteField label="회사명(상호)" required
-          ><input
-            v-model="draft.company.companyName"
-            autocomplete="organization"
-            maxlength="100"
-            placeholder="예: 주식회사 한빛전기"
-            required
-        /></QuoteField>
-        <QuoteField label="사업자등록번호" required
-          ><input
-            :value="draft.company.businessNumber"
-            inputmode="numeric"
-            autocomplete="off"
-            maxlength="12"
-            placeholder="000-00-00000"
-            required
-            @input="formatBusiness"
-        /></QuoteField>
-        <div class="q-pair">
-          <QuoteField label="대표자명" required
-            ><input
-              v-model="draft.company.representativeName"
-              maxlength="100"
-              autocomplete="off"
-              placeholder="대표자 이름"
-              required /></QuoteField
-          ><QuoteField label="개업일자" required
-            ><input
-              v-model="draft.company.openingDate"
-              type="date"
-              :max="new Date().toISOString().slice(0, 10)"
-              required
-          /></QuoteField>
-        </div>
-        <PrivacyDisclosure />
-        <label class="q-check"
-          ><input v-model="draft.consent" :disabled="!draft.session" type="checkbox" />[필수] 견적
-          상담을 위한 개인정보 수집·이용에 동의합니다.</label
-        >
-        <QuoteButton v-if="!draft.session" class="q-wide" @click="retrySession"
-          >개인정보 안내 다시 불러오기</QuoteButton
-        >
-        <QuoteButton
-          v-else
-          class="q-wide"
-          :disabled="draft.busy || !draft.consent"
-          @click="verify"
-          >{{
-            draft.busy
-              ? '사업자 정보 확인 중…'
-              : isVerified()
-                ? '✓ 사업자 정보 확인 완료 · 다시 확인'
-                : '사업자 정보 확인'
-          }}</QuoteButton
-        >
-        <p v-if="isVerified()" role="status" class="q-status">
-          상호와 등록정보가 확인되었습니다. 확인은 30분 동안 유효합니다.
-        </p>
-        <p class="q-help q-small">
-          국세청 등록정보와 대조합니다. 신규 개업은 정보 반영이 늦을 수 있습니다.
-        </p>
-      </section>
-      <section class="q-form-section">
-        <h4 class="q-subtitle q-section-heading">회신받을 담당자</h4>
-        <p class="q-help">견적을 안내받을 연락처를 입력해 주세요.</p>
-        <div class="q-pair">
-          <QuoteField label="담당자명" required
-            ><input
-              v-model="draft.company.contactName"
-              autocomplete="name"
-              maxlength="50"
-              required
-              placeholder="회신받을 담당자" /></QuoteField
-          ><QuoteField label="전화번호" optional
-            ><input
-              v-model="draft.company.phone"
-              type="tel"
-              autocomplete="tel"
-              maxlength="25"
-              placeholder="010-0000-0000"
-          /></QuoteField>
-        </div>
-        <QuoteField label="이메일" required
-          ><input
-            v-model="draft.company.email"
-            type="email"
-            autocomplete="email"
-            maxlength="254"
-            required
-            placeholder="name@company.com"
-        /></QuoteField>
-      </section>
-    </fieldset>
-  </div>
+  <section class="stage">
+    <h1 tabindex="-1">견적을 어디로 보내드릴까요?</h1>
+    <p class="intro">요청 전 사업자등록증을 준비해 주세요. 선택 항목은 비워도 됩니다.</p>
+    <section v-for="(group, index) in groups" :key="group.title" class="formsection">
+      <h2>{{ group.title }}</h2>
+      <p v-if="index">사업자등록증과 동일하게 입력해 주세요. 국세청 등록정보와 대조합니다.</p>
+      <div class="fields" :class="{ contact: !index }">
+        <label v-for="[key, title, hint, type, autocomplete, max] in group.fields" :key="key">
+          {{ title }} <span v-if="key === 'phone'">선택</span>
+          <input
+            :id="'quote-' + key"
+            v-model="draft.company[key]"
+            :type="type"
+            :autocomplete="autocomplete"
+            :maxlength="max"
+            :placeholder="hint"
+            :required="key !== 'phone'"
+            :disabled="locked"
+            :inputmode="key === 'businessNumber' || key === 'openingDate' ? 'numeric' : undefined"
+            :aria-invalid="!!errors[key]"
+            :aria-describedby="errors[key] ? 'quote-' + key + '-error' : undefined"
+            @input="formatNumeric(key, $event)"
+            @blur="touched.add(key)"
+          />
+          <small v-if="errors[key]" :id="'quote-' + key + '-error'" class="error">{{
+            errors[key]
+          }}</small>
+        </label>
+      </div>
+    </section>
+    <div class="agreement row">
+      <label
+        ><input
+          id="quote-consent"
+          type="checkbox"
+          v-model="draft.consent"
+          required
+          :aria-invalid="!!consentError"
+          :aria-describedby="consentError ? 'quote-consent-error' : undefined"
+          :disabled="locked || !draft.session"
+        />개인정보 수집·이용에 동의합니다. (필수)</label
+      >
+      <PrivacyDisclosure />
+    </div>
+    <small v-if="consentError" class="error" id="quote-consent-error">{{ consentError }}</small>
+    <button
+      v-if="!draft.session"
+      id="quote-retry"
+      type="button"
+      class="link"
+      :disabled="locked || retrying"
+      @click="retrySession"
+    >
+      {{ retrying ? '개인정보 안내를 불러오는 중…' : '개인정보 안내 다시 불러오기' }}
+    </button>
+    <p v-if="isVerified()" class="muted" role="status">
+      사업자 정보 확인이 완료되었습니다. 확인 시점부터 30분간 유효합니다.
+    </p>
+    <button class="back" type="button" :disabled="locked" @click="emit('go', 1)">
+      <QuoteIcon name="ArrowLeft" />제품 선택으로
+    </button>
+  </section>
 </template>
