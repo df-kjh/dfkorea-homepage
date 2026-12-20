@@ -11,11 +11,11 @@ const fps = 30
 const lastFrame = 359
 const frameTime = (frame: number) => frame / fps
 
-// The loop holds the end cap until 12.5s. When we are already
+// The 15s loop holds the end cap until 6.5s, then plays the take at 2× speed. When we are already
 // near its start, carry that pose forward and converge at the parking reveal.
 // For a later shot, dissolve through the push-in instead of rewinding on screen.
 export function journeyFrame(progress: number, loopTime: number) {
-  const start = loopTime >= 12.5 && loopTime <= 15 ? loopTime - 12.5 : 0
+  const start = loopTime >= 6.5 && loopTime <= 7.75 ? (loopTime - 6.5) * 2 : 0
   // Accelerate for the first 20% and brake for the final 8%. Integrating
   // these linear speed ramps leaves 70% at cruising speed. The end cap is
   // still in view when the crossfade finishes, even on a slow scroll.
@@ -120,7 +120,7 @@ export function useLightJourney(background: Ref<HTMLVideoElement | undefined>) {
     const header = document.querySelector('[data-site-header]')?.getBoundingClientRect().height ?? 0
     return (
       window.scrollY +
-      (root.querySelector('[data-light-hero]')?.getBoundingClientRect().bottom ?? bounds.bottom) -
+      (root.querySelector('.hero-shell')?.getBoundingClientRect().bottom ?? bounds.bottom) -
       header
     )
   }

@@ -40,7 +40,7 @@ poster(){
   mv "$tmp/journey-$1.jpg" "$out/"
 }
 poster moldbar 0.05
-poster parking 10.5
+poster parking 11.76
 scrub journey 'scale=1440:810' 22
 scrub journey-mobile 'crop=864:1080,scale=720:900' 22
 
@@ -57,29 +57,35 @@ assemble(){
     name=light-space-mobile
     crf=22
   else
-    # The sound film holds the corridor to 27 s. Only the silent hero returns
-    # to the opening wave, ending exactly one frame before the loop resumes.
-    master='[sequence]split[loop][film];[film]trim=end_frame=810,format=yuv420p[brand]'
+    # The film dissolves from the final garage view into the logo at 13.1s.
+    # Only the looping background needs the corridor and the returning wave.
+    master='[sequence]split[loop][film];[film]format=yuv420p[brand]'
     outputs+=(-map '[brand]' "${encode[@]}" -crf 18 "$tmp/master.mp4")
   fi
-  outputs+=(-map '[hero]' "${encode[@]}" -crf "$crf" "$tmp/$name.mp4")
-  # Keep the cap visible through the 18-frame dissolve, with six unobstructed
-  # frames before movement begins. The scroll clip above remains untrimmed.
+  # Place sync samples just before each chapter's manual seek target.
+  outputs+=(-map '[hero]' "${encode[@]}" -crf "$crf"
+            -force_key_frames 0,3.7,6.2,8.5,12.7 "$tmp/$name.mp4")
+  # The template advances the camera from 6.5s at double speed. Mix a little
+  # of the preceding frame before decimating for a softer moving shutter.
+  # Pre-roll reveals the end cap. Hold the last frame for the brand outro.
+  # Rebase all timestamps *after* padding. Decimation keeps the source EOF
+  # timestamp, which can otherwise cause FFmpeg to discard the final hold.
   ffmpeg -v error -y -i "$tmp/shot0.mp4" -i "$tmp/shot1.mp4" -i "$tmp/travel.mp4" -i "$tmp/shot2.mp4" \
     -filter_complex "
       [0:v]$scene,settb=1/30,split[a][end];
       [a]trim=start_frame=20,setpts=PTS-STARTPTS[wave];
       [end]trim=end_frame=20[return];
-      [1:v]$scene,settb=1/30[led];
-      [2:v]$travel,trim=end_frame=330,tpad=start_mode=clone:start=24,settb=1/30[path];
+      [1:v]$scene,trim=start_frame=10,setpts=PTS-STARTPTS,settb=1/30[led];
+      [2:v]$travel,tmix=frames=2:weights='1 3',select='not(mod(n,2))',
+        tpad=start_mode=clone:start=21:stop_mode=clone:stop=18,settb=1/30,setpts=N[path];
       [3:v]$scene,settb=1/30[corridor];
-      [wave][led]xfade=duration=0.666667:offset=7.166667[first];
-      [first][path]xfade=duration=0.6:offset=11.7[second];
-      [second][corridor]xfade=duration=1:offset=22.5[sequence];
+      [wave][led]xfade=duration=0.4:offset=3.3[first];
+      [first][path]xfade=duration=0.4:offset=5.8[sequence];
       $master;
-      [loop][return]xfade=duration=0.666667:offset=26.333333,$size,format=yuv420p[hero]" \
+      [loop][corridor]xfade=duration=0.4:offset=12.3[exit];
+      [exit][return]xfade=duration=0.666667:offset=14.333333,$size,format=yuv420p[hero]" \
     "${outputs[@]}"
-  publish "$name" 810
+  publish "$name" 450
 }
 assemble desktop
 assemble mobile

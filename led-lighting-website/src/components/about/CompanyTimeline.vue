@@ -36,9 +36,9 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   <section id="history" class="company-history" aria-labelledby="history-title">
     <div class="public-container company-history__layout">
       <div class="company-history__intro">
-        <p class="public-eyebrow">COMPANY HISTORY / SINCE 2013</p>
+        <p class="public-eyebrow">History</p>
         <h2 id="history-title">{{ title }}</h2>
-        <p>제품과 기업의 주요 이력을<br />시간의 흐름을 따라 살펴보세요.</p>
+
         <PublicAction to="/certificates" variant="text"
           >등록된 인증 자료 보기 <span aria-hidden="true">↗</span></PublicAction
         >
@@ -69,8 +69,8 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
 }
 .company-history__layout {
   display: grid;
-  gap: 100px;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr);
+  gap: 5vw;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
 }
 .company-history__intro h2 {
   margin: 26px 0 0;
@@ -80,13 +80,12 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.company-history__intro > p:not(.public-eyebrow) {
-  margin: 24px 0 0;
-  line-height: 1.9;
-  letter-spacing: -0.025em;
-  font-size: var(--df-font-body, 16px);
-  font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted);
+@media (min-width: 701px) {
+  .company-history__intro {
+    position: sticky;
+    top: calc(var(--df-header-height) + 40px);
+    align-self: start;
+  }
 }
 .company-history__intro .public-action {
   margin-top: 24px;
@@ -112,9 +111,9 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   align-items: baseline;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
-  color: var(--df-accent);
+  color: var(--df-ink);
   font-family: inherit;
-  font-size: 18px;
+  font-size: 22px;
   line-height: 1.5;
 }
 .company-history time > span {
@@ -159,9 +158,6 @@ withDefaults(defineProps<{ title?: string; timeline?: TimelineItem[] }>(), {
   }
   .company-history__intro h2 {
     font-size: 32px;
-    margin-top: 19px;
-  }
-  .company-history__intro > p:not(.public-eyebrow) {
     margin-top: 19px;
   }
   .company-history__intro .public-action {

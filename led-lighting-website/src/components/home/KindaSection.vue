@@ -11,9 +11,9 @@ import KindaLightingDemo from './kinda/KindaLightingDemo.vue'
           <div class="kinda-brand">
             <KindaLogo /><span class="kinda-category">스마트 조명 제어 시스템</span>
           </div>
-          <h2 id="kinda-title">구역별 밝기를<br />한 화면에서</h2>
+          <h2 id="kinda-title">한눈에 확인하고<br />구역별로 조절하세요</h2>
           <p class="kinda-description">
-            주차장 도면에서 조명 상태를 확인하세요. 구역별로 밝기를 조절하고 제어 이력도 살펴볼 수
+            도면에서 서측 주차구역의 밝기를 바꿔 보세요. 적용한 밝기는 운영 기록에서 확인할 수
             있습니다.
           </p>
           <PublicAction
@@ -40,12 +40,12 @@ import KindaLightingDemo from './kinda/KindaLightingDemo.vue'
 </template>
 <style scoped>
 .home-kinda {
-  background: var(--df-surface);
+  background: linear-gradient(108deg, #f5f8fc 24%, #e3ebf7);
   padding-block: clamp(64px, 8vw, 128px);
 }
 .kinda-main {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: center;
   gap: clamp(32px, 6vw, 104px);
 }
@@ -63,9 +63,10 @@ import KindaLightingDemo from './kinda/KindaLightingDemo.vue'
 }
 .kinda-copy h2 {
   margin-top: 28px;
-  font-size: clamp(36px, 4.25vw, 72px);
+  font-size: clamp(27px, 3.7vw, 63px);
+  word-break: keep-all;
   line-height: 1.18;
-  font-weight: 600;
+  font-weight: 580;
   letter-spacing: -0.055em;
 }
 .kinda-description {
@@ -77,6 +78,11 @@ import KindaLightingDemo from './kinda/KindaLightingDemo.vue'
   line-height: 1.75;
   word-break: keep-all;
 }
+.kinda-copy .kinda-service-link {
+  border-radius: 40px;
+  gap: 22px;
+  padding: 15px 23px;
+}
 .kinda-service-link svg {
   width: 20px;
   height: 20px;
@@ -84,6 +90,9 @@ import KindaLightingDemo from './kinda/KindaLightingDemo.vue'
 @media (max-width: 900px) {
   .kinda-main {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .kinda-copy h2 {
+    font-size: clamp(26px, 7.8vw, 48px);
   }
   .kinda-description {
     max-width: 32em;

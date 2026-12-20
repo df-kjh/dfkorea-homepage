@@ -30,7 +30,7 @@ const handleProductClick = (product: Product) => {
 .df-product-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px 28px;
+  gap: 46px 22px;
 }
 .df-product-grid > div {
   min-width: 0;

@@ -16,16 +16,16 @@ body:has(.public-site) {
   min-width: 0;
 }
 .public-site {
-  --df-ink: #101a2a;
-  --df-text: #172235;
+  --df-ink: #080f1c;
+  --df-text: #142032;
   --df-paper: #fff;
-  --df-surface: #f4f6f9;
+  --df-surface: #f3f5f8;
   --df-muted: #536175;
   --df-line: #dce2eb;
-  --df-accent: #245bff;
+  --df-accent: #2058ee;
   --df-gutter: clamp(24px, 6vw, 100px);
   --df-width: 1640px;
-  --df-radius: 5px;
+  --df-radius: 4px;
   --df-header-height: 86px;
   --df-page-top: calc(var(--df-header-height) + clamp(44px, 5vw, 80px));
   color: var(--df-text);
@@ -134,49 +134,76 @@ body:has(.public-site) {
   cursor: default;
 }
 .public-site .public-page-header {
-  padding: var(--df-page-top) 0 52px;
-  background: var(--df-paper);
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  align-content: center;
+  padding: calc(var(--df-header-height) + clamp(34px, 3.4vw, 56px)) 0 clamp(40px, 4vw, 68px);
+  background: var(--df-ink);
+  color: white;
+}
+.public-site .public-page-header__image {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--masthead-width, 63%);
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--masthead-position, center);
+  z-index: -2;
+  mask-image: linear-gradient(90deg, transparent, black 47%);
+}
+.public-site .public-page-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #080f1c99, transparent 50%),
+    linear-gradient(90deg, #080f1c4d 30%, transparent 85%);
 }
 .public-site .public-page-header__content {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 70px;
-  align-items: end;
-}
-.public-site .public-page-header__content > * {
-  min-width: 0;
+  gap: 14px;
   overflow-wrap: anywhere;
+  word-break: keep-all;
+  max-width: min(64%, 720px);
+}
+.public-site .public-page-header .public-eyebrow {
+  margin: 0 0 12px;
+  color: #acbfda;
+  font-weight: 550;
+  font-size: 12px;
+  letter-spacing: 0.16em;
 }
 .public-site .public-page-header h1 {
   margin: 0;
-  font-size: clamp(44px, 4.65vw, 68px);
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: clamp(42px, 4.25vw, 64px);
+  font-weight: 610;
+  line-height: 1.15;
   letter-spacing: -0.055em;
-  word-break: keep-all;
   white-space: pre-line;
-  color: var(--df-text);
+  color: inherit;
 }
 .public-site .public-page-header__aside > p {
   margin: 0;
-  max-width: 470px;
-  word-break: keep-all;
-  color: var(--df-muted);
+  max-width: 510px;
+  color: #dae2ee;
   font-size: var(--df-font-body, 17px);
-  line-height: 1.9;
+  line-height: 1.7;
   letter-spacing: -0.025em;
   white-space: pre-line;
+  text-wrap: pretty;
 }
 .public-site .public-page-header__actions {
-  margin-top: 22px;
+  margin-top: 26px;
 }
 .public-site .public-back-link {
   display: inline-flex;
   align-items: center;
   gap: 14px;
   min-height: 44px;
-  margin: -26px 0 26px;
-  color: var(--df-muted);
+  margin: -20px 0 12px;
+  color: #dae2ee;
   font-size: var(--df-font-label, 14px);
   line-height: 1.5;
   text-decoration: none;
@@ -184,7 +211,7 @@ body:has(.public-site) {
   overflow-wrap: anywhere;
 }
 .public-site .public-back-link:hover {
-  color: var(--df-accent);
+  color: white;
 }
 .public-site .public-status {
   padding: 50px 24px;
@@ -223,9 +250,6 @@ body:has(.public-site) {
 .public-site .public-skip:focus {
   transform: translateY(0);
 }
-.public-site .public-page-header .public-eyebrow {
-  margin: 0 0 16px;
-}
 .public-site .public-action > [aria-hidden] {
   transition: transform 0.2s;
 }
@@ -257,11 +281,20 @@ body:has(.public-site) {
     gap: 35px;
   }
   .public-site .public-page-header {
-    padding-bottom: 43px;
+    padding-block: calc(var(--df-header-height) + 35px) 35px;
+  }
+  .public-site .public-page-header__image {
+    width: 90%;
+    mask-image: linear-gradient(90deg, transparent, black 80%);
+  }
+  .public-site .public-page-header::before {
+    background:
+      linear-gradient(180deg, #080f1cb3, transparent 40%, #080f1caa),
+      linear-gradient(90deg, #080f1ca6, #080f1c26);
   }
   .public-site .public-page-header__content {
-    grid-template-columns: 1fr;
-    gap: 25px;
+    max-width: 100%;
+    gap: 10px;
   }
   .public-site .public-page-header h1 {
     font-size: clamp(37px, 10vw, 49px);
@@ -271,7 +304,7 @@ body:has(.public-site) {
     margin-top: 19px;
   }
   .public-site .public-back-link {
-    margin-top: -22px;
+    margin-top: -15px;
   }
 }
 @media (max-width: 350px) {

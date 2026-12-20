@@ -33,7 +33,8 @@ import { menuItems, kindaUrl, blogUrl } from './publicLinks'
 </template>
 <style scoped>
 .public-footer {
-  padding-block: clamp(40px, 5vw, 80px) calc(88px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #ffffff20;
+  padding-block: clamp(34px, 4vw, 66px) calc(160px + env(safe-area-inset-bottom, 0px));
   background: var(--df-ink);
   color: white;
 }
@@ -68,10 +69,10 @@ import { menuItems, kindaUrl, blogUrl } from './publicLinks'
   text-underline-offset: 6px;
 }
 .public-footer__base {
-  margin-top: 40px;
+  margin-top: 34px;
   padding-top: 24px;
   border-top: 1px solid #ffffff30;
-  color: #c1cad9;
+  color: #a4b2c7;
   font-size: var(--df-font-label);
 }
 .public-footer__base p {
@@ -89,7 +90,10 @@ import { menuItems, kindaUrl, blogUrl } from './publicLinks'
     align-items: start;
   }
   .public-footer nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 0 22px;
+    width: 100%;
   }
   .public-footer__base {
     margin-top: 24px;

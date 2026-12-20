@@ -37,7 +37,7 @@ withDefaults(
     articles: Post[]
   }>(),
   {
-    title: '이어지는 이야기.',
+    title: '관련 소식',
   },
 )
 

@@ -1,18 +1,17 @@
 <template>
   <div class="home-page">
-    <!-- Hero Section -->
-    <HeroSection
-      @primary-click="router.push('/products')"
-      @secondary-click="router.push('/about')"
-    >
-      <StatsSection />
-    </HeroSection>
+    <div data-light-hero class="home-spaces">
+      <HeroSection
+        @primary-click="router.push('/products')"
+        @secondary-click="router.push('/about')"
+      >
+        <StatsSection />
+      </HeroSection>
 
-    <!-- Clients Section -->
-    <ClientsSection />
+      <ClientsSection />
 
-    <!-- Feature Section -->
-    <FeatureSection @cta-click="router.push('/products')" />
+      <FeatureSection @cta-click="router.push('/products')" />
+    </div>
 
     <!-- Products Carousel -->
     <LoadingSpinner v-if="loading" message="제품을 불러오는 중..." class="py-32" />
@@ -114,6 +113,10 @@ onBeforeUnmount(() => {
   min-height: 100vh;
   background: var(--df-paper, #fff);
   color: var(--df-ink, #101a2a);
+}
+.home-spaces {
+  background: #080f1c;
+  color: white;
 }
 .featured-error {
   padding-block: 110px;

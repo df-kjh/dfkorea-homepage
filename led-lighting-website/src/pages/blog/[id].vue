@@ -1,21 +1,23 @@
 <template>
   <div class="df-news-detail">
-    <main v-if="post" class="df-news-detail-main">
-      <div class="df-article-top">
-        <PublicAction to="/blog" variant="text"
-          >소식 목록으로 <span aria-hidden="true">↖</span></PublicAction
-        >
+    <article v-if="post" class="df-news-detail-main">
+      <div class="df-article-top" data-page-hero>
+        <div class="public-container df-article-intro">
+          <PublicAction to="/blog" variant="text"
+            ><span aria-hidden="true">←</span> 소식 목록으로</PublicAction
+          >
+          <BlogDetailHeader
+            :title="post.title"
+            :category="post.category"
+            :author="'DF KOREA'"
+            :created-at="post.createdAt"
+            @share="handleShare"
+            @bookmark="handleBookmark"
+          />
+          <BlogDetailHero v-if="heroImage" :image="heroImage" :title="post.title" />
+        </div>
       </div>
-      <BlogDetailHero :image="heroImage" :title="post.title" />
-      <article class="df-article">
-        <BlogDetailHeader
-          :title="post.title"
-          :category="post.category"
-          :author="'DF KOREA'"
-          :created-at="post.createdAt"
-          @share="handleShare"
-          @bookmark="handleBookmark"
-        />
+      <div class="df-article">
         <div class="article-content" v-html="renderedContent"></div>
         <p v-if="post.id === moldbarArticleId" class="article-content article-product-link">
           <NuxtLink :to="`/products/${MOLDBAR_PRESET_ID}`"
@@ -23,9 +25,9 @@
           >
         </p>
         <BlogDetailTags :tags="postTags" />
-      </article>
+      </div>
       <RelatedArticles :articles="relatedPosts" />
-    </main>
+    </article>
   </div>
 </template>
 <script setup lang="ts">
@@ -192,17 +194,28 @@ const handleBookmark = (): void => {
   background: var(--df-paper);
   color: var(--df-ink);
 }
-.df-news-detail-main {
-  padding-top: 118px;
-}
 .df-article-top {
-  display: flex;
+  background: var(--df-ink);
+  color: white;
+  padding-block: calc(var(--df-header-height) + 35px) clamp(40px, 5vw, 88px);
+}
+.df-article-intro {
+  display: grid;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  max-width: 1280px;
-  margin: auto;
-  padding: 0 24px;
+  gap: 24px 6vw;
+}
+.df-article-intro:has(figure) {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.df-article-intro > .public-action {
+  justify-self: start;
+  gap: 10px;
+  border: none;
+  color: #c0cada;
+  font-size: 14px;
+}
+.df-article-intro > .public-action:hover {
+  color: white;
 }
 .df-article {
   max-width: 800px;
@@ -213,7 +226,7 @@ const handleBookmark = (): void => {
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
   line-height: 2;
-  color: var(--df-muted);
+  color: #394457;
   overflow-wrap: anywhere;
   margin-bottom: 26px;
 }
@@ -236,7 +249,7 @@ const handleBookmark = (): void => {
 .article-content :deep(ol) {
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted);
+  color: #394457;
   overflow-wrap: anywhere;
   line-height: 1.9;
   padding-left: 23px;
@@ -279,8 +292,12 @@ const handleBookmark = (): void => {
   overflow-wrap: anywhere;
 }
 @media (max-width: 800px) {
-  .df-news-detail-main {
-    padding-top: 106px;
+  .df-article-intro:has(figure) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .df-article-top {
+    padding-block: calc(var(--df-header-height) + 12px) 28px;
   }
 }
 @media (max-width: 640px) {

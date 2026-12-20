@@ -53,11 +53,10 @@ onMounted(fetchCertificates)
 <template>
   <div class="certificate-detail-page">
     <PublicPageHeader
-      label="Certificates"
+      image="/images/home/led-array.jpg"
       :title="categoryName"
       back-to="/certificates"
       back-label="인증 목록으로"
-      description="등록 문서를 선택해 원본 인증 자료를 확인하세요."
     />
     <section class="public-container certificate-documents" aria-label="인증 원본 문서">
       <div v-if="loading" class="public-status" role="status">
@@ -79,7 +78,7 @@ onMounted(fetchCertificates)
         <div class="certificate-document-controls">
           <div>
             <label for="certificate-document"
-              >인증 문서 선택 <span>{{ certificates.length }} DOCUMENTS</span></label
+              >인증 문서 선택 <span>총 {{ certificates.length }}개</span></label
             ><select id="certificate-document" v-model="selectedCertificateId">
               <option
                 v-for="certificate in certificates"
@@ -145,8 +144,7 @@ onMounted(fetchCertificates)
   align-items: end;
   justify-content: space-between;
   gap: 30px;
-  padding: 24px 0;
-  border-top: 1px solid var(--df-line);
+  padding: 32px 0;
   flex-wrap: wrap;
 }
 .certificate-document-controls > div {
@@ -194,12 +192,13 @@ onMounted(fetchCertificates)
   justify-content: center;
   min-height: 600px;
   padding: 34px;
-  background: #22334e;
+  background: #253040;
   border: 1px solid var(--df-line);
 }
 .certificate-pdf__pages {
   width: 100%;
   max-width: 850px;
+  box-shadow: 0 12px 26px #080f1c44;
 }
 .certificate-pdf__fallback {
   width: 100%;

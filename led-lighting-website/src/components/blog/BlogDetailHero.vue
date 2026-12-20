@@ -13,9 +13,11 @@ defineProps<{
 
 <style scoped>
 .df-article-hero {
-  max-width: 1280px;
-  margin: 32px auto 0;
-  aspect-ratio: 2.2;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  aspect-ratio: 1.42;
+  width: 100%;
+  margin: 0;
   overflow: hidden;
   background: var(--df-surface);
 }
@@ -35,9 +37,9 @@ defineProps<{
   letter-spacing: 0.18em;
   font-size: var(--df-font-meta, 13px);
 }
-@media (max-width: 640px) {
+@media (max-width: 800px) {
   .df-article-hero {
-    margin-top: 23px;
+    grid-area: auto;
     aspect-ratio: 1.5;
   }
   .df-article-hero__empty {

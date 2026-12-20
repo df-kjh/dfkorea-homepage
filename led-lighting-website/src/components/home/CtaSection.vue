@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { Phone, Mail, ArrowUpRight } from 'lucide-vue-next'
 import PublicAction from '@/components/common/site/PublicAction.vue'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { useToast } from '@/composables/useToast'
@@ -59,16 +60,16 @@ onBeforeUnmount(() => {
         <h2 id="contact-title">{{ title }}</h2>
         <p class="contact-description">{{ description }}</p>
         <PublicAction data-contact-quote variant="light" @click="quote.open">
-          온라인 견적 <span aria-hidden="true">↗</span>
+          온라인 견적 요청 <ArrowUpRight :size="21" aria-hidden="true" />
         </PublicAction>
       </div>
       <div class="contact-options">
         <PublicAction variant="text" @click="handlePhoneContact">
-          <span>{{ companyPhone }}</span
+          <Phone :size="20" aria-hidden="true" /><span>{{ companyPhone }}</span
           ><small>{{ isMobile ? '전화 걸기' : '전화번호 복사' }}</small>
         </PublicAction>
         <PublicAction variant="text" @click="handleEmailContact">
-          <span>{{ companyEmail }}</span
+          <Mail :size="20" aria-hidden="true" /><span>{{ companyEmail }}</span
           ><small>{{ isMobile ? 'Gmail 열기' : '이메일 복사' }}</small>
         </PublicAction>
       </div>
@@ -77,63 +78,90 @@ onBeforeUnmount(() => {
 </template>
 <style scoped>
 .home-contact {
-  padding-block: clamp(64px, 8vw, 128px);
+  padding-block: clamp(84px, 10vw, 174px) clamp(65px, 6vw, 90px);
   color: white;
-  background: var(--df-ink);
+  background:
+    linear-gradient(180deg, #080f1c33, #080f1c8f 55%, #080f1c),
+    linear-gradient(90deg, transparent, #080f1c7a 40%, #080f1c7a 60%, transparent),
+    #080f1c url('/videos/light-space.jpg') center / cover;
 }
 .contact-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(36px, 6vw, 104px);
-  align-items: center;
+  text-align: center;
 }
 .contact-layout .public-eyebrow {
-  color: #a8c1ff;
+  color: #b7d8ff;
 }
 .contact-layout h2 {
-  margin-top: 16px;
-  font-size: clamp(32px, 3.4vw, 60px);
-  letter-spacing: -0.055em;
-  font-weight: 600;
-  line-height: 1.24;
+  margin-top: 20px;
+  font-size: clamp(34px, 5vw, 84px);
+  letter-spacing: -0.06em;
+  font-weight: 590;
+  line-height: 1.22;
 }
 .contact-description {
-  margin: 20px 0 30px;
-  font-size: clamp(16px, 1.3vw, 19px);
-  color: #c1ccdc;
+  margin: 18px 0 32px;
+  font-size: clamp(16px, 1.35vw, 21px);
+  color: #e4ecf9;
+  letter-spacing: -0.025em;
   word-break: keep-all;
-  white-space: pre-line;
+  text-wrap: balance;
+}
+.contact-layout :deep([data-contact-quote]) {
+  padding: 17px 26px;
+  border-radius: 40px;
+  gap: 20px;
 }
 .contact-options {
-  border-top: 1px solid #ffffff45;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(48px, 6vw, 98px) auto 0;
+  gap: clamp(32px, 5vw, 80px);
 }
 .contact-options :deep(.public-action) {
-  width: 100%;
-  padding-block: 22px;
+  min-width: 0;
+  padding-block: 16px;
   gap: 12px;
   color: white;
-  border-bottom-color: #ffffff45;
+  border-bottom-color: #ffffff40;
   text-align: left;
-  font-size: clamp(16px, 1.6vw, 26px);
+  font-size: clamp(16px, 1.4vw, 22px);
   font-weight: 500;
+  letter-spacing: -0.01em;
 }
 .contact-options :deep(.public-action:hover) {
   color: #a8c1ff;
 }
 .contact-options small {
-  color: #c1ccdc;
+  color: #cad6ea;
   flex: none;
-  font-size: 14px;
+  font-size: 13px;
+  margin-left: 16px;
 }
-@media (max-width: 850px) {
-  .contact-layout {
-    grid-template-columns: minmax(0, 1fr);
+.contact-options svg {
+  flex-shrink: 0;
+  color: #bad7ff;
+}
+@media (max-width: 930px) {
+  .contact-options {
+    flex-direction: column;
+    gap: 0;
+  }
+  .contact-options small {
+    margin-left: auto;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 440px) {
   .contact-options :deep(.public-action) {
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+  }
+  .contact-options svg {
+    grid-row: span 2;
+  }
+  .contact-options small {
+    margin-left: 0;
   }
 }
 </style>

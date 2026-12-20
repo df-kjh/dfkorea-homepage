@@ -1,25 +1,27 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import PublicPageHeader from '@/components/common/site/PublicPageHeader.vue'
 import SearchBar from '@/components/common/SearchBar.vue'
 import ProductFilterPopover from './ProductFilterPopover.vue'
 import type { ProductFilters, ProductFilterOptions } from '@/types/quote'
 
 interface Props {
-  title?: string
+  category?: string
   totalItems?: number
+  loading?: boolean
+  fetchError?: boolean
   searchQuery?: string
   filters: ProductFilters
   filterOptions: ProductFilterOptions
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  title: 'Collections',
+  category: '전체',
   totalItems: 0,
   searchQuery: '',
 })
 
 const emit = defineEmits<{
+  reset: []
   search: [query: string]
   applyFilters: [filters: ProductFilters]
 }>()
@@ -40,22 +42,34 @@ const handleSearch = (query: string) => {
 
 <template>
   <div v-bind="$attrs" class="df-products-header">
-    <PublicPageHeader
-      label="Products"
-      :title="title"
-      description="제품명과 모델명으로 검색하거나 전력, 색온도, 인증 조건으로 제품을 찾아보세요."
-      ><template #actions
-        ><p v-if="totalItems > 0" class="df-collection-total">
-          총 {{ totalItems }}개의 제품
-        </p></template
-      ></PublicPageHeader
-    >
+    <div class="df-collection-total">
+      <p aria-live="polite" aria-atomic="true">
+        {{ category }}
+        <span v-if="loading">검색 중…</span>
+        <span v-else-if="fetchError">검색 실패</span>
+        <template v-else
+          ><strong>{{ totalItems }}</strong
+          >개</template
+        >
+      </p>
+      <button
+        v-if="
+          category !== '전체' ||
+          searchQuery ||
+          Object.values(filters).some((values) => values.length)
+        "
+        type="button"
+        @click="emit('reset')"
+      >
+        검색 조건 초기화
+      </button>
+    </div>
     <div class="products-search">
       <SearchBar
         v-model="localSearchQuery"
         class="products-search__input"
         max-width="max-w-none"
-        placeholder="제품명 또는 모델명으로 검색..."
+        placeholder="제품명 또는 모델명 검색"
         :debounce-ms="300"
         @search="handleSearch"
       /><ProductFilterPopover
@@ -67,31 +81,53 @@ const handleSearch = (query: string) => {
   </div>
 </template>
 <style scoped>
-/* This header is already inside the collection container and fixed-header inset. */
-.df-products-header :deep(.public-page-header) {
-  padding: 0 0 43px;
-}
-.df-products-header :deep(.public-container) {
-  padding-inline: 0;
-}
-
+.df-products-header,
+.df-collection-total,
 .products-search {
   display: flex;
-  align-items: start;
+  align-items: center;
   gap: 12px;
-  padding: 26px 0;
-  border-top: 1px solid var(--df-line);
+}
+.df-products-header {
+  justify-content: space-between;
+  padding-block: 22px;
+}
+.products-search {
+  width: min(50%, 510px);
+  flex-shrink: 0;
 }
 .products-search__input {
   flex: 1;
   min-width: 0;
+  border-radius: var(--df-radius);
+  border-color: var(--df-line);
+  height: 48px;
+  background: var(--df-surface);
+}
+.products-search :deep(.product-filter-trigger) {
+  height: 48px;
+  border-radius: var(--df-radius);
 }
 .df-collection-total {
-  font-size: var(--df-font-meta, 13px);
-  letter-spacing: 0.02em;
+  flex-wrap: wrap;
+  font-size: var(--df-font-control);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.df-collection-total strong {
+  margin-left: 4px;
+  color: var(--df-accent);
+  font-variant-numeric: tabular-nums;
+}
+.df-collection-total button {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   color: var(--df-muted);
 }
 .products-search :deep(input) {
+  height: 100%;
+  padding-right: 8px;
   background: transparent;
   border-color: var(--df-line);
   color: var(--df-text);
@@ -104,8 +140,20 @@ const handleSearch = (query: string) => {
   box-shadow: 0 0 0 1px var(--df-accent);
 }
 @media (max-width: 640px) {
+  .df-products-header {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 16px 0;
+  }
+  .products-search__input :deep(input) {
+    font-size: 16px;
+    padding-left: 38px;
+  }
+  .products-search__input :deep(input::placeholder) {
+    font-size: 14px;
+  }
   .products-search {
-    padding-block: 20px;
+    width: 100%;
     gap: 8px;
   }
 }

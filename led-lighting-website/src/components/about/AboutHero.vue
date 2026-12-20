@@ -26,23 +26,18 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
   <section class="about-hero">
     <PublicPageHeader
       :label="label"
+      :image="heroImage || '/videos/journey-parking.jpg'"
       :title="heading"
       :description="
         subtitle || '학교와 주차장, 산업 현장의 설치 환경에 맞춰 LED 조명을 설계하고 생산합니다.'
       "
       ><template #actions
-        ><PublicAction to="/products" variant="text"
+        ><PublicAction to="/products" variant="light"
           >LED 조명 제품 보기 <span aria-hidden="true">↗</span></PublicAction
         ></template
       ></PublicPageHeader
     >
     <div class="public-container">
-      <div class="about-supplied-image">
-        <img
-          :src="heroImage || '/images/home/home-feature-2.webp'"
-          :alt="heroImage ? '디에프코리아 소개 자료' : '주차장 천장에 선형 조명을 설치한 예시'"
-        />
-      </div>
       <div class="about-description">
         <div>
           <p class="public-eyebrow">Company profile</p>
@@ -58,24 +53,32 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
 .about-hero {
   background: var(--df-paper);
 }
-.about-supplied-image {
-  overflow: hidden;
+.about-hero :deep(.public-page-header) {
+  min-height: clamp(490px, 44vw, 710px);
+  --masthead-width: 82%;
 }
-.about-supplied-image img {
-  width: 100%;
-  max-height: 500px;
-  object-fit: cover;
+.about-hero :deep(.public-page-header::before) {
+  background:
+    linear-gradient(90deg, #080f1c 0%, #080f1cba 32%, transparent 76%),
+    linear-gradient(#080f1c70, transparent 50%, #080f1c55);
+}
+.about-hero :deep(.public-page-header h1) {
+  font-size: clamp(48px, 5.65vw, 90px);
+}
+.about-hero :deep(.public-page-header__aside > p) {
+  max-width: 390px;
+  font-size: clamp(17px, 1.4vw, 21px);
 }
 .about-description {
   display: grid;
-  gap: 80px;
+  gap: 5vw;
   padding: 69px 0 76px;
   border-bottom: 1px solid var(--df-line);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
 }
 .about-description__name {
   margin: 22px 0 0;
-  font-size: 22px;
+  font-size: clamp(23px, 2.2vw, 34px);
   line-height: 1.5;
   letter-spacing: -0.04em;
   font-weight: 600;
@@ -93,14 +96,26 @@ const heading = computed(() => props.title.replace(/<br\s*\/?>/gi, '\n'))
   word-break: keep-all;
   letter-spacing: -0.025em;
   white-space: pre-line;
-  font-size: var(--df-font-body, 16px);
+  font-size: clamp(17px, 1.45vw, 23px);
   font-weight: var(--df-weight-body, 400);
-  color: var(--df-muted);
+  color: var(--df-text);
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
-  .about-supplied-image img {
-    min-height: 220px;
+  .about-hero :deep(.public-page-header) {
+    min-height: 540px;
+    align-content: end;
+    --masthead-position: 54% center;
+  }
+  .about-hero :deep(.public-page-header__image) {
+    width: 100%;
+    mask-image: none;
+  }
+  .about-hero :deep(.public-page-header::before) {
+    background: linear-gradient(180deg, #080f1c9c, transparent 27%, #080f1cd4 64%, #080f1c);
+  }
+  .about-hero :deep(.public-page-header h1) {
+    font-size: clamp(39px, 10vw, 54px);
   }
   .about-description {
     grid-template-columns: 1fr;

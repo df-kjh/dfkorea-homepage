@@ -28,47 +28,45 @@ const selected = ref(0)
 </script>
 <template>
   <section class="home-features" aria-labelledby="features-title">
+    <div class="feature-visual">
+      <img
+        v-for="(feature, index) in features"
+        :key="feature.image"
+        :src="feature.image"
+        :alt="feature.alt"
+        :aria-hidden="selected !== index"
+        loading="lazy"
+      />
+    </div>
     <div class="public-container features-layout">
       <div class="features-heading">
         <p class="public-eyebrow">APPLICATIONS</p>
         <h2 id="features-title">공간별 조명 설계</h2>
       </div>
-      <div class="feature-visual">
-        <img
+      <div class="feature-list" :style="{ '--index': selected }">
+        <button
           v-for="(feature, index) in features"
-          :key="feature.image"
-          :src="feature.image"
-          :alt="feature.alt"
-          :aria-hidden="selected !== index"
-          loading="lazy"
-        />
+          :key="feature.title"
+          type="button"
+          :aria-expanded="selected === index"
+          :aria-disabled="selected === index"
+          :aria-controls="`application-${index}`"
+          @click="selected = index"
+        >
+          <span aria-hidden="true">0{{ index + 1 }}</span>
+          {{ feature.title }}
+        </button>
       </div>
-      <div class="feature-list">
-        <div v-for="(feature, index) in features" :key="feature.title" class="feature-row">
-          <h3>
-            <button
-              type="button"
-              :aria-expanded="selected === index"
-              :aria-disabled="selected === index"
-              :aria-controls="`application-${index}`"
-              @click="selected = index"
-            >
-              <span aria-hidden="true">0{{ index + 1 }}</span>
-              {{ feature.title }}
-              <svg
-                aria-hidden="true"
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path d="M2 10h16" />
-                <path v-if="selected !== index" d="M10 2v16" />
-              </svg>
-            </button>
-          </h3>
-          <p :id="`application-${index}`" :hidden="selected !== index">{{ feature.description }}</p>
+      <div class="feature-footer">
+        <div aria-live="polite">
+          <p
+            v-for="(feature, index) in features"
+            :key="feature.title"
+            :id="`application-${index}`"
+            :hidden="selected !== index"
+          >
+            {{ feature.description }}
+          </p>
         </div>
         <PublicAction variant="text" @click="emit('ctaClick')"
           >제품 살펴보기 <span aria-hidden="true">↗</span></PublicAction
@@ -79,113 +77,171 @@ const selected = ref(0)
 </template>
 <style scoped>
 .home-features {
-  padding-block: clamp(64px, 8vw, 128px);
-  background: var(--df-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #080f1c;
   color: white;
 }
-.features-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  gap: clamp(30px, 3.5vw, 56px) clamp(44px, 6vw, 100px);
-}
-.features-heading .public-eyebrow {
-  color: #a8c1ff;
-}
-.features-heading h2 {
-  margin-top: 16px;
-  font-size: clamp(32px, 3.4vw, 60px);
-  line-height: 1.24;
-  font-weight: 600;
-  letter-spacing: -0.055em;
-}
-.feature-visual {
-  grid-area: 1/1/3/2;
-  position: relative;
-  overflow: hidden;
-  min-height: clamp(430px, 35vw, 560px);
-}
-.feature-visual img {
+.feature-visual,
+.feature-visual img,
+.feature-visual::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.feature-visual {
+  z-index: -1;
+}
+.feature-visual::after {
+  content: '';
+  background:
+    linear-gradient(
+      180deg,
+      #080f1c,
+      #080f1c6b 21%,
+      transparent 43%,
+      #080f1c4d 58%,
+      #080f1cef 88%,
+      #080f1c
+    ),
+    linear-gradient(125deg, #080f1ca6, transparent 50%);
+}
+.feature-visual img {
   object-fit: cover;
   opacity: 0;
+  transform: scale(1.045);
 }
 .feature-visual img[aria-hidden='false'] {
   opacity: 1;
-  z-index: 1;
+  transform: scale(1);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .feature-visual img {
-    transition: opacity 0.45s ease;
-  }
-}
-.feature-row {
-  border-top: 1px solid #ffffff38;
-}
-.feature-row button {
+.features-layout {
   display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 20px 0;
-  width: 100%;
-  color: #c1ccdc;
-  font-size: clamp(20px, 1.8vw, 29px);
-  font-weight: 550;
-  letter-spacing: -0.035em;
-  line-height: 1.35;
+  flex-direction: column;
+  min-height: clamp(670px, 95svh, 1050px);
+  padding-block: calc(var(--df-header-height) + 4svh) clamp(62px, 7svh, 110px);
 }
-.feature-row button[aria-expanded='true'],
-.feature-row button:hover {
+.features-heading {
+  flex: 1;
+  padding-bottom: 180px;
+}
+.features-heading .public-eyebrow {
+  color: #aecaff;
+}
+.features-heading h2 {
+  margin-top: 16px;
+  font-size: clamp(34px, 4.8vw, 82px);
+  font-weight: 570;
+  line-height: 1.22;
+  letter-spacing: -0.06em;
+}
+.feature-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #ffffff54;
+}
+.feature-list::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: calc(100% / 3);
+  height: 2px;
+  background: #aad6ff;
+  box-shadow: 0 0 15px #3e84ff;
+  transform: translateX(calc(100% * var(--index)));
+}
+.feature-list button {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(12px, 1.3vw, 22px);
+  padding-block: 20px;
+  color: #e0e7f2;
+  font-size: clamp(20px, 2.3vw, 38px);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px 18px #080f1c;
+}
+.feature-list button[aria-expanded='true'],
+.feature-list button:hover {
   color: white;
 }
-.feature-row button[aria-expanded='true'] {
+.feature-list button[aria-expanded='true'] {
   cursor: default;
 }
-.feature-row button span {
-  width: 18px;
-  font-size: 13px;
+.feature-list span {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  color: #a8c1ff;
 }
-.feature-row button svg {
-  margin-left: auto;
+.feature-list [aria-expanded='true'] span {
+  color: #a8d8ff;
 }
-.feature-row p {
-  margin: -6px 0 26px 42px;
-  color: #c1ccdc;
-  font-size: clamp(15px, 1.2vw, 18px);
-  line-height: 1.7;
+.feature-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+  margin-top: 24px;
+}
+.feature-footer p {
+  max-width: 31em;
+  min-height: 3.3em;
+  color: #e5ebf5;
+  font-size: clamp(16px, 1.35vw, 21px);
+  line-height: 1.65;
   letter-spacing: -0.02em;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.feature-list :deep(.public-action) {
-  margin-top: 24px;
+.feature-footer :deep(.public-action) {
+  flex-shrink: 0;
+  padding-top: 0;
+  margin-right: 82px;
   color: white;
   border-bottom-color: #ffffff80;
 }
-.feature-list :deep(.public-action:hover) {
+.feature-footer :deep(.public-action:hover) {
   color: #a8c1ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feature-visual img {
+    transition:
+      opacity 0.55s,
+      transform 1.1s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  .feature-list::after {
+    transition: transform 0.5s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
 }
 @media (max-width: 820px) {
   .features-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    gap: 24px;
+    padding-bottom: 52px;
+    min-height: min(94svh, 800px);
   }
-  .feature-visual {
-    grid-area: auto;
-    min-height: 0;
-    aspect-ratio: 1.62;
+  .feature-list button {
+    font-size: clamp(16px, 4.5vw, 24px);
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 14px;
   }
-  .feature-row button {
-    padding-block: 16px;
+  .feature-list span {
+    font-size: 12px;
   }
-  .feature-list :deep(.public-action) {
-    margin-top: 16px;
+  .feature-footer {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .feature-footer p {
+    min-height: 4.95em;
+    font-size: 15px;
+  }
+  .feature-footer :deep(.public-action) {
+    margin-right: 0;
   }
 }
 </style>

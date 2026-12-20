@@ -46,7 +46,6 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 </script>
 <template>
   <div class="kinda-visual">
-    <p class="visual-label">기능 화면 예시</p>
     <div class="demo-window">
       <div class="demo-chrome">
         <KindaLogo class="demo-brand" compact />
@@ -104,8 +103,8 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
                   :class="{ 'is-selected': lamp.selected }"
                   :cx="lamp.x"
                   :cy="lamp.y"
-                  r="17"
-                  :style="lamp.selected ? { opacity: 0.25 + brightness / 133 } : undefined"
+                  :r="lamp.selected ? 8 + brightness * 0.18 : 17"
+                  :style="lamp.selected ? { opacity: brightness / 100 } : undefined"
                 />
                 <circle
                   class="lamp"
@@ -115,7 +114,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
                   r="7"
                   :style="
                     lamp.selected
-                      ? { fill: `hsl(225 95% ${85 - appliedBrightness * 0.28}%)` }
+                      ? { fill: `hsl(225 95% ${58 + appliedBrightness * 0.41}%)` }
                       : undefined
                   "
                 />
@@ -208,7 +207,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <circle cx="8" cy="8" r="6" stroke="currentColor" />
         <path d="M8 7v4M8 4v1" stroke="currentColor" stroke-width="1.5" /></svg
-      >기능 이해를 위한 화면 예시입니다. 실제 조명은 제어하지 않습니다.
+      >킨다 체험 화면입니다. 실제 조명은 제어하지 않습니다.
     </p>
   </div>
 </template>
@@ -218,16 +217,11 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   min-width: 0;
   padding: 0;
 }
-.visual-label {
-  margin: 0 0 15px;
-  color: #53647b;
-  font-size: 13px;
-  text-align: right;
-}
 .demo-window {
   position: relative;
-  border: 1px solid #cdd9dc;
-  border-radius: 3px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  box-shadow: 0 18px 65px -26px #15365f47;
   overflow: hidden;
   background: #fff;
 }
@@ -341,7 +335,7 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
 }
 .plan {
   padding: 16px 10px;
-  background: #eef2fa;
+  background: #101e34;
   position: relative;
   min-width: 0;
   display: grid;
@@ -352,35 +346,36 @@ async function handleTabKey(event: KeyboardEvent, index: number) {
   height: auto;
 }
 .plan-line {
-  stroke: #9aabb6;
+  stroke: #667894;
   stroke-width: 1;
   fill: none;
 }
 .plan-label {
-  fill: #53647b;
+  fill: #becce1;
   font-family: var(--font-family-sans);
   font-size: 12px;
 }
 .lamp {
-  fill: #dcecd7;
-  stroke: #35754e;
+  fill: #ccfbf0;
+  stroke: #7ec8b7;
   stroke-width: 1.5;
 }
 .lamp-halo {
-  fill: #dcecd740;
-  stroke: #35754e30;
+  fill: #a4f9df18;
+  stroke: #a4f9df44;
   stroke-width: 1;
 }
 .lamp.is-selected {
   fill: #6b9cb8;
-  stroke: #245bff;
+  stroke: #a3d2ff;
 }
 .lamp-halo.is-selected {
-  fill: #245bff10;
-  stroke: #245bff40;
+  fill: #638fff70;
+  stroke: #669dff;
+  filter: drop-shadow(0 0 8px #609dff);
 }
 .lamp-caption {
-  fill: #53647b;
+  fill: #becce1;
   font-family: var(--font-family-sans);
   font-size: 10px;
 }

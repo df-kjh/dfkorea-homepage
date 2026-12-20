@@ -1,21 +1,21 @@
 <template>
   <div class="blog">
-    <main class="df-news-main">
-      <BlogHeader
-        title="회사 소식"
-        subtitle="디에프코리아의 제품과 회사 소식을 전합니다."
-      /><CategoryFilter
-        :categories="categories"
-        :selected-category="selectedCategory"
-        @category-change="handleCategoryChange"
-      />
-      <div class="df-news-count">
-        <span>{{
-          selectedCategory === '전체'
-            ? `전체 게시글 ${totalPosts}개`
-            : `불러온 게시글 중 ${filteredPosts.length}개`
-        }}</span>
-        <p v-if="selectedCategory !== '전체'">현재 불러온 게시글에서 분류합니다.</p>
+    <BlogHeader />
+    <div class="df-news-main public-container">
+      <div class="df-news-tools">
+        <CategoryFilter
+          :categories="categories"
+          :selected-category="selectedCategory"
+          @category-change="handleCategoryChange"
+        />
+        <div class="df-news-count">
+          <span>{{
+            selectedCategory === '전체'
+              ? `전체 게시글 ${totalPosts}개`
+              : `불러온 게시글 중 ${filteredPosts.length}개`
+          }}</span>
+          <p v-if="selectedCategory !== '전체'">현재 불러온 게시글에서 분류합니다.</p>
+        </div>
       </div>
       <div v-if="fetchError && !loading" class="df-news-state" role="alert">
         <p>게시글을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.</p>
@@ -36,7 +36,7 @@
         </div>
         <div v-if="hasMore && !loading" ref="observerTarget" class="h-4"></div
       ></template>
-    </main>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -156,29 +156,30 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* The routed list supplies its own container/inset; avoid nesting the global page inset. */
-.df-news-main :deep(.public-page-header) {
-  padding: 0 0 43px;
-}
-.df-news-main :deep(.public-container) {
-  padding-inline: 0;
-}
-
 .blog {
   width: 100%;
   background: var(--df-paper);
   color: var(--df-ink);
 }
 .df-news-main {
-  max-width: var(--df-width);
-  margin: auto;
-  padding: var(--df-page-top) var(--df-gutter) 90px;
+  padding-block: 14px 80px;
+}
+.df-news-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--df-line);
+}
+.df-news-tools :deep(.df-categories) {
+  border: 0;
+  padding-block: 14px;
 }
 .df-news-count {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  margin: 23px 0 37px;
+  margin: 0 0 4px;
   line-height: 1.8;
   font-size: var(--df-font-meta, 13px);
   color: var(--df-muted);
@@ -207,7 +208,7 @@ onMounted(() => {
 @media (max-width: 640px) {
   .df-news-count {
     display: block;
-    margin-bottom: 27px;
+    margin-bottom: 14px;
   }
   .df-news-count p {
     margin-top: 6px;

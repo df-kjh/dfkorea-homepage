@@ -6,13 +6,17 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-  title: 'Latest News',
-  subtitle:
-    'Stay updated with the latest breakthroughs in LED technology, design awards, and our journey toward sustainability.',
+  title: '회사 소식',
+  subtitle: '',
 })
 </script>
 
 <template>
-  <PublicPageHeader label="Newsroom" :title="title" :description="subtitle" />
+  <PublicPageHeader
+    label="Newsroom"
+    image="/videos/light-space.jpg"
+    :title="title"
+    :description="subtitle"
+  />
 </template>
 <style scoped></style>

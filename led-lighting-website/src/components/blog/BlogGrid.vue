@@ -13,18 +13,7 @@ const handlePostClick = (post: Post) => emit('postClick', post)
   </div>
 </template>
 <style scoped>
-.df-news-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 55px 36px;
-}
 .df-news-grid article {
-  min-width: 0;
-}
-@media (max-width: 640px) {
-  .df-news-grid {
-    grid-template-columns: 1fr;
-    gap: 39px;
-  }
+  border-bottom: 1px solid var(--df-line);
 }
 </style>

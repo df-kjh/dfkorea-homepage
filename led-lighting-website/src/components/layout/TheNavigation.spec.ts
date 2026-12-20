@@ -107,6 +107,22 @@ describe('public navigation', () => {
     await flushPromises()
     expect(header.attributes('data-tone')).toBe('ink')
   })
+  it('uses the same contrast switch on a public detail masthead', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+    const hero = document.createElement('header')
+    hero.dataset.pageHero = ''
+    document.body.append(hero)
+    const rect = vi
+      .spyOn(hero, 'getBoundingClientRect')
+      .mockReturnValue({ top: 0, bottom: 420 } as DOMRect)
+    const { wrapper } = await setup('/blog/article')
+    const header = wrapper.get('[data-site-header]')
+    expect(header.attributes('data-tone')).toBe('ink')
+    rect.mockReturnValue({ top: -390, bottom: 30 } as DOMRect)
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(header.attributes('data-tone')).toBe('paper')
+  })
   it('retains company details, all menu routes and external links in the footer', async () => {
     const { router } = await setup('/about')
     const footer = mount(TheFooter, {

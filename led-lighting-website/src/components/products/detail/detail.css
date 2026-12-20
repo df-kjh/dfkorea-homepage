@@ -866,3 +866,62 @@
     font-size: 15px;
   }
 }
+
+/* The editor renders the same Vue tree. Limit the photographic header and
+   navigation inset to the real, full-width product page. */
+.public-site .product-detail-template:not(.is-preview) {
+  padding-top: 0;
+}
+.public-site .product-detail-template [data-page-hero] {
+  padding-top: var(--df-header-height);
+  background: var(--df-ink);
+}
+.public-site .product-detail-template .detail-breadcrumb {
+  color: #c8d3e4;
+  min-height: 58px;
+  border-bottom: 1px solid #ffffff1f;
+}
+.public-site .product-detail-template .detail-breadcrumb .public-action {
+  border: none;
+}
+.public-site .product-detail-template .detail-breadcrumb .public-action:hover {
+  color: white;
+}
+.public-site .product-detail-template .detail-hero--cover::after {
+  background:
+    linear-gradient(90deg, #080f1ce8 0%, #080f1c99 30%, transparent 82%),
+    linear-gradient(#080f1c4d, transparent 35%, #080f1cbd);
+}
+.public-site .product-detail-template .detail-hero--cover {
+  min-height: clamp(520px, 45cqw, 710px);
+}
+.public-site .product-detail-template .detail-hero-copy {
+  padding-top: clamp(34px, 4.4cqw, 76px);
+}
+.public-site .product-detail-template .detail-hero h1 {
+  font-weight: 620;
+  font-size: clamp(36px, 5cqw, 74px);
+  line-height: 1.2;
+}
+.public-site .product-detail-template .detail-hero-note {
+  background: #080f1cab;
+  border: 0;
+}
+.public-site .product-detail-template .detail-section {
+  padding-block: clamp(54px, 6vw, 96px);
+}
+.public-site .product-detail-template .detail-spec-table tr:first-child {
+  border-top-color: var(--df-ink);
+}
+.public-site .product-detail-template .detail-inquiry {
+  background: #101c2e;
+  color: white;
+}
+.public-site .product-detail-template .detail-inquiry :is(.detail-kicker, div > p) {
+  color: var(--detail-subtle);
+}
+@container (max-width:800px) {
+  .public-site .product-detail-template .detail-hero--cover::after {
+    background: linear-gradient(#080f1cd9, #080f1c99 55%, #080f1cad);
+  }
+}

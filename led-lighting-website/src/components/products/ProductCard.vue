@@ -29,6 +29,7 @@ function handleClick(event: MouseEvent) {
         <div class="df-product-card__badges">
           <ProductBadge v-if="product.isNew" type="new" /><ProductBadge
             v-if="product.isFeatured"
+            class="df-product-card__featured"
             type="main"
           />
         </div>
@@ -60,7 +61,7 @@ function handleClick(event: MouseEvent) {
 }
 .df-product-card__image {
   position: relative;
-  aspect-ratio: 1.3;
+  aspect-ratio: 1.43;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,8 +71,8 @@ function handleClick(event: MouseEvent) {
 .df-product-card__image img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  padding: 16px;
+  object-fit: cover;
+  padding: 0;
   mix-blend-mode: multiply;
   transition: transform 0.35s;
 }
@@ -93,7 +94,7 @@ function handleClick(event: MouseEvent) {
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--df-line);
+  background: #ffffffd9;
   border-radius: 50%;
   font-size: 19px;
 }
@@ -106,14 +107,17 @@ function handleClick(event: MouseEvent) {
   background: var(--df-ink);
   border-radius: 2px;
 }
+:global(.public-site.is-home .df-product-card__featured) {
+  display: none;
+}
 .df-product-card__copy {
-  padding-top: 22px;
+  padding-top: 16px;
 }
 .df-product-card__category {
   font-size: var(--df-font-label, 14px);
   color: var(--df-accent);
   overflow-wrap: anywhere;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
 }
 .df-product-card h3 {
   font-size: 23px;

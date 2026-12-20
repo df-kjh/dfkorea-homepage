@@ -1,9 +1,9 @@
 #quote-widget {
-  --ink: #101a2a;
-  --accent: #245bff;
+  --ink: #080f1c;
+  --accent: #2058ee;
   --muted: #5a687c;
   --line: #dce2eb;
-  --paper: #f5f7fb;
+  --paper: #f3f5f8;
   --soft: #edf2fa;
 }
 #quote-widget * {
@@ -391,7 +391,7 @@
     background: #dce6ff;
   }
   #quote-widget .primary:hover:not(:disabled) {
-    background: #1748e3;
+    background: var(--accent);
   }
 }
 #quote-widget aside {
@@ -1352,20 +1352,19 @@
   position: fixed;
   right: var(--q-edge);
   bottom: var(--q-launcher-bottom);
-  height: 54px;
-  padding: 0 22px;
+  height: 50px;
+  padding: 0 19px;
   background: var(--accent);
+  border: 1px solid #ffffff42;
   color: white;
   font-size: 16px;
-  font-weight: 680;
+  font-weight: 580;
   border-radius: 999px;
-  box-shadow:
-    0 6px 24px #1034af42,
-    0 2px 6px #071c5b26;
+  box-shadow: 0 5px 22px #080f1c24;
   z-index: 10000;
 }
 #quote-widget .q-launcher:hover {
-  background: #1748e3;
+  background: #1241c6;
 }
 #quote-widget .q-count {
   color: var(--accent);
@@ -1487,7 +1486,7 @@
     inset: auto var(--q-edge) var(--q-edge) auto;
     width: 472px;
     height: var(--q-height);
-    border-radius: 22px;
+    border-radius: 14px;
     box-shadow:
       0 20px 68px #101a2a33,
       0 2px 12px #101a2a14,

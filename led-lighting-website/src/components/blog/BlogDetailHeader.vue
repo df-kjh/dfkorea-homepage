@@ -52,17 +52,21 @@ const handleBookmark = () => {
 
 <style scoped>
 .df-article-heading {
-  margin-bottom: 45px;
+  max-width: 900px;
+  --df-line: #ffffff40;
+  --df-muted: #b9c7db;
 }
 .df-article-category {
   letter-spacing: 0.04em;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   font-size: var(--df-font-label, 14px);
   color: var(--df-muted);
   overflow-wrap: anywhere;
 }
 .df-article-heading h1 {
-  font-size: clamp(34px, 4vw, 57px);
+  font-size: clamp(32px, 3.25vw, 54px);
+  word-break: keep-all;
+  text-wrap: balance;
   line-height: 1.28;
   letter-spacing: -0.06em;
   overflow-wrap: anywhere;
@@ -74,9 +78,9 @@ const handleBookmark = () => {
   justify-content: space-between;
   gap: 25px;
   margin-top: 32px;
-  padding: 20px 0;
+  padding: 16px 0 0;
   border-top: 1px solid var(--df-line);
-  border-bottom: 1px solid var(--df-line);
+
   flex-wrap: wrap;
 }
 .df-article-meta > div:first-child {
@@ -107,7 +111,8 @@ const handleBookmark = () => {
   color: var(--df-muted);
 }
 .df-article-actions button:hover {
-  background: var(--df-surface);
+  background: #ffffff20;
+  color: white;
 }
 .df-article-actions button:focus-visible {
   outline: 2px solid var(--df-accent);
@@ -120,9 +125,7 @@ const handleBookmark = () => {
   .df-article-heading h1 {
     font-size: 32px;
   }
-  .df-article-heading {
-    margin-bottom: 30px;
-  }
+
   .df-article-meta {
     margin-top: 25px;
     padding-block: 15px;

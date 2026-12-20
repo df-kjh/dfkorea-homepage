@@ -30,26 +30,32 @@ const formatDate = (value: string) =>
           :src="getImageUrl(post.image)"
           :alt="post.title"
           loading="lazy"
-        /><span v-else class="df-news-placeholder" aria-hidden="true">DF KOREA<br />NEWSROOM</span
-        ><span class="df-news-arrow" aria-hidden="true">↗</span>
+        /><span v-else class="df-news-placeholder" aria-hidden="true">DF KOREA<br />NEWSROOM</span>
       </div>
-      <div class="df-news-meta">
-        <span>{{ post.category }}</span
-        ><time :datetime="post.createdAt">{{ formatDate(post.createdAt) }}</time>
+      <div class="df-news-copy">
+        <div class="df-news-meta">
+          <span>{{ post.category }}</span
+          ><time :datetime="post.createdAt">{{ formatDate(post.createdAt) }}</time>
+        </div>
+        <h3>{{ post.title }}</h3>
+        <p class="df-news-excerpt">{{ post.excerpt }}</p>
       </div>
-      <h3>{{ post.title }}</h3>
-      <p class="df-news-excerpt">{{ post.excerpt }}</p></a
+      <span class="df-news-arrow" aria-hidden="true">↗</span></a
     ></NuxtLink
   >
 </template>
 <style scoped>
 .df-news-card {
-  display: block;
-  min-width: 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 26%) minmax(0, 1fr) auto;
+  gap: clamp(22px, 4vw, 74px);
+  padding-block: clamp(24px, 2.4vw, 40px);
+  text-decoration: none;
   color: var(--df-ink);
 }
 .df-news-image {
-  aspect-ratio: 1.55;
+  aspect-ratio: 1.65;
   background: var(--df-surface);
   position: relative;
   overflow: hidden;
@@ -72,23 +78,30 @@ const formatDate = (value: string) =>
   color: var(--df-muted);
 }
 .df-news-arrow {
-  position: absolute;
-  bottom: 15px;
-  right: 15px;
+  border: 1px solid var(--df-line);
+  transition:
+    color 0.2s,
+    background 0.2s;
   border-radius: 50%;
   background: #ffffffeb;
   color: var(--df-text);
-  width: 33px;
-  height: 33px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
   font-size: 20px;
 }
+.df-news-card:hover .df-news-arrow {
+  background: var(--df-ink);
+  color: white;
+}
+.df-news-meta > span {
+  color: var(--df-accent);
+  font-weight: 600;
+}
 .df-news-meta {
   display: flex;
-  justify-content: space-between;
   gap: 16px;
-  margin-top: 22px;
   font-size: var(--df-font-meta, 13px);
   color: var(--df-muted);
   flex-wrap: wrap;
@@ -99,10 +112,11 @@ const formatDate = (value: string) =>
   color: var(--df-muted);
 }
 .df-news-card h3 {
-  font-size: 27px;
+  font-size: clamp(23px, 2.05vw, 32px);
+  word-break: keep-all;
   letter-spacing: -0.045em;
   line-height: 1.45;
-  margin-top: 14px;
+  margin-top: 10px;
   overflow-wrap: anywhere;
   font-weight: 600;
 }
@@ -112,7 +126,7 @@ const formatDate = (value: string) =>
   -webkit-line-clamp: 2;
   overflow: hidden;
   line-height: 1.9;
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: var(--df-font-body, 16px);
   font-weight: var(--df-weight-body, 400);
   color: var(--df-muted);
@@ -122,7 +136,13 @@ const formatDate = (value: string) =>
   outline: 2px solid var(--df-accent);
   outline-offset: 6px;
 }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
+  .df-news-card {
+    display: block;
+  }
+  .df-news-arrow {
+    display: none;
+  }
   .df-news-card h3 {
     font-size: 23px;
   }

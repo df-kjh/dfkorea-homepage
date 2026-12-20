@@ -3,7 +3,7 @@
 #include <vector>
 #include <cmath>
 using namespace std;
-constexpr int W=1920,H=1080, fps=30, sceneFrames=27*fps, filmFrames=30*fps;
+constexpr int W=1920,H=1080, fps=30, sceneFrames=393, filmFrames=15*fps;
 struct Mask {
   int w,h;
   vector<unsigned char> pixels;
@@ -19,11 +19,11 @@ struct Mask {
     CGColorSpaceRelease(space);
   }
 };
-Mask title(NSString *line,bool large) {
+Mask title(NSString *line) {
   Mask image(1480,140);
   image.draw(^{
-    CGFloat size=large?86:46;
-    NSFont *font=[NSFont fontWithName:large?@"AppleSDGothicNeo-SemiBold":@"AppleSDGothicNeo-Medium" size:size];
+    CGFloat size=82;
+    NSFont *font=[NSFont fontWithName:@"AppleSDGothicNeo-SemiBold" size:size];
     [line drawAtPoint:NSMakePoint(0,5) withAttributes:@{NSFontAttributeName:font, NSForegroundColorAttributeName:NSColor.whiteColor, NSKernAttributeName:@(-.042*size)}];
   });
   return image;
@@ -42,7 +42,7 @@ void overlay(const Mask &a,int left,int top,double opacity) {
     for(int c=0;c<3;++c) dst[c]=round(dst[c]*(1.-mix)+src[c]*opacity);
   }
 }
-struct Card { double start,end; Mask headline,caption; };
+struct Card { double start,end; Mask headline; };
 int main(int argc,char **argv) {
  @autoreleasepool {
   if(argc!=2) return 2;
@@ -61,16 +61,15 @@ int main(int argc,char **argv) {
     [name drawAtPoint:NSMakePoint((800-[name sizeWithAttributes:attr].width)/2,15) withAttributes:attr];
   });
   Card cards[]={
-    {.6,6.96,title(@"디에프코리아",true),title(@"공용부와 산업 공간을 위한 LED 조명을 만듭니다.",false)},
-    {7.54,11.88,title(@"LED 소자",true),title(@"설치 환경에 맞춰 조명을 설계하고 생산합니다.",false)},
-    {12.08,16.42,title(@"LED 몰드바",true),title(@"길게 이어진 통로를 따라 빛을 한 줄로 잇습니다.",false)},
-    {16.72,22.80,title(@"LED 주차장등",true),title(@"차량이 지나는 길과 주차 구역을 밝힙니다.",false)},
-    {23.04,26.68,title(@"스마트 조명 제어 시스템 킨다",true),title(@"구역별 조명 상태를 확인하고 밝기를 조절합니다.",false)}
+    {.28,3.30,title(@"디에프코리아")},
+    {3.57,5.85,title(@"LED 소자")},
+    {6.08,8.43,title(@"LED 몰드바")},
+    {8.65,12.24,title(@"LED 주차장등")}
   };
   // A soft local scrim keeps letters readable without dimming the light sources above.
   vector<float> shade(W*H);
   for(int y=0;y<H;y++) for(int x=0;x<W;x++){
-    shade[y*W+x]=.82*ease((y-385.)/480.)*(1.-.9*ease((x-880.)/1030.));
+    shade[y*W+x]=.66*ease((y-485.)/410.)*(1.-ease((x-560.)/900.));
   }
   // A warm wash behind the mark falls off to cooler silver at the edges.
   // Cache it once so that fully exposed frames stay still during the end hold.
@@ -87,18 +86,17 @@ int main(int argc,char **argv) {
   for(int n=0;n<filmFrames;n++){
     double t=n/double(fps);
     if(n<sceneFrames && fread(frame,1,sizeof frame,stdin)!=sizeof frame) return 3;
-    double cut=ease((t-26.25)/.75), intro=ease(t/.65);
+    double cut=ease((t-12.5)/.6), intro=ease(t/.35);
     for(auto &card:cards){
-      double au=ease((t-card.start)/.71), bu=ease((t-card.start-.23)/.75);
-      double fade=ease((card.end-t)/.49);
-      if(au*fade<=0) continue;
-      for(int y=385;y<H;y++) for(int x=0;x<W;x++){
+      double enter=ease((t-card.start)/.40);
+      double opacity=enter*ease((card.end-t)/.30);
+      if(opacity<=0) continue;
+      for(int y=485;y<H;y++) for(int x=0;x<W;x++){
         auto p=frame[y][x];
-        float k=shade[y*W+x]*au*fade;
+        float k=shade[y*W+x]*opacity;
         for(int c=0;c<3;c++) p[c]=p[c]*(1.f-k)+(4+c*4)*k;
       }
-      overlay(card.headline,144,706+round(23*(1-au)),au*fade);
-      overlay(card.caption,147,782+round(19*(1-bu)),bu*fade*.93);
+      overlay(card.headline,144,768+round(16*(1-enter)),opacity);
     }
     if(intro<1) {
       for(auto &row:frame) for(auto &p:row)
@@ -106,9 +104,9 @@ int main(int argc,char **argv) {
     }
     if(n>=sceneFrames) memcpy(frame,backdrop.pixels.data(),sizeof frame);
     else if(cut>0) overlay(backdrop,0,0,cut);
-    double reveal=ease((t-27.)/.57);
+    double reveal=ease((t-13.1)/.36);
     overlay(logo,(W-logo.w)/2-7,319+round(12*(1-reveal)),reveal);
-    overlay(company,(W-company.w)/2,624,ease((t-27.35)/.55));
+    overlay(company,(W-company.w)/2,624,ease((t-13.24)/.38));
     if(fwrite(frame,1,sizeof frame,stdout)!=sizeof frame) return 4;
   }
  }

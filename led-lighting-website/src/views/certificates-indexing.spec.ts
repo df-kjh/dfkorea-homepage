@@ -101,7 +101,7 @@ describe('certificate sitemap destinations', () => {
     })
     await flushPromises()
     expect(wrapper.get('h1').text()).toBe(heading)
-    expect(wrapper.get('label[for="certificate-document"]').text()).toContain(`${count} DOCUMENTS`)
+    expect(wrapper.get('label[for="certificate-document"]').text()).toContain(`총 ${count}개`)
     expect(wrapper.findAll('select option')).toHaveLength(count)
     const selectedId = (wrapper.get('select').element as HTMLSelectElement).value
     const selected = certificates.find((certificate) => certificate.id === selectedId)!

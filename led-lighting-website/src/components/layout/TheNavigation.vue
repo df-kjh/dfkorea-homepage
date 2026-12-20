@@ -8,10 +8,7 @@ const isMenuOpen = ref(false)
 const menuToggle = ref<HTMLButtonElement | null>(null)
 const navigation = ref<HTMLElement | null>(null)
 const heroVisible = ref(true)
-const isHome = computed(() => route.path === '/')
-const tone = computed(() =>
-  isHome.value && heroVisible.value && !isMenuOpen.value ? 'ink' : 'paper',
-)
+const tone = computed(() => (heroVisible.value && !isMenuOpen.value ? 'ink' : 'paper'))
 const isActive = (path: string) => route.path === path || route.path.startsWith(`${path}/`)
 let mounted = false
 let isDesktop = false
@@ -46,7 +43,7 @@ function handleResize() {
 function updateHeroPosition() {
   // The hero stays pinned while the camera moves. Only switch to the paper
   // header when the image itself moves out from behind the navigation.
-  if (!isHome.value || !observedHero) return
+  if (!observedHero) return
   const rect = observedHero.getBoundingClientRect()
   heroVisible.value = rect.bottom > 80 && rect.top < window.innerHeight
 }
@@ -57,17 +54,20 @@ function disconnectHero() {
   domObserver = null
   observedHero = null
 }
-async function observeHomeHero() {
+async function observeHero() {
   const version = ++observationVersion
   disconnectHero()
-  heroVisible.value = isHome.value
-  if (!mounted || !isHome.value) return
+  heroVisible.value = true
+  if (!mounted) return
   await nextTick()
-  if (!mounted || version !== observationVersion || !isHome.value) return
+  if (!mounted || version !== observationVersion) return
   const root = document.getElementById('public-content') || document.body
   const refresh = () => {
-    if (!mounted || !isHome.value || version !== observationVersion) return
-    const hero = root.querySelector<HTMLElement>('[data-light-hero]')
+    if (!mounted || version !== observationVersion) return
+    // Nuxt may still have a departing page mounted while resolving a new route.
+    const hero = root.querySelector<HTMLElement>(
+      route.path === '/' ? '[data-light-hero]' : '[data-page-hero]',
+    )
     if (hero === observedHero) {
       if (!hero) heroVisible.value = false
       return
@@ -82,7 +82,7 @@ async function observeHomeHero() {
     if (typeof IntersectionObserver !== 'undefined') {
       heroObserver = new IntersectionObserver(
         (entries) => {
-          if (isHome.value && observedHero === hero && version === observationVersion)
+          if (observedHero === hero && version === observationVersion)
             heroVisible.value = Boolean(entries[0]?.isIntersecting)
         },
         { rootMargin: '-80px 0px 0px 0px', threshold: 0 },
@@ -100,7 +100,7 @@ watch(
   () => route.path,
   () => {
     closeMenu()
-    void observeHomeHero()
+    void observeHero()
   },
   { flush: 'post' },
 )
@@ -112,7 +112,7 @@ onMounted(() => {
   window.addEventListener('resize', handleResize, { passive: true })
   if (typeof IntersectionObserver === 'undefined')
     window.addEventListener('scroll', updateHeroPosition, { passive: true })
-  void observeHomeHero()
+  void observeHero()
 })
 onBeforeUnmount(() => {
   mounted = false
@@ -211,7 +211,8 @@ onBeforeUnmount(() => {
   inset: 0 0 auto;
   z-index: 60;
   color: var(--df-ink);
-  background: var(--df-paper);
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--df-line);
   transition:
     background-color 0.22s,
@@ -220,8 +221,11 @@ onBeforeUnmount(() => {
 }
 .public-nav[data-tone='ink'] {
   color: white;
-  background: transparent;
-  border-bottom-color: rgb(255 255 255 / 22%);
+  /* The masthead may include a white product photo behind the fixed links.
+     Keep a dark layer through the logo and text, then fade at the bottom. */
+  background: linear-gradient(#080f1cd9, #080f1cbf 65%, #080f1c94);
+  backdrop-filter: none;
+  border-bottom-color: rgb(255 255 255 / 15%);
 }
 .public-nav__bar {
   height: var(--df-header-height);
@@ -269,7 +273,7 @@ onBeforeUnmount(() => {
 .public-nav__desktop a::after {
   content: '';
   position: absolute;
-  inset: auto 0 4px;
+  inset: auto 0 2px;
   height: 2px;
   background: currentColor;
   transform: scaleX(0);
@@ -282,12 +286,18 @@ onBeforeUnmount(() => {
 .public-nav__mobile a:hover {
   color: var(--df-accent);
 }
+.public-nav[data-tone='ink'] a.is-current {
+  color: white;
+}
+.public-nav[data-tone='ink'] a.is-current::after {
+  background: #94bcff;
+}
 .public-nav__tools {
   justify-self: end;
   gap: clamp(16px, 2vw, 32px);
 }
 .public-nav__kinda {
-  gap: 6px;
+  gap: 8px;
   font-size: 15px;
   min-height: 44px;
 }

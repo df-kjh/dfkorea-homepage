@@ -1,10 +1,22 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
+
 interface Props {
   categories: string[]
   selectedCategory: string
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+const categoryBar = ref<HTMLElement | null>(null)
+
+// A reset can originate outside the scrolled strip. Restore only this strip,
+// without scrollIntoView moving the user's page or changing keyboard focus.
+watch(
+  () => props.selectedCategory,
+  (category) => {
+    if (category === '전체' && categoryBar.value) categoryBar.value.scrollLeft = 0
+  },
+)
 
 const emit = defineEmits<{
   categoryChange: [category: string]
@@ -16,7 +28,7 @@ const handleCategoryClick = (category: string) => {
 </script>
 
 <template>
-  <div class="df-categories" aria-label="분류">
+  <div ref="categoryBar" class="df-categories" aria-label="분류">
     <button
       v-for="category in categories"
       :key="category"
@@ -33,16 +45,14 @@ const handleCategoryClick = (category: string) => {
 .df-categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
-  padding: 21px 0;
-  border-top: 1px solid var(--df-line);
+  gap: 0 clamp(14px, 1.3vw, 34px);
+  padding: 10px 0 16px;
   border-bottom: 1px solid var(--df-line);
 }
 .df-categories button {
   min-height: 42px;
-  padding: 10px 20px;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   line-height: 1.6;
   transition:
@@ -55,12 +65,11 @@ const handleCategoryClick = (category: string) => {
   overflow-wrap: anywhere;
 }
 .df-categories button:hover {
-  background: var(--df-surface);
+  color: var(--df-accent);
 }
 .df-categories button.is-selected {
-  background: var(--df-ink);
-  border-color: var(--df-ink);
-  color: var(--df-paper);
+  border-color: var(--df-accent);
+  color: var(--df-accent);
 }
 .df-categories button:focus-visible {
   outline: 2px solid var(--df-accent);
@@ -68,11 +77,19 @@ const handleCategoryClick = (category: string) => {
 }
 @media (max-width: 640px) {
   .df-categories {
-    gap: 7px;
-    padding-block: 17px;
+    gap: 22px;
+    padding-block: 8px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+    scroll-padding-inline: 10px;
+    padding-right: 30px;
+    mask-image: linear-gradient(to left, transparent, black 28px);
   }
   .df-categories button {
-    padding: 9px 15px;
+    padding: 9px 0;
+    flex: none;
+    outline-offset: -2px;
     min-height: 44px;
   }
 }

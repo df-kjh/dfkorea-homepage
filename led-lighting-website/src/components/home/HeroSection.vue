@@ -22,10 +22,10 @@ const cameraSources = {
 // navigation, land on a clean frame, including when playback is paused.
 const chapters = [
   { start: 0, seekTo: 0, label: '빛의 물결' },
-  { start: 7.5, seekTo: 7.85, label: 'LED 소자' },
-  { start: 12, seekTo: 12.35, label: '몰드바' },
-  { start: 17, seekTo: 17, label: '주차장등' },
-  { start: 23, seekTo: 23.55, label: '공간 조명' },
+  { start: 3.5, seekTo: 3.75, label: 'LED 소자' },
+  { start: 6, seekTo: 6.25, label: '몰드바' },
+  { start: 8.5, seekTo: 8.5, label: '주차장등' },
+  { start: 12.5, seekTo: 12.75, label: '공간 조명' },
 ]
 const current = computed(() => chapters.filter(({ start }) => time.value >= start).length - 1)
 let observer: IntersectionObserver | undefined
@@ -116,8 +116,7 @@ onBeforeUnmount(() => {
     <div ref="viewport" class="hero-viewport" :style="style">
       <section
         class="hero-shell"
-        :class="{ illuminated: time >= 11.5 && time < 23.5 }"
-        data-light-hero
+        :class="{ illuminated: time >= 5.7 && time < 12.75 }"
         aria-label="디에프코리아 LED 조명"
       >
         <video
@@ -169,7 +168,7 @@ onBeforeUnmount(() => {
             <button aria-label="다음 장면" @click="move(1)"><ChevronRight :size="20" /></button>
             <span class="number" :aria-label="chapters[current]?.label">0{{ current + 1 }}</span>
             <div class="track" aria-hidden="true">
-              <i :style="{ transform: 'scaleX(' + Math.min(1, time / 27) + ')' }" />
+              <i :style="{ transform: 'scaleX(' + Math.min(1, time / 15) + ')' }" />
             </div>
             <span class="end">0{{ chapters.length }}</span>
             <button
@@ -263,7 +262,7 @@ onBeforeUnmount(() => {
 .light-journey {
   --moldbar-photo: url('/videos/journey-moldbar.jpg');
   --parking-photo: url('/videos/journey-parking.jpg');
-  background: #070e1b;
+  background: #080f1c;
   color: white;
 }
 .hero-viewport {
@@ -307,7 +306,7 @@ onBeforeUnmount(() => {
 .journey-facts {
   position: relative;
   padding-block: clamp(80px, 10svh, 140px);
-  background: #070e1b;
+  background: #080f1c;
 }
 /* Reserve the travel distance in CSS, including during SSR. Without scripting,
    or when a fixed scene could crop the controls, keep the two stills in flow. */
@@ -343,7 +342,7 @@ onBeforeUnmount(() => {
   .journey-lens {
     display: block;
     opacity: var(--travel, 0);
-    background: #070e1b var(--moldbar-photo) center / cover;
+    background: #080f1c var(--moldbar-photo) center / cover;
   }
   .journey-lens::before,
   .journey-lens::after,
@@ -380,7 +379,7 @@ onBeforeUnmount(() => {
   .journey-facts {
     display: grid;
     align-items: end;
-    background: linear-gradient(transparent 30%, #030916ae 70%, #070e1b);
+    background: linear-gradient(transparent 30%, #030916ae 70%, #080f1c);
     opacity: var(--facts, 0);
     padding-bottom: max(calc(155px + env(safe-area-inset-bottom, 0px)), 18svh);
   }
@@ -391,7 +390,7 @@ onBeforeUnmount(() => {
 .hero-shell {
   position: relative;
   isolation: isolate;
-  background: #070e1b url('/videos/light-space.jpg') center / cover;
+  background: #080f1c url('/videos/light-space.jpg') center / cover;
   color: #fff;
   overflow: clip;
 }

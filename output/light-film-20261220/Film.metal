@@ -198,7 +198,7 @@ float3 corridor(float2 uv,float t,float aa){
 
 // All dimensions in metres. DF-MOL-40 has a 1200 x 58 x 60 mm
 // extruded body with a curved opal lens and an inset end plate.
-enum Material { slab, wall, column, lintel, rail, hanger, bumper, service, lamp, diffuser, panel };
+enum Material { slab, wall, column, lintel, rail, hanger, bumper, service, lamp, diffuser, duct, sprinkler, hydrant, guide };
 struct Hit { float t; float3 n, q; Material mat; float id; };
 void block(thread Hit &h,float3 o,float3 inv,float3 center,float3 ext,Material mat,float id=0.) {
  float3 a=(center-o)*inv, b=abs(inv)*ext;
@@ -248,14 +248,148 @@ float stripeB1(float2 p,float aa) {
  float one=max(edge(p.x-.114,.032,aa)*edge(p.y,.207,aa),edge(p.y-.112-p.x*.71,.033,aa)*edge(p.x-.053,.05,aa));
  return max(b,one);
 }
-constant float3 steel=float3(.28,.471,.794);
-constant float3 neutral=float3(.87,.929,1.);
-constant float3 amber=float3(1.,.334,.045);
+constant float3 steel=float3(.49,.626,.79);
+constant float3 neutral=float3(.94,.963,1.);
+constant float3 amber=float3(1.,.462,.065);
+constant float3 fire=float3(.488,.044,.021);
+constant float3 ivory=float3(1.,.862,.677);
+float falloff(float d,float radius){return 1./sq(1.+sq(d/radius));}
+
+// Formwork scars, shuttering panels and recessed tie holes remain in world
+// coordinates. Suppress the smallest aggregate beyond the pixel footprint.
+float cement(float2 uv,float pix){
+ float2 q=uv*float2(1.2,.79);
+ float2 form=uv/float2(1.22,2.44);
+ float2 line=abs(fract(form+.5)-.5)*float2(1.22,2.44);
+ float2 tie=abs(fract(form*float2(2,4))-.5)*.61;
+ float hole=length(tie);
+ float paste=.68+.22*grain(uv*1.9)+.18*grain(q*7.)+.14*grain(q*21.);
+ paste+=.19*(grain(uv*float2(39.,2.7))-.5)+.19*(seed(floor(form))-.5);
+ paste+=(1.-smoothstep(.002,.024,pix))*(.35*(grain(uv*178.)-.5)-.32*smoothstep(.76,.88,grain(q*114.)));
+ paste*=1.-.32*edge(min(line.x,line.y),.004,pix);
+ paste*=1.-.58*edge(hole,.014,pix);
+ paste+=.23*edge(hole-.016,.002,pix);
+ return paste;
+}
+float stroke(float2 p,float2 a,float2 b,float w,float aa){
+ float2 v=b-a;
+ return edge(length(p-a-v*saturate(dot(p-a,v)/dot(v,v))),w,aa);
+}
+// Stencilled 0–9, rendered from arcs and strokes to avoid blurry textures
+// and preserve the same markings in the reflection as in the main view.
+float stencil(float2 p,int n,float aa){
+ float u=abs(p.x),v=abs(p.y);
+ float oval=length(float2(p.x,max(v-.042,0.)));
+ float ring=length(float2(p.x,v-.052));
+ float width=.014;
+ if(n==0)return edge(oval-.061,width,aa);
+ if(n==1)return max(edge(p.x-.014,width,aa)*edge(p.y,.115,aa),stroke(p,float2(-.032,.074),float2(.014,.103),width,aa));
+ if(n==8)return edge(ring-.053,width,aa);
+ if(n==4)return max(max(stroke(p,float2(-.061,-.031),float2(.018,.1),width,aa),
+                         stroke(p,float2(-.061,-.031),float2(.062,-.031),width,aa)),
+                         edge(p.x-.032,width,aa)*edge(p.y,.115,aa));
+ if(n==7)return max(stroke(p,float2(.057,.102),float2(-.028,-.103),width,aa),edge(p.y-.103,width,aa)*edge(p.x,.067,aa));
+ if(n==6||n==9){
+  p*=n==6?1.:-1.;
+  return max(edge(length(p+float2(0,.045))-.058,width,aa),
+    max(edge(length(p-float2(0,.05))-.058,width,aa)*step(.05,p.y),edge(p.x+.058,width,aa)*edge(p.y,.052,aa)));
+ }
+ if(n==2)return max(max(edge(length(p-float2(0,.05))-.056,width,aa)*step(.04,p.y),
+    stroke(p,float2(.055,.042),float2(-.056,-.101),width,aa)),edge(p.y+.103,width,aa)*edge(p.x,.064,aa));
+ if(n==5)return max(max(edge(length(p+float2(0,.051))-.054,width,aa)*step(-.01,p.x+max(0.,-p.y-.043)*1.5),
+    edge(p.x+.046,width,aa)*edge(p.y-.052,.053,aa)),edge(p.y-.103,width,aa)*edge(p.x,.059,aa));
+ return edge(ring-.054,width,aa)*step(-.043,p.x);
+}
+float3 pierPaint(float2 uv,float z,float pix,bool face,bool inside){
+ float u=uv.x,y=uv.y;
+ int bay=int(floor(z/6.))+1;
+ float3 albedo=mix(float3(.61,.612,.61),float3(.071,.103,.141),1.-smoothstep(1.986,1.994,y));
+ if(y<.21)albedo=.049;
+ float3 accent=inside?amber:float3(.65,.68,.69);
+ albedo=mix(albedo,accent,edge(y-1.949,.042,pix));
+ if(face && inside){
+  float logo=stripeB1(float2(u,y-1.54)*1.55,pix*1.55);
+  float2 q=float2(u,y-1.18);
+  float id=max(stencil(q+float2(.099,0),bay/10,pix),stencil(q-float2(.099,0),bay%10,pix));
+  albedo=mix(albedo,neutral,max(logo,id));
+ }else if(inside){
+  float band=edge(y-1.42,.195,pix);
+
+  albedo=mix(albedo,accent,band*edge(period(u+abs(y-1.42),.26),.061,pix));
+ }else{
+  albedo=mix(albedo,neutral*.6,stripeB1(float2(u,y-1.46)*1.2,pix));
+ }
+ // Rubber corner guards with reflective tabs above the raised plinth.
+ if(abs(u)>.306 && y<1.025){
+  albedo=.036+.018*edge(abs(u)-.329,.003,pix);
+  albedo+=.04*edge(abs(u)-.402,.003,pix);
+  if(y>.5 && y<.965)albedo=mix(albedo,amber*.83,edge(period(y,.19),.042,pix));
+  albedo*=1.-.7*edge(period(y,.275),.009,pix)*edge(abs(u)-.342,.008,pix);
+ }
+ return albedo;
+}
+float3 ceilingKit(Hit h,float3 p,float z0,float pix,float intensity){
+ float3 c=0;
+ float x=abs(p.x),y=p.y;
+ float3 n=h.n;
+ float bar=abs(period(p.z,3.));
+ float bright=.26+.74*falloff(z0,2.25);
+ if(h.mat==service){
+  float rim=.5-.5*n.x*sign(p.x);
+  float axial=.33+.67*falloff(period(p.z-1.,2.),1.26);
+  float3 paint=h.id==0?fire*.37:h.id==3?float3(.058,.064,.065):steel*.29;
+  c=paint*(.094+.32*rim+.72*sq(max(0.,-n.y)));
+  c+=ivory*.28*axial*exp(-sq((rim-.812)*35.));
+  c+=steel*.14*exp(-sq((rim-.15)*17.));
+  float clampZ=abs(period(p.z+.093*h.id,3.));
+  if(clampZ<.059)c=(.032+.26*sq(rim)+.46*edge(clampZ-.049,.003,pix))*neutral;
+  c*=.5+.5*smoothstep(0.,.14,bar);
+ }else if(h.mat==duct){
+  bool bottom=n.y<0.;
+  float u=bottom?h.q.x:h.q.y;
+  float v=period(p.z,.976);
+  float size=bottom?.408:.185;
+  float fold=u/size;
+  float ridge=abs(fold)-abs(v)*2.05;
+  float gloss=grain(float2(p.z,u)*float2(9.,63.));
+  float reflectance=.034+.028*gloss+.039*falloff(fold-.5*v,.37);
+  c=neutral*reflectance*(.54+.4*smoothstep(-.05,.05,ridge))*(.48+.52*bright);
+  c*=.3+.7*smoothstep(.0,.064,.49-abs(v));
+  c+=neutral*.14*edge(abs(v)-.472,.006,pix);
+  c+=neutral*.12*edge(abs(fold)-.966,.014,pix/size);
+  c*=.35+.65*smoothstep(.0,.22,bar);
+ }else if(h.mat==rail||h.mat==hanger){
+  float line=abs(h.q.y);
+  c=steel*(.046+.051*abs(h.n.x)+.037*grain(p.yz*float2(920,16)));
+  c+=edge(line-.058,.002,pix)*.09;
+  if(h.mat==rail && h.n.x!=0.)c*=1.-.92*edge(period(p.z,.076),.016,pix)*edge(h.q.y,.028,pix);
+  if(h.mat==hanger)c*=.48+1.07*abs(h.n.x)+.6*edge(abs(h.q.y)-.014,.002,pix);
+  c*=.37+.63*bright;
+ }else if(h.mat==sprinkler){
+  c=neutral*.081;
+  c+=.32*edge(y-3.249,.006,pix);
+  c+=fire*.57*edge(y-3.29,.027,pix);
+ }else{
+  float2 q=h.mat==slab||n.y!=0.?p.xz:n.x!=0.?p.zy:p.xy;
+  float cast=cement(q,pix);
+  float along=abs(x-3.83);
+  float contact=h.mat==slab?min(abs(z0)-.285,along-.45):min(along-.43,4.22-y);
+  if(h.mat==lintel && along<=.45)contact=min(abs(z0)-.36,4.22-y);
+  float ao=.21+.79*smoothstep(0.,.36,contact);
+  float indirect=.017+.035*falloff(x,2.1)+.013*falloff(x-6.52,2.);
+  float scatter=.018*falloff(abs(y-3.25),.55)*bright;
+  c=mix(steel,ivory,.39)*(indirect+scatter)*cast*ao;
+  c*=.43+.57*smoothstep(0.,.4,abs(x-2.32));
+  c+=neutral*.072*edge(y-3.605,.004,pix)*step(.3,abs(n.z));
+ }
+ return c*intensity;
+}
 // Share the same pier geometry for primary and floor-reflection rays.
 void parkingBay(thread Hit &h,float3 o,float3 d,float3 inv,float z){
   float side=sign(d.x);
   if((side*3.35-o.x)*inv.x<h.t){
    block(h,o,inv,float3(side*3.83,1.65,z),float3(.408,1.65,.408),column);
+   if(abs(period(z-9.,18.))<.1 && side<0.)block(h,o,inv,float3(side*3.83,1.013,z-.466),float3(.222,.527,.068),hydrant);
    block(h,o,inv,float3(side*3.83,.083,z),float3(.475,.083,.475),bumper,1.);
    block(h,o,inv,float3(side*9.93,1.65,z),float3(.39,1.65,.39),column);
    for(int j=-1;j<=1;j+=2)block(h,o,inv,float3(side*8.41,.063,z+1.5*j),float3(.085,.063,.69),bumper);
@@ -271,7 +405,8 @@ float3 structure(float3 o,float3 d,float t,float aa){
  if(d.y>0.){
   for(int side=-1;side<=1;side+=2){
    for(int j=0;j<4;j++){
-    float r=j==0?.087:.035;
+    if(side<0 && j>0)continue;
+    float r=j==0?.072:.032;
     float2 a=o.xy-float2(side*(1.82+.195*j),3.405+r);
     float A=dot(d.xy,d.xy),B=dot(a,d.xy),det=B*B-A*(dot(a,a)-r*r);
     if(det>0){
@@ -280,8 +415,10 @@ float3 structure(float3 o,float3 d,float t,float aa){
     }
    }
    block(h,o,inv,float3(side*3.83,3.59,35),float3(.45,.43,40),lintel);
+   block(h,o,inv,float3(side*9.93,3.61,35),float3(.46,.45,40),lintel);
    block(h,o,inv,float3(side*.095,3.08,35),float3(.015,.066,40),rail);
   }
+  block(h,o,inv,float3(-2.435,3.382,35),float3(.408,.185,40),duct);
   block(h,o,inv,float3(0,3.016,35),float3(.092,.016,40),rail);
   if(o.z<3.61) for(int i=0;i<3;i++)
    luminaire(h,o,d,inv,0.,2.96,.6+1.2*i,.599,.029,true);
@@ -292,7 +429,28 @@ float3 structure(float3 o,float3 d,float t,float aa){
   if((z-3.-o.z)*inv.z>h.t)break;
   if(d.y>0.){
    block(h,o,inv,float3(0,3.91,z),float3(12,.31,.285),lintel);
-   block(h,o,inv,float3(0,3.65,z+3.),float3(12,.044,.048),service,2.);
+   // Suspended galvanized ventilation duct on the supply side. Unequal
+   // hanger spans follow the sprinkler main and the wider return section.
+   block(h,o,inv,float3(0,3.386,z+1.04),float3(3.42,.026,.024),service,3.);
+   for(int s=-1;s<=1;s+=2){
+    float x=s>0?2.13:-2.435;
+    float span=s>0?.46:.516;
+    float height=s>0?3.362:3.178;
+    for(int j=-1;j<=1;j+=2){
+     float at=z+j*1.5;
+     block(h,o,inv,float3(x,height,at),float3(span,.018,.028),hanger);
+     for(int k=-1;k<=1;k+=2){
+      block(h,o,inv,float3(x+k*(span-.016),.5*(4.217+height),at),float3(.009,.5*(4.217-height),.009),hanger);
+     }
+    }
+    block(h,o,inv,float3(s*1.53,3.319,z+1.04),float3(.018,.06,.018),sprinkler);
+    block(h,o,inv,float3(s*1.53,3.252,z+1.04),float3(.044,.009,.044),sprinkler);
+   }
+   if(i==3 || i==8 || i==11){
+    block(h,o,inv,float3(1.73,2.824,z),float3(.71,.21,.068),guide);
+    for(int k=-1;k<=1;k+=2)block(h,o,inv,float3(1.73+k*.61,3.24,z),float3(.009,.21,.009),hanger);
+   }
+
    for(int s=-1;s<=1;s+=2){
     block(h,o,inv,float3(.077*s,3.34,z),float3(.008,.28,.008),hanger);
     block(h,o,inv,float3(s*6.52,3.13,z),float3(.062,.06,1.64),rail);
@@ -311,7 +469,7 @@ float3 structure(float3 o,float3 d,float t,float aa){
  float pix=max(.00001,h.t*aa);
  float lit=circuit(p.z-z0,t);
  float3 c=0;
- float intensity=.07+.93*lit;
+ float intensity=.051+.949*lit;
  if(h.mat==lamp || h.mat==diffuser){
   bool mold=h.id==1.;
   float3 q=h.q;
@@ -348,61 +506,116 @@ float3 structure(float3 o,float3 d,float t,float aa){
    c=mix(end,metal,side);
    c+=.12*edge(q.y+.019,.001,pix);
   }
- }else if(h.mat==service){
-  float rim=.5+.5*h.n.x;
-  c=h.id==0?float3(.12,.028,.011):steel*.118;
-  c*=.24+1.26*powr(rim,2.)+.46*abs(h.n.y);
-  c+=.33*exp(-sq((rim-.29)*14.));
-  if(abs(period(p.z,1.5))<.042)c=steel*(.23+.33*rim);
-  c*=.57*intensity;
- }else if(h.mat==rail||h.mat==hanger){
-  c=steel*intensity*(.042+.083*abs(h.n.x)+.045*grain(p.yz*float2(900,6)));
-  c+=edge(h.q.y+.058,.002,pix)*.11;
-  if(h.n.x!=0.) c+=edge(period(p.z,.08),.009,pix)*edge(h.q.y,.025,pix)*.032;
- }else if(h.mat==slab||h.mat==lintel){
-  float pattern=stone(p.xz+p.yy);
-  float seam=min(abs(period(p.x,1.2)),abs(period(p.z,.8)));
-  c=steel*(.024+.087*pattern)*intensity;
-  c*=.26+.74*smoothstep(.0,.035,seam);
-  c*=.42+.58*smoothstep(.21,.94,abs(z0));
-  if(h.mat==lintel)c*=.21+.64*smoothstep(.1,.6,4.22-y);
-  c+=.013*blue*exp(-x);
-  float ao=abs(x-3.83);
-  c*=.27+.51*smoothstep(.41,.92,ao);
-  c*=.38+.62*smoothstep(0.,.21,abs(3.6-y)+abs(abs(z0)-.285));
  }else if(h.mat==column){
-  float u=h.n.z!=0.?h.q.x:-h.q.z*sign(p.x);
-  float relief=stone(float2(u,y)*float2(2.,.63));
-  float light=.094+.19*abs(h.n.x)+.23*exp(-sq((y-2.52)*1.48));
-  c=neutral*(.48+.71*relief)*light;
-  if(y<2.27)c=steel*.081*(.38+.81*relief);
-  if(y<.47)c=neutral*.051;
-  c=mix(c,amber*.51,edge(y-2.233,.048,pix)+edge(y-.531,.012,pix));
-  if(h.n.z!=0. && x<6.){
-   c=mix(c,neutral*.82,stripeB1(float2(u,y-1.72),pix));
-  }else{
-   float dash=edge(y-1.676-.64*u,.064,pix)+edge(y-1.394-.64*u,.064,pix);
-   c=mix(c,amber*.66,dash);
+  bool face=abs(h.n.z)>.5;
+  float u=face?h.q.x:-h.q.z*sign(p.x);
+  float2 uv=float2(u,y);
+  bool cabinet=face && p.x<0. && abs(period(p.z-z0-9.,18.))<.1;
+  float3 paint=pierPaint(uv,p.z-z0,pix,face,x<6.);
+  if(cabinet && y<1.925 && y>.87){
+   paint=float3(.071,.103,.141);
+   paint*=.16+.84*smoothstep(.21,.35,abs(u)+max(0.,y-1.52));
   }
-  c*=.4+.6*smoothstep(0.,.31,3.17-y);
-  c+=neutral*.09*edge(y-.35,.1,pix)*edge(abs(u)-.295,.033,pix);
-  c+=.086*edge(abs(u)-.398,.008,pix);
-  c*=intensity*(.4+.6*abs(h.n.x))*(.08+.92*smoothstep(.13,.54,y)*smoothstep(.0,.64,3.19-y));
+  float rough=cement(uv+float2(.61,p.z-z0),pix);
+  float fleck=grain(uv*float2(18,68));
+  float distress=.4*falloff(y,.39)+.22*falloff(abs(u)-.41,.023);
+  float coat=mix(1.,.4,smoothstep(.61,.8,fleck)*distress);
+  float3 light=steel*.029;
+  light+=neutral*(face?.21:.142)*falloff(y-2.25,1.76);
+  light+=ivory*.196*falloff(y-2.47,.86)*falloff(x-4.,.97);
+  light+=.068*steel*falloff(y-.21,.7);
+  float sideBounce=falloff(period(p.z-3.,18.),3.9);
+  light*=.67+.36*sideBounce;
+  light+=ivory*.142*sideBounce*step(0.,p.x);
+  c=paint*mix(1.,rough,y<1.97?.52:1.14)*light*coat;
+  c+=neutral*.084*edge(abs(u)-.403,.004,pix)*falloff(y-2.,1.43);
+  c*=intensity*(.19+.81*smoothstep(.152,.57,y))*(.16+.84*smoothstep(.0,.568,3.163-y));
  }else if(h.mat==bumper){
-  c=steel*.019;
-  if(h.id==0 && abs(h.q.z)>.29 && abs(h.q.z)<.53)c=.28*amber;
-  c*=intensity;
- }else{
-  float u=p.z>=74.99?p.x:p.z;
+  float u=abs(h.q.z);
+  float v=abs(h.q.x);
+  float3 paint=float3(.039,.04,.044);
+  if(h.id==0.){
+   if(abs(u-.41)<.099)paint=amber*.95;
+   paint*=1.-.87*edge(u-.23,.022,pix);
+   paint+=edge(u-.23,.008,pix)*steel*.33;
+   paint*=.4+.6*smoothstep(.0,.026,.693-u);
+  }else{
+   paint=.118*neutral*(.8+.47*stone(p.xz));
+  }
+  c=paint*intensity*(.17+.18*abs(h.n.y))*(.15+.85*smoothstep(.0,.1,y));
+ }else if(h.mat==hydrant){
+  float2 q=h.q.xy;
+  float rim=max(abs(q.x)/.222,abs(q.y)/.527);
+  c=fire*(.037+.09*intensity)*(.31+.69*abs(h.n.z));
+  c*=1.-.82*edge(rim-.914,.013,pix);
+  c+=ivory*.19*edge(q.x-.157,.009,pix)*edge(q.y,.09,pix);
+  c+=fire*(.65*exp(-length(q-float2(0,.375))*17.)+1.4*edge(length(q-float2(0,.375)),.034,pix));
+  c+=neutral*.26*edge(q.y-.148,.044,pix)*edge(q.x,.117,pix);
+ }else if(h.mat==guide){
+  float2 q=h.q.xy;
+  float2 g=float2(q.x-.44,q.y);
+  float arrow=max(stroke(g,float2(-.16,0),float2(.093,0),.018,pix),
+    stroke(float2(g.x,abs(g.y)),float2(.028,.099),float2(.13,0),.02,pix));
+  float xx=q.x+.168;
+  float E=max(edge(xx+.276,.018,pix)*edge(q.y,.124,pix),
+    edge(xx+.215,.075,pix)*edge(period(q.y,.108),.016,pix)*edge(q.y,.124,pix));
+  float X=edge(abs(xx+.02)-abs(q.y)*.614,.021,pix)*edge(q.y,.124,pix);
+  float I=edge(xx-.121,.017,pix)*edge(q.y,.124,pix);
+  float T=max(edge(xx-.261,.017,pix)*edge(q.y,.124,pix),
+    edge(xx-.261,.087,pix)*edge(q.y-.106,.017,pix));
+  c=steel*.021;
+  if(h.n.z!=0.){
+   c+=amber*.99*arrow+neutral*.87*max(max(E,X),max(I,T));
+   c+=neutral*.119*edge(q.y+.202,.004,pix);
+  }
+ }else if(h.mat==wall){
+  bool endWall=p.z>74.98;
+  float u=endWall?p.x:p.z;
   float v=period(u,6.);
-  c=steel*(.026+.088*stone(float2(u,y)))*(.13+.87*lit);
-  c*=.4+.6*smoothstep(.0,.08,abs(v));
-  c+=amber*(.12+.38*lit)*edge(y-1.2,.052,pix);
-  c+=alabaster*lit*exp(-abs(v)*1.2)*(.19+2.*edge(v,.042,pix))*edge(y-2.,1.44,pix);
-  c+=.053*blue*exp(-.5*y);
- }
- float fog=1.-exp(-h.t*.014);
- return mix(c*(h.mat==lamp || h.mat==diffuser?1.:.63),steel*(.046+.018*lit),fog);
+  float2 q=float2(u,y);
+  float3 plaster=mix(float3(.14,.159,.181),float3(.62,.62,.59),step(1.44,y));
+  float spread=falloff(v,2.2)*falloff(y-2.2,1.44)*(.43+.84*seed(float2(round(u/6.),sign(p.x))));
+  c=plaster*cement(q,pix)*(.02+.18*spread)*intensity;
+  c+=.039*amber*edge(y-1.431,.047,pix)*intensity;
+  bool lobby=!endWall && p.x>0 && abs(period(u,18.))<2.6;
+  if(lobby){
+   float muntin=abs(period(v,1.162));
+   c=ivory*(.058+.18*falloff(y-2.12,1.82)+.073*grain(q*float2(7,1)));
+   c+=ivory*.69*edge(y-2.72,.023,pix);
+   c+=.021*blue*edge(period(v,.138),.037,pix);
+   float offset=v+.86*d.z/abs(d.x);
+   float door=abs(period(offset,3.3));
+   c*=.11+.89*smoothstep(.086,.136,door);
+   c*=1.-.82*edge(y-2.237,.06,pix);
+   c+=float3(.076,.496,.205)*edge(y-2.267,.052,pix)*edge(v,.204,pix);
+   c*=.097+.903*smoothstep(.02,.046,muntin);
+   c*=.051+.949*smoothstep(.0,.066,2.87-y);
+   c*=1.-.89*edge(y-1.07,.031,pix);
+  }else if(!endWall && p.x<0 && abs(v)<1.56 && y<2.76){
+   c=steel*intensity*(.012+.027*edge(period(y,.098),.034,pix));
+   c*=.32+.68*smoothstep(.0,.18,1.53-abs(v));
+  }
+  if(endWall){
+   // The far service lobby is screened with vertical fins and lit
+   // from a pair of recessed strips above the door.
+   float back=falloff(u+.7,3.29)*falloff(y-2.38,2.04);
+   float fins=edge(period(u,.212),.026,pix);
+   c=neutral*(.013+.175*back)*(.54+.58*fins);
+   if(abs(u)<1.46 && y<2.57){
+    c=ivory*(.056+.117*back)*(.46+.78*grain(q*float2(4.,.7)));
+    c*=1.-.83*edge(period(u,.725),.026,pix);
+    c*=1.-.81*edge(y-1.1,.023,pix);
+   }
+   c+=ivory*edge(y-2.584,.034,pix)*edge(u,1.55,pix);
+   c+=float3(.13,.6,.31)*edge(y-2.8,.09,pix)*edge(u,.27,pix);
+   c+=ivory*edge(abs(u)-2.88,.047,pix)*edge(y-1.751,1.375,pix);
+   c+=amber*.52*edge(y-1.25,.19,pix)*edge(abs(u)-2.26,.46,pix)*edge(period(u+abs(y-1.25),.243),.061,pix);
+  }
+  c*=.2+.8*smoothstep(.0,.59,y);
+ }else c=ceilingKit(h,p,z0,pix,intensity);
+ float fog=1.-exp(-h.t*.009);
+ float3 haze=steel*(.012+.017*lit)+.027*neutral*sq(smoothstep(23.,76.,h.t));
+ return mix(c*(h.mat==lamp || h.mat==diffuser?1.:.89),haze,fog);
 }
 float3 travel(float2 uv,float t,float aa,float2 lens){
  // Integrate a short shutter exposure around each scroll position.
@@ -434,31 +647,72 @@ float3 travel(float2 uv,float t,float aa,float2 lens){
   }
   if(abs(p.x)<12. && p.z<75.){
    float x=abs(p.x),z0=period(p.z-3.,6.),pix=min(.035,k*aa);
-   float v=stone(p.xz);
-   float occl=smoothstep(.0,1.22,length(max(abs(float2(x-3.83,z0))-.44,0.)));
+   float2 q=p.xz;
+   float aggregate=stone(q*1.83);
+   float noise=grain(q*float2(97.,151.));
+   float worn=grain(q*float2(1.8,.45))*.36+aggregate*.47+.17*noise;
+   float patch=smoothstep(.48,.723,worn);
+   float line=max(edge(x-2.912,.052,pix),edge(period(p.z,3.),.054,pix)*step(3.34,x)*step(x,9.47));
+   float arrowZ=period(p.z-3.,18.);
+   float arrow=max(edge(x,.151,pix)*edge(arrowZ+.48,.87,pix),
+     edge(x+arrowZ*.62-.83,.168,pix)*edge(arrowZ-.601,.698,pix));
+   float marking=max(arrow,line);
+   // Rubber accumulates in two parallel bands and in arcs where vehicles
+   // turn into parking bays. Their wear interrupts paint and clear coat.
+   float wheel=abs(p.x-.198*sin(p.z*.47)-.197*cos(p.z*.236));
+   float radial=length(float2(x-3.87,period(p.z+2.2,12.)));
+   float turn=max(falloff(radial-3.1,.123),falloff(radial-4.65,.114))*smoothstep(.7,1.38,x);
+   float track=falloff(wheel-.869,.227)*(.73+.24*sin(1.4*p.z))+.67*turn;
+   float scars=grain(q*float2(68.,.79));
+   float tire=track*(.13+.32*scars+.22*patch);
+   float paint=marking*(1.-.57*tire)*(.72+.28*smoothstep(.23,.44,aggregate));
+   float3 epoxy=mix(float3(.203,.227,.248),float3(.139,.166,.176),step(3.07,x));
+   epoxy=mix(epoxy,float3(.728,.724,.673),paint);
+   epoxy=mix(epoxy,amber*.68,edge(x-3.106,.024,pix));
+   epoxy*=(1.-tire)*(.54+.7*aggregate+.2*noise+.2*patch);
+   float groove=abs(period(p.z+.007*grain(q*2.48),6.));
+   epoxy*=1.-.61*edge(groove,.009,pix);
+   epoxy+=.036*edge(groove-.016,.004,pix);
+   float crack=period(p.z+1.24+.315*grain(q*2.)+.091*grain(q*17.)+.026*noise,12.);
+   epoxy*=1.-.23*edge(crack,.005,pix)*smoothstep(.0,1.8,x);
    float lin=circuit(p.z,s);
-   float pool=exp(-sq(x*.41))+.7*exp(-sq((x-6.52)*.62));
-   float3 c=steel*(.016+.023*v+.053*pool)*(.15+.85*lin);
-   c*=.58+.42*smoothstep(.0,.9,abs(z0));
-   c+=lin*float3(.17,.27,.41)*exp(-sq(x*.41)-sq(period(p.z-1.,2.)*.79))*.088;
-   float marking=edge(x-2.91,.054,pix);
-   float slots=edge(period(p.z,3.),.055,pix)*step(3.25,x)*step(x,9.47);
-   float amberLine=edge(x-3.15,.022,pix);
-   float arrowZ=period(p.z-3.,12.);
-   float arrow=max(edge(x,.135,pix)*edge(arrowZ+.44,.87,pix),
-     edge(x+arrowZ*.59-.81,.166,pix)*edge(arrowZ-.596,.675,pix));
-   c+=neutral*(slots+marking+arrow)*(.18+.28*lin)+amber*amberLine*lin;
-   c*=.66+.67*v;
-   c*=.75+.25*smoothstep(0.,.03,min(abs(z0),abs(x-3.)));
-   c*=.22+.78*occl;
-   c*=.28+.72*smoothstep(.0,.4,length(max(abs(float2(x-8.41,abs(z0)-1.5))-float2(.085,.69),0.)));
-   // Trace the reflected ray from the contact point to keep the paint
-   // underneath the moving reflection, including reverse scrubbing.
-   d.y=-d.y+.022*(grain(p.xz*float2(27,56))-.5);
-   d.x+=.013*(grain(p.xz*float2(31,14))-.5);
-   d.xy+=lens*float2(.004,.008);
-   float refl=.057+.295*powr(1.-abs(d.y),2.);
-   return c+refl*structure(p,d,s,aa);
+   float dz=abs(period(p.z-1.,2.));
+   float center=falloff(x,2.61)*(.62+.38*falloff(dz,1.06))*(.76+.17*falloff(z0,1.73));
+   float sides=falloff(x-6.52,2.91)*falloff(z0,3.07);
+   float vary=falloff(period(p.z-3.*sign(p.x),18.),4.76);
+   float3 irrigant=mix(steel,ivory,vary);
+   float3 irradiance=steel*.029+neutral*.445*center+irrigant*(.284+.275*vary)*sides;
+   float ambient=falloff(period(p.z,18.),2.14)*falloff(p.x-11.7,2.37);
+   irradiance+=ivory*.251*ambient;
+   // Soft shadows cast by the two rows of columns and wheel stops.
+   float2 nearPier=abs(float2(x-3.83,z0));
+   float contact=length(max(nearPier-.474,0.));
+   float occlusion=.075+.925*smoothstep(.0,.77,contact);
+   float penumbra=.08+.173*abs(x-3.83);
+   float shadow=edge(z0,.435+penumbra,penumbra)*falloff(x-3.83,1.57);
+   float base=length(max(abs(float2(x-8.41,abs(z0)-1.5))-float2(.086,.69),0.));
+   occlusion*=1.-.57*shadow;
+   occlusion*=.12+.88*smoothstep(.0,.42,base);
+   float3 c=epoxy*irradiance*(.069+.931*lin)*occlusion;
+   c+=ivory*epoxy*.135*falloff(p.z-75.,3.)*falloff(x,4.32);
+   // Integrate the reflected scene over a non-uniform roughness lobe.
+   // Actual fixtures supply the narrow specular core, with a wider
+   // grazing-angle lobe from micro-scuffs in the epoxy.
+   float rough=.006+.020*(1.-patch)+.017*tire+.009*paint;
+   float3 view=d;
+   d.y=-d.y;
+   d.xy+=rough*(float2(noise,grain(q*float2(34.,65.)))-.5);
+   d.xy+=lens*rough*float2(.59,.844);
+   d.y=max(.00001,d.y);
+   d=normalize(d);
+   float fresnel=.088+.502*powr(1.-abs(view.y),4.);
+   float refl=fresnel*(.61+.39*patch)*(.95-.41*paint);
+   float2 spec=p.xz+view.xz*2.98/max(.03,-view.y);
+   float bloom=.022+rough*5.3/max(.14,-view.y);
+   float glints=falloff(spec.x,bloom)*(.31+.69*falloff(period(spec.y-1.,2.),.926));
+   glints+=.71*falloff(abs(spec.x)-6.52,bloom)*falloff(period(spec.y-3.,6.),2.25);
+   c+=neutral*(.047+.193*patch)*glints*lin*(1.-.52*tire);
+   return c+refl*structure(p,d,s,aa)*(.41+.59*occlusion);
   }
  }
  return structure(o,d,s,aa);
@@ -497,7 +751,12 @@ kernel void printFrame(constant Params &p [[buffer(0)]],device half4 *a [[buffer
  glow+=float3(b[clamp(int(u.y)+int(x*p.h*.018),0,p.h-1)*p.w+u.x].xyz)*exp(-4.*x*x);
  bloom+=float3(f[clamp(int(u.y)+int(x*p.h*.115),0,p.h-1)*p.w+u.x].xyz)*exp(-3.*x*x);
  }
- c+=glow*.023+bloom*.027;
+ if(p.mode==3){
+  // Preserve black levels under the dark ceiling while retaining the
+  // wide, soft halo around high-luminance strips and reflected light.
+  c=max(0.,c-float3(.0028,.0022,.0013));
+  c+=glow*.017+bloom*.018;
+ }else c+=glow*.023+bloom*.027;
  float2 v=(float2(u)/float2(p.w,p.h)-.5);
  c*=.96-.77*dot(v,v);
  c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);

@@ -52,7 +52,7 @@ describe('DF Korea film hero', () => {
   it('seeks to the product scenes and wraps after the last space', async () => {
     const wrapper = mountHero()
     const video = wrapper.get<HTMLVideoElement>('.hero-video').element
-    for (const start of [7.85, 12.35, 17, 23.55, 0]) {
+    for (const start of [3.75, 6.25, 8.5, 12.75, 0]) {
       await wrapper.get('[aria-label="다음 장면"]').trigger('click')
       expect(video.currentTime).toBe(start)
     }
@@ -60,13 +60,13 @@ describe('DF Korea film hero', () => {
   })
 
   it('preserves the matching pose, always advances and holds the last decoded frame', () => {
-    expect(journeyFrame(0, 12)).toBe(0)
-    expect(journeyFrame(0, 13)).toBe(15)
+    expect(journeyFrame(0, 6.25)).toBe(0)
+    expect(journeyFrame(0, 6.75)).toBe(15)
     expect(journeyFrame(0, 0)).toBe(0)
     expect(journeyFrame(0.16, 0)).toBeLessThanOrEqual(5)
     expect(journeyFrame(0.24, 0)).toBe(25)
     expect(journeyFrame(0.5, 0)).toBe(154)
-    for (const start of [0, 12, 13, 15, 17, 23]) {
+    for (const start of [0, 6.25, 6.75, 7.75, 8.5, 12.75]) {
       const frames = Array.from({ length: 101 }, (_, i) => journeyFrame(i / 100, start))
       expect(frames).toEqual([...frames].sort((a, b) => a - b))
       expect(frames[94]).toBe(359)
@@ -149,11 +149,11 @@ describe('DF Korea film hero', () => {
     await scroll(0.04)
     expect(wrapper.get('.reel').attributes('inert')).toBeUndefined()
     const background = wrapper.get<HTMLVideoElement>('.hero-video').element
-    background.currentTime = 13
+    background.currentTime = 6.75
     await scroll(0.07)
     expect(camera.element.currentTime).toBe(0.5)
     await scroll(0.04)
-    background.currentTime = 14
+    background.currentTime = 7.25
     await scroll(0.07)
     expect(camera.element.currentTime).toBe(1.5)
     await scroll(0.25)

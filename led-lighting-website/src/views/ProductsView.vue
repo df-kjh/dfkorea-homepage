@@ -1,25 +1,26 @@
 <template>
   <div class="products df-collection-page">
-    <main class="df-products-main">
-      <ProductsHeader
-        title="LED 조명 제품"
-        :total-items="totalProducts"
-        :search-query="searchQuery"
-        :filters="filters"
-        :filter-options="filterOptions"
-        @search="handleSearch"
-        @apply-filters="applyFilters"
-      /><CategoryFilter
+    <PublicPageHeader label="Products" title="LED 조명 제품" image="/videos/journey-moldbar.jpg" />
+    <div class="df-products-main public-container">
+      <CategoryFilter
         :categories="categoryLabels"
         :selected-category="selectedCategoryLabel"
         @category-change="handleCategoryChange"
       />
+      <ProductsHeader
+        :category="selectedCategory"
+        :total-items="totalProducts"
+        :loading="loading && !refreshingSeed"
+        :fetch-error="fetchError"
+        :search-query="searchQuery"
+        :filters="filters"
+        :filter-options="filterOptions"
+        @reset="resetFilters"
+        @search="handleSearch"
+        @apply-filters="applyFilters"
+      />
       <div class="df-filter-summary">
         <ProductFilters v-model="filters" :options="filterOptions" :controls="false" />
-        <div class="df-filter-count">
-          <QuoteButton variant="link" @click="resetFilters">검색 조건 초기화</QuoteButton
-          ><span>검색 결과 {{ totalProducts }}개</span>
-        </div>
         <p v-if="filterError" class="df-filter-error">
           검색 조건을 불러오지 못했습니다.
           <QuoteButton variant="link" @click="loadFilterOptions">다시 시도</QuoteButton>
@@ -52,7 +53,7 @@
           >
           <div v-if="hasMore && !loading" ref="observerTarget" class="h-4"></div></div
       ></template>
-    </main>
+    </div>
   </div>
 </template>
 
@@ -67,6 +68,7 @@ import type { ProductFilterOptions } from '@/types/quote'
 import { emptyFilters } from '@/composables/quote-draft'
 import ProductFilters from '@/components/common/quote/ProductFilters.vue'
 import QuoteButton from '@/components/common/quote/QuoteButton.vue'
+import PublicPageHeader from '@/components/common/site/PublicPageHeader.vue'
 import ProductsHeader from '@/components/products/ProductsHeader.vue'
 import ProductGrid from '@/components/products/ProductGrid.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
@@ -250,25 +252,16 @@ onMounted(() => {
   font-weight: var(--df-weight-body, 400);
 }
 .df-products-main {
-  max-width: var(--df-width);
-  margin: auto;
-  padding: var(--df-page-top) var(--df-gutter) 60px;
+  padding-block: 26px 60px;
 }
-.df-filter-summary {
-  padding: 18px 0 33px;
+.df-products-main :deep(.df-categories) {
+  padding-top: 0;
 }
-.df-filter-count {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 15px;
-  border-bottom: 1px solid var(--df-line);
-  padding-bottom: 20px;
+.df-filter-summary :deep(.q-filters:empty) {
+  display: none;
 }
-.df-filter-count span {
-  font-size: var(--df-font-label, 14px);
-  color: var(--df-muted);
+.df-filter-summary :deep(.q-filters) {
+  margin: 0 0 20px;
 }
 .df-filter-summary :deep(.q-button) {
   color: var(--df-muted);
@@ -290,7 +283,7 @@ onMounted(() => {
   margin-top: 20px;
 }
 .product-append-footer {
-  min-height: 180px;
+  min-height: 60px;
   padding-block: 30px;
   color: var(--df-muted);
   font-size: var(--df-font-body, 16px);

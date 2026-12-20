@@ -26,12 +26,12 @@ const failedLogos = ref(new Set<string>())
 <template>
   <section class="home-partners" aria-labelledby="partners-title">
     <div class="public-container">
-      <div class="partners-grid">
-        <div class="partners-heading">
-          <p class="public-eyebrow">{{ subtitle }}</p>
-          <h2 id="partners-title">{{ title }}</h2>
-        </div>
-        <div v-for="client in clients" :key="client.name" class="partner">
+      <div class="partners-heading">
+        <p class="public-eyebrow">{{ subtitle }}</p>
+        <h2 id="partners-title">{{ title }}</h2>
+      </div>
+      <ul class="partners-grid">
+        <li v-for="client in clients" :key="client.name" class="partner">
           <span v-if="failedLogos.has(client.logo)" class="partner-name">{{ client.name }}</span>
           <img
             v-else
@@ -40,76 +40,115 @@ const failedLogos = ref(new Set<string>())
             loading="lazy"
             @error="failedLogos.add(client.logo)"
           />
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 </template>
 <style scoped>
 .home-partners {
-  padding-block: clamp(64px, 7vw, 124px);
-  background: var(--df-paper);
-}
-.partners-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  border-block: 1px solid var(--df-line);
-  gap: 1px;
-  background: var(--df-line);
-}
-.partners-heading,
-.partner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  min-height: clamp(92px, 8vw, 135px);
-  background: var(--df-paper);
+  padding-bottom: clamp(76px, 9vw, 150px);
+  color: white;
 }
 .partners-heading {
-  background: var(--df-surface);
-  line-height: 1.45;
   text-align: center;
 }
 .partners-heading .public-eyebrow {
-  font-size: 11px;
-  color: var(--df-accent);
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  color: #98bbff;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+}
+.partners-heading .public-eyebrow::before,
+.partners-heading .public-eyebrow::after {
+  content: '';
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #91baff5e);
+  height: 1px;
+}
+.partners-heading .public-eyebrow::after {
+  transform: rotate(180deg);
 }
 .partners-heading h2 {
-  margin-top: 4px;
-  font-size: clamp(14px, 1.2vw, 18px);
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  font-size: clamp(23px, 2.3vw, 38px);
+  line-height: 1.35;
+  margin-top: 16px;
+  font-weight: 520;
+  letter-spacing: -0.045em;
+}
+.partners-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 1360px;
+  margin: clamp(36px, 4vw, 72px) auto 0;
+  row-gap: clamp(22px, 3.8vw, 64px);
+}
+.partner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: calc(100% / 6);
+  height: clamp(52px, 5vw, 74px);
 }
 .partner img {
-  width: min(68%, 138px);
-  height: clamp(28px, 3vw, 48px);
+  width: min(76%, 152px);
+  height: clamp(32px, 3.1vw, 48px);
   object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.82;
+}
+/* The two detailed seals have white interior paths. Preserve those cutouts
+   with luminance instead of turning both marks into solid silhouettes. */
+.partner img:is([src$='/police.svg'], [src$='/inha.svg']) {
+  filter: grayscale(1) invert(1) brightness(1.5);
+  height: clamp(52px, 5vw, 74px);
+}
+.partner img[src$='/lh.png'] {
+  height: clamp(48px, 4.5vw, 65px);
+}
+.partner img:is([src$='/CGV.svg'], [src$='/hansot.svg']) {
+  height: clamp(27px, 2.55vw, 40px);
 }
 .partner-name {
   font-size: 14px;
   text-align: center;
-  overflow-wrap: anywhere;
 }
-@media (max-width: 950px) {
-  .partners-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .partner {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+    .partner:nth-child(even) {
+      animation-range: entry 30% cover 25%;
+    }
+    @keyframes appear {
+      from {
+        transform: translateY(16px);
+        opacity: 0.7;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
   }
 }
-@media (max-width: 680px) {
-  .partners-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .partners-heading,
+@media (max-width: 960px) {
   .partner {
-    min-height: 76px;
+    width: 25%;
   }
-  .partners-heading h2 {
-    font-size: 12px;
+}
+@media (max-width: 640px) {
+  .partner {
+    width: calc(100% / 3);
   }
   .partner img {
-    width: 78%;
+    width: 82%;
   }
 }
 </style>

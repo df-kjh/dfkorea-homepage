@@ -79,6 +79,42 @@ describe('main catalog append continuity', () => {
 })
 
 describe('main catalog filters', () => {
+  it('hides stale counts while switching categories and restores the strip on reset', async () => {
+    let fail!: (reason: Error) => void
+    api.getPaginated
+      .mockReset()
+      .mockResolvedValueOnce(page('first'))
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            fail = reject
+          }),
+      )
+      .mockResolvedValueOnce(page('reset'))
+    api.getFilterOptions.mockResolvedValue({
+      data: { categories: ['몰드바'], power: [], colorTemp: [], options: [], certifications: [] },
+    })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const wrapper = mount(ProductsView, { global: { stubs: { ProductCard: true } } })
+    await flushPromises()
+    const strip = wrapper.get('.df-categories')
+    strip.element.scrollLeft = 180
+    const count = wrapper.get('[aria-live="polite"]')
+    expect(count.text()).toContain('3개')
+    await strip.get('button:last-child').trigger('click')
+    expect(count.text()).toContain('검색 중')
+    expect(count.text()).not.toContain('3개')
+    fail(new Error('offline'))
+    await flushPromises()
+    expect(count.text()).toContain('검색 실패')
+    expect(count.text()).not.toContain('3개')
+    await wrapper.get('.df-collection-total button').trigger('click')
+    await flushPromises()
+    expect(strip.element.scrollLeft).toBe(0)
+    expect(count.text()).toContain('3개')
+    wrapper.unmount()
+  })
+
   it('requests the first page once with the filters applied from the popover', async () => {
     api.getPaginated.mockReset().mockResolvedValue(page('first'))
     api.getFilterOptions.mockResolvedValue({
