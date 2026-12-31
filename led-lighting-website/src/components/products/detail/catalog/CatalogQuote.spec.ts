@@ -3,8 +3,11 @@ import { mount } from '@vue/test-utils'
 import type { Product } from '@/types'
 import type { Story } from './catalog'
 import { addItem, catalogItem, catalogSelection, restoredCatalog } from '@/composables/quote-draft'
+import catalog from '../__fixtures__/catalog.json'
 import CatalogQuote from './CatalogQuote.vue'
 import CatalogSpecification from '@/components/quote/CatalogSpecification.vue'
+import { EDGE_1018_ANGLE, EDGE_1018_ID } from '../../edge-1018'
+import { cardPhotoPreset } from '../../card-photos'
 
 const addProduct = vi.hoisted(() => vi.fn())
 vi.mock('@/api/quotes', () => ({
@@ -41,6 +44,39 @@ function view(key: string, product: Product, fields: Record<string, string[]>) {
 
 describe('CatalogQuote', () => {
   beforeEach(() => addProduct.mockClear())
+  it('엣지평판 1280×180의 센서 사양은 견적 담기, 수정, 복원 시 M/W로 유지한다', async () => {
+    const { product } = catalog.find(({ product }) => product.id === EDGE_1018_ID)!
+    const { wrapper, button } = view('p21', product, { '점등 방식': modes })
+    expect(cardPhotoPreset(product, 'list')).toBe(EDGE_1018_ANGLE)
+    expect(cardPhotoPreset({ ...product, id: 'other' }, 'list')).toBeUndefined()
+    for (const mode of ['개별디밍', '그룹디밍']) {
+      await button(mode).trigger('click')
+      expect(wrapper.text()).toContain('내장형 M/W(도플러)')
+      expect(decodeURIComponent(wrapper.get('a[href^=mailto]').attributes('href')!)).toContain(
+        '센서 M/W',
+      )
+      await wrapper.get('[data-quote]').trigger('click')
+      const item = { ...catalogItem(product, 'a'), ...addProduct.mock.lastCall?.[2] }
+      expect(item).toMatchObject({
+        image: EDGE_1018_ANGLE,
+        options: ['센서', mode],
+        description: '센서 M/W',
+      })
+      const rows = catalogSelection([item])
+      expect(restoredCatalog(rows, [product])[0]?.description).toBe('센서 M/W')
+      expect(restoredCatalog([{ ...rows[0], detail: 'PIR' }], [product])).toEqual([])
+    }
+    await button('상시').trigger('click')
+    expect(wrapper.text()).not.toContain('내장형 M/W(도플러)')
+    await wrapper.get('[data-quote]').trigger('click')
+    expect(addProduct.mock.lastCall?.[2]).toMatchObject({ options: [], description: undefined })
+    const form = mount(CatalogSpecification, { props: { product } })
+    expect(form.text()).toContain('M/W(도플러) 센서')
+    await form.get('input[value="센서"]').setValue(true)
+    expect(form.vm.selection()).toMatchObject({ options: ['센서'], description: '센서 M/W' })
+    await form.get('input[value="센서"]').setValue(false)
+    expect(form.vm.selection().description).toBeUndefined()
+  })
   it('opens the actual draft and merges matching sensor configurations for one SKU only', async () => {
     const { useQuoteDraft } = await vi.importActual<typeof import('@/composables/useQuoteDraft')>(
       '@/composables/useQuoteDraft',

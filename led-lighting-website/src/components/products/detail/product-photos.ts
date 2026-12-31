@@ -1,4 +1,5 @@
 import type { Product, ProductDetailImage } from '@/types'
+import { EDGE_1018_ID } from '../edge-1018'
 
 // A model number may occur in several categories (e.g. classroom and garage).
 // Both the checked catalog ID and model must match before adding an archive photo.
@@ -74,8 +75,11 @@ const photosById = new Map<string, { model: string; photos: [file: string, capti
     { model: 'DF-FPE-40R', photos: [['panel-1280-320', '1280 × 320 엣지평판의 확산판과 모서리']] },
   ],
   [
-    'e752d849-9d6b-45b1-97ff-f7a3816b63be',
-    { model: 'DF-FP-1018', photos: [['panel-1280-180', '1280 × 180 엣지평판 센서형의 끝단']] },
+    EDGE_1018_ID,
+    {
+      model: 'DF-FP-1018',
+      photos: [['panel-1280-180', '내장형 M/W 센서를 적용한 엣지평판 사선 모습']],
+    },
   ],
   [
     'eb1fc8bf-c065-4ac0-babf-4ebdd5d26190',

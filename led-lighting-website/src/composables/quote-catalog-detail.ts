@@ -1,4 +1,5 @@
 import type { Product } from '@/types'
+import { isEdge1018 } from '@/components/products/edge-1018'
 
 // 등록 옵션은 '센서'까지만 구분한다. 구체적인 센서 종류와 길이는 서버에서
 // 이미 지원하는 품목별 요청사항으로 보낸다. 임의 규격은 선택·복원하지 않는다.
@@ -29,6 +30,9 @@ export function detailChoices(product: Product, options: string[]) {
 }
 
 export function detailDescription(product: Product, options: string[], value?: string) {
+  // 이 모델은 센서 단독 옵션도 M/W로 고정한다. 상시형과 잘못된 복원값은 제외한다.
+  if (isEdge1018(product) && options.includes('센서'))
+    return value === undefined || value === 'M/W' ? '센서 M/W' : undefined
   const detail = detailChoices(product, options)
   return detail && value && detail.values.includes(value) ? detail.label + ' ' + value : undefined
 }

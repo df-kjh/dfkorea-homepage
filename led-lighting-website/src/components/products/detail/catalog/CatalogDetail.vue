@@ -47,10 +47,10 @@ const specs = computed(() => {
   if (certificates.length) rows.push(['인증', certificates.join(' · ')])
   return rows
 })
-// Keep legacy image links working, but don't republish the superseded stair sign or
-// distorted cleanroom overview in the customer-facing gallery.
+// 교정 전 계단표시등, 크린룸, 외장 센서 평판의 등록 사진은 공개 원본 목록에서 제외한다.
+// 기존 확대 주소는 제품 페이지에서 교정본으로 연결한다.
 const showOriginals = computed(
-  () => props.registeredImages.length > 0 && !['p09', 'p12'].includes(props.story.key),
+  () => props.registeredImages.length > 0 && !['p09', 'p12', 'p21'].includes(props.story.key),
 )
 
 const plates = computed(() => {

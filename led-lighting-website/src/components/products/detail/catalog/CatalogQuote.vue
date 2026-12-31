@@ -121,6 +121,8 @@ const mail = computed(() => {
   // 같은 이름의 평판도 규격별로 구분할 수 있도록 문의에는 등록 제품명을 쓴다.
   const subject = encodeURIComponent(props.product.name + ' 제품 문의')
   const specs = groups.value.map(({ label, active }) => label + ' ' + active)
+  if (props.story.key === 'p21' && selection.value.description)
+    specs.push(selection.value.description)
   const body = encodeURIComponent(
     [props.product.name, ...specs, '수량 ' + quantity.value + '개', '', '문의 내용'].join('\r\n'),
   )
@@ -151,6 +153,9 @@ const mail = computed(() => {
                 {{ value }}
               </button>
             </div>
+          </div>
+          <div v-if="story.key === 'p21' && selection.description" class="option">
+            <strong>센서</strong>내장형 M/W(도플러)
           </div>
         </div>
         <div ref="quantityControl" class="quantity">

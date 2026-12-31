@@ -1,5 +1,6 @@
 import type { Product, ProductDetailImage } from '@/types'
 import { CLEANROOM_PRESET_ID } from '../card-photos'
+import { EDGE_1018_ID } from '../edge-1018'
 
 export type ProductApplicationKey =
   | 'pipe-pendant'
@@ -159,7 +160,7 @@ export const PRODUCT_APPLICATION_PROFILES: readonly ProductApplicationProfile[] 
       'b8f1f680-d324-46c4-a691-14bebd1959a4',
       '3ed45855-3616-47ea-8b2a-a64e38109b89',
       '446291b5-3244-4915-89a4-d424961942f3',
-      'e752d849-9d6b-45b1-97ff-f7a3816b63be',
+      EDGE_1018_ID,
       '535f7211-2d04-4d3b-9516-489efc0c1c86',
       '89baa914-fb46-4546-bf2a-2579b303e403',
     ],

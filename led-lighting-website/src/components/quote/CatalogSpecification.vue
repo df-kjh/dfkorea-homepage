@@ -2,6 +2,7 @@
 import { computed, reactive, watch } from 'vue'
 import { detailChoices, detailDescription, detailValue } from '@/composables/quote-catalog-detail'
 import type { Product } from '@/types'
+import { isEdge1018 } from '@/components/products/edge-1018'
 import type { QuoteItem } from '@/types/quote'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { catalogChoices, catalogItem, type QuoteFilters } from '@/composables/quote-draft'
@@ -89,7 +90,11 @@ defineExpose({ selection })
       <h3>{{ title }} <small>선택</small></h3>
       <div class="choices" role="group" :aria-label="title">
         <label v-for="value in choices[key]" :key="value">
-          <input v-model="form[key]" type="checkbox" :value="value" />{{ value }}
+          <input v-model="form[key]" type="checkbox" :value="value" />{{
+            key === 'options' && value === '센서' && isEdge1018(product)
+              ? 'M/W(도플러) 센서'
+              : value
+          }}
         </label>
       </div>
     </template>

@@ -255,6 +255,28 @@ describe('public product family detail', () => {
       await flushPromises()
     }
   })
+  it('엣지평판 1280×180의 내장형 센서 사진을 확대 링크와 공유 정보에도 적용한다', async () => {
+    const { product } = catalog.find(({ product }) => product.modelName === 'DF-FP-1018')!
+    products[product.id] = product
+    const page = await render(product.id)
+    const front = '/images/catalog/80.webp'
+    const angle = '/images/product-detail/photos/panel-1280-180.webp'
+    expect(page.get('#featureRows').text()).toContain('내장형 M/W(도플러) 센서')
+    expect(page.get('#specs').text()).toContain('내장형 M/W(도플러)')
+    expect(page.find('.registered').exists()).toBe(false)
+    expect(page.text()).not.toMatch(/오른쪽 짧은 테두리|PIR/)
+    expect(page.get('.heroShot img').attributes('src')).toBe(front)
+    expect(page.get('#quote img').attributes('src')).toBe(front)
+    const schema = JSON.parse(canonical().script[0].innerHTML.value)
+    expect(schema.description).toContain('M/W(도플러)')
+    expect(schema.image).toEqual([front, angle].map((path) => 'https://dfkorealed.com' + path))
+    const photos = [front, '/images/catalog/field/p21.webp', angle, front, front]
+    for (const [index, photo] of photos.entries()) {
+      route.query = { image: String(index) }
+      await flushPromises()
+      expect(document.querySelector('[role="dialog"] img')?.getAttribute('src')).toBe(photo)
+    }
+  })
   it('keeps every corrected cleanroom image link in its original slot', async () => {
     const { product } = catalog.find(({ applicationKey }) => applicationKey === 'cleanroom')!
     products[product.id] = product

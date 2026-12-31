@@ -1,9 +1,16 @@
 import { CLEANROOM_ANGLE_PHOTO, CLEANROOM_PRESET_ID } from '../../card-photos'
+import { EDGE_1018_FRONT, EDGE_1018_ID } from '../../edge-1018'
 import { MOLDBAR_ANGLE_PHOTO, MOLDBAR_PRESET_ID } from '../../moldbar'
 import { CLEANROOM_INSTALL_PHOTO } from '../application-profiles'
 import type { Story } from './catalog'
 
 const CLEANROOM_END_PHOTO = '/images/catalog/cleanroom-u2-end.webp'
+const edge1018Link = {
+  id: EDGE_1018_ID,
+  name: '엣지평판 1280×180',
+  front: EDGE_1018_FRONT,
+  tagline: '복도를 따라 길게 이어지는 빛.',
+}
 const cleanroomLink = {
   id: CLEANROOM_PRESET_ID,
   name: '크린룸 조명',
@@ -1417,12 +1424,7 @@ export const stories: Story[] = [
       ],
     ],
     related: [
-      {
-        id: 'e752d849-9d6b-45b1-97ff-f7a3816b63be',
-        name: '엣지평판 1280×180',
-        front: '/images/catalog/80.webp',
-        tagline: '폭 180 mm로 복도를 따라 길게.',
-      },
+      edge1018Link,
       {
         id: '446291b5-3244-4915-89a4-d424961942f3',
         name: '엣지평판 1280×320',
@@ -1433,11 +1435,8 @@ export const stories: Story[] = [
   },
   {
     key: 'p21',
-    id: 'e752d849-9d6b-45b1-97ff-f7a3816b63be',
-    name: '엣지평판 1280×180',
-    tagline: '폭 180 mm로 복도를 따라 길게.',
-    front: '/images/catalog/80.webp',
-    alt: '폭이 좁고 오른쪽 끝에 센서가 있는 엣지평판 정면',
+    ...edge1018Link,
+    alt: '흰색 테두리와 긴 발광면이 보이는 엣지평판 1280×180 정면',
     variant: '1,280 × 180 mm',
     scope: '40W 평판 기준',
     focus: '길이는 그대로, 폭은 좁게',
@@ -1448,9 +1447,9 @@ export const stories: Story[] = [
     ],
     feature: [
       [
-        '/images/catalog/80.webp',
-        '테두리에 담은 센서',
-        '사진 속 센서형은 오른쪽 짧은 테두리에 렌즈가 있어 긴 발광면을 가리지 않습니다. 통로가 여러 갈래로 나뉘면 구간별로 그룹을 나눌 수 있습니다.',
+        EDGE_1018_FRONT,
+        '내장형 M/W(도플러) 센서',
+        '센서형은 등기구 안에서 사람의 움직임을 감지합니다. 센서가 겉으로 드러나지 않아 흰색 테두리가 매끈하게 이어집니다.',
       ],
       [
         'sizes',
@@ -1462,6 +1461,7 @@ export const stories: Story[] = [
     specs: [
       ['소비전력', '40W'],
       ['크기', '1,280 × 180 × 22 mm'],
+      ['센서 옵션', '내장형 M/W(도플러)'],
       ['색온도', '5700K · 4000K'],
       ['연색성', 'Ra 80'],
       ['표기 수명', '40,000시간'],
@@ -1474,7 +1474,7 @@ export const stories: Story[] = [
       '점등 방식': ['상시', '개별디밍', '그룹디밍'],
       '비상 전원': ['없음', '발전기', '배터리'],
     },
-    framing: [8, 41.7, 92.6, 58.3],
+    framing: [8.1, 41.8, 91.8, 58.2],
     shots: [
       [
         '/images/catalog/field/p21.webp',
@@ -1486,9 +1486,9 @@ export const stories: Story[] = [
       ],
       [
         '/images/catalog/spaces/white.webp',
-        '테두리 안쪽까지',
-        '1,280 × 180 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
-        '제품 사진 · 배경 연출',
+        '센서는 안으로, 테두리는 매끈하게',
+        'M/W(도플러) 센서를 내장해 천장 아래에서는 얇은 테두리와 발광면만 보입니다.',
+        '제품 사진 보정 · 배경 연출',
         '50% 50%',
         'product',
       ],
@@ -1592,12 +1592,7 @@ export const stories: Story[] = [
         front: '/images/catalog/88.webp',
         tagline: '작은 테이블 위에 가로로 긴 빛.',
       },
-      {
-        id: 'e752d849-9d6b-45b1-97ff-f7a3816b63be',
-        name: '엣지평판 1280×180',
-        front: '/images/catalog/80.webp',
-        tagline: '폭 180 mm로 복도를 따라 길게.',
-      },
+      edge1018Link,
     ],
   },
   {

@@ -28,6 +28,7 @@ import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { computed, ref, watch } from 'vue'
 import type { Product } from '@/types'
 import { isDefaultDetail } from '@/components/products/card-photos'
+import { EDGE_1018_ANGLE } from '@/components/products/edge-1018'
 import { MOLDBAR_ANGLE_PHOTO } from '@/components/products/moldbar'
 import type { ProductGalleryImage } from '@/types/product-gallery'
 import ProductDetailTemplate from '@/components/products/detail/ProductDetailTemplate.vue'
@@ -81,6 +82,7 @@ const correctedImages = computed(() => {
   // 카드와 공유 미리보기에서는 긴 제품의 끝까지 보이는 사선 사진을 먼저 사용한다.
   if (item?.key === 'mold') return [siteUrl + MOLDBAR_ANGLE_PHOTO, siteUrl + item.front]
   if (item?.key === 'p12') return [siteUrl + item.feature[0]![0], siteUrl + item.front]
+  if (item?.key === 'p21') return [siteUrl + item.front, siteUrl + EDGE_1018_ANGLE]
   return []
 })
 const mainImage = computed(
@@ -100,6 +102,9 @@ const seoTitle = computed(() =>
     : `${product.value?.name || '제품'} | 제품 정보 | ${COMPANY_NAME}`,
 )
 const plainDescription = computed(() => {
+  if (story.value?.key === 'p21') {
+    return '엣지평판 1280×180은 복도와 사무실 통로에 어울리는 40W 조명입니다. 센서형은 M/W(도플러) 센서를 본체에 내장해 외부에 렌즈가 보이지 않습니다.'
+  }
   // 크린룸 기본 상세의 등록 설명에는 치수가 포함되어 있어 검색·공유에도 공개 소개를 쓴다.
   // 관리자가 별도 상세를 작성하면 story가 없으므로 기존 등록 설명을 그대로 따른다.
   if (story.value?.key === 'p12') {
@@ -171,13 +176,17 @@ const selectedImage = computed(() => {
     ][index]
     if (replacement) return { url: replacement[0], alt: replacement[1] }
   }
-  // 예전 보조 사진 링크에서도 다른 센서 위치나 기울어진 샘플이 노출되지 않게 한다.
-  if (
-    catalog &&
-    image &&
-    ((catalog.key === 'p21' && image.url.endsWith('/panel-1280-180.webp')) ||
-      (catalog.key === 'p17' && image.url.endsWith('/panel-tbar-square.webp')))
-  )
+  // DF-FP-1018의 등록 원본은 외장 렌즈가 달린 이전 사진이다. 공유한 번호를 바꾸지 않고
+  // 원본과 공용 설치 예시만 이 모델에 맞게 교체한다. 사선 사진은 같은 경로에 보정해 두었다.
+  if (catalog?.key === 'p21' && image) {
+    if (detail.value?.registeredImages.some(({ url }) => url === image.url))
+      return { url: catalog.front, alt: catalog.alt }
+    if (image.url === detail.value?.application?.image?.url) {
+      const [url, alt, , description] = catalog.shots[0]
+      return { url, alt, description }
+    }
+  }
+  if (catalog?.key === 'p17' && image?.url.endsWith('/panel-tbar-square.webp'))
     return { url: catalog.front, alt: catalog.alt }
   return image ?? null
 })
@@ -254,7 +263,7 @@ useHead({
           name: product.value?.name,
           description: plainDescription.value,
           image:
-            story.value?.key === 'p09' || story.value?.key === 'p12'
+            story.value && ['p09', 'p12', 'p21'].includes(story.value.key)
               ? correctedImages.value
               : [
                   ...correctedImages.value,
