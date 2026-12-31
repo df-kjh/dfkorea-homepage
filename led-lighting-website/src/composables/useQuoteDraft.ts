@@ -253,11 +253,24 @@ function createController() {
       return false
     }
   }
-  function addProduct(product: Product, event?: Event) {
+  function addProduct(
+    product: Product,
+    event?: Event,
+    selection?: Pick<QuoteItem, 'power' | 'colorTemp' | 'options' | 'quantity' | 'description'>,
+  ) {
     if (draft.reference) reset()
     if (!locked()) {
       draft.step = 1
-      draft.showCart = add(catalogItem(product, uid()))
+      const item = catalogItem(product, uid())
+      // SKU와 발급한 품목 식별자는 호출부에서 덮어쓰지 못하게 한다.
+      if (selection) {
+        item.power = selection.power
+        item.colorTemp = selection.colorTemp
+        item.quantity = selection.quantity
+        item.options = [...selection.options]
+        item.description = selection.description
+      }
+      draft.showCart = add(item)
     }
     open(event)
   }

@@ -1,7 +1,15 @@
 <template>
   <div class="product-detail">
+    <CatalogDetail
+      v-if="product && story"
+      :key="product.id"
+      :product="product"
+      :story="story"
+      :registered-images="detail?.registeredImages ?? []"
+      @zoom="openCatalogImage"
+    />
     <ProductDetailTemplate
-      v-if="product"
+      v-else-if="product"
       :key="product.id"
       :product="displayProduct"
       @quote="quote.addProduct(product, $event)"
@@ -19,8 +27,15 @@
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { computed, ref, watch } from 'vue'
 import type { Product } from '@/types'
+import type { ProductGalleryImage } from '@/types/product-gallery'
 import ProductDetailTemplate from '@/components/products/detail/ProductDetailTemplate.vue'
-import { MOLDBAR_PRESET_ID, resolveProductDetail } from '@/components/products/detail/content'
+import CatalogDetail from '@/components/products/detail/catalog/CatalogDetail.vue'
+import { getStory } from '@/components/products/detail/catalog/catalog'
+import {
+  MOLDBAR_PRESET_ID,
+  resolveProductDetail,
+  sanitizeDetailContent,
+} from '@/components/products/detail/content'
 import ProductImageLightbox from '@/components/products/ProductImageLightbox.vue'
 import { COMPANY_NAME, normalizeBaseUrl, stripMarkdown, toAbsoluteAssetUrl } from '@/utils/seo'
 import { withRegisteredImageUrls } from '@/utils/product-images'
@@ -49,14 +64,34 @@ if (error.value || !product.value) {
 }
 
 const canonicalUrl = computed(() => `${siteUrl}/products/${product.value?.id || productId.value}`)
-const mainImage = computed(() =>
-  toAbsoluteAssetUrl(product.value?.images?.find((image) => image.image)?.image, assetUrlOptions),
+const story = computed(() => {
+  if (!product.value) return
+  // A deliberately customized editorial layout must still match the admin preview.
+  const content = sanitizeDetailContent(product.value.detailContent)
+  if (Object.keys(content).some((key) => key !== 'version')) return
+  return getStory(product.value.id)
+})
+// 공유 카드에서도 계단표시등에 다른 회사 로고가 노출되지 않도록 교정본을 사용한다.
+const correctedImages = computed(() => {
+  const item = story.value
+  if (item?.key === 'p09') return [item.front, item.feature[0]![0]].map((path) => siteUrl + path)
+  if (item?.key === 'p04') return [siteUrl + item.front]
+  return []
+})
+const mainImage = computed(
+  () =>
+    correctedImages.value[0] ??
+    toAbsoluteAssetUrl(product.value?.images?.find((image) => image.image)?.image, assetUrlOptions),
 )
 const isMoldbar = computed(() => product.value?.id === MOLDBAR_PRESET_ID)
-const powerLabel = computed(() => (product.value?.power || []).map((value) => `${value}W`).join('·'))
+const powerLabel = computed(() =>
+  (product.value?.power || []).map((value) => `${value}W`).join('·'),
+)
 const seoTitle = computed(() =>
   isMoldbar.value
-    ? [product.value?.name, product.value?.modelName, powerLabel.value, COMPANY_NAME].filter(Boolean).join(' | ')
+    ? [product.value?.name, product.value?.modelName, powerLabel.value, COMPANY_NAME]
+        .filter(Boolean)
+        .join(' | ')
     : `${product.value?.name || '제품'} | 제품 정보 | ${COMPANY_NAME}`,
 )
 const plainDescription = computed(() => {
@@ -64,18 +99,32 @@ const plainDescription = computed(() => {
     const dimensions = product.value.dimensions?.replace(/\*/g, ' × ')
     const dimensionsLabel = dimensions && !/mm/i.test(dimensions) ? `${dimensions} mm` : dimensions
     const specs = [product.value.modelName, dimensionsLabel, powerLabel.value]
-      .filter(Boolean).join(' · ')
+      .filter(Boolean)
+      .join(' · ')
     const options = (product.value.options || []).join('·')
     return `${product.value.name} ${specs}. ${options ? `${options} 옵션과 ` : ''}제품 사양을 확인하세요.`
   }
-  return stripMarkdown(product.value?.description || '').slice(0, 155) ||
+  return (
+    stripMarkdown(product.value?.description || '').slice(0, 155) ||
     `${product.value?.name} 제품의 주요 사양과 특징을 확인하세요.`
+  )
 })
 
 const displayProduct = computed(() => withRegisteredImageUrls(product.value!, assetUrlOptions))
-const galleryImages = computed(() =>
-  product.value ? resolveProductDetail(displayProduct.value).gallery : [],
-)
+const detail = computed(() => (product.value ? resolveProductDetail(displayProduct.value) : null))
+const galleryImages = computed(() => {
+  // Append curated photos after the legacy gallery so saved ?image=N links keep their meaning.
+  const gallery: ProductGalleryImage[] = [...(detail.value?.gallery ?? [])]
+  const catalog = story.value
+  if (catalog) {
+    // 기존 공유 주소의 인덱스는 유지하되 계단표시등은 보정본만 연다.
+    if (catalog.key === 'p09') gallery.fill({ url: catalog.front, alt: catalog.alt })
+    for (const [url, alt] of [[catalog.front, catalog.alt] as const, ...catalog.feature]) {
+      if (url !== 'sizes' && !gallery.some((item) => item.url === url)) gallery.push({ url, alt })
+    }
+  }
+  return gallery
+})
 
 const openedImageFromPage = ref(false)
 // Image history belongs to one SKU. A later direct image URL must close with
@@ -105,6 +154,10 @@ const handleImageClick = (_url: string, index: number) => {
       image: String(index),
     },
   })
+}
+const openCatalogImage = (url: string) => {
+  const index = galleryImages.value.findIndex((image) => image.url === url)
+  if (index >= 0) handleImageClick(url, index)
 }
 
 const closeImageViewer = () => {
@@ -164,10 +217,13 @@ useHead({
           '@type': 'Product',
           name: product.value?.name,
           description: plainDescription.value,
-          image: (product.value
-            ? resolveProductDetail(displayProduct.value).registeredImages
-            : []
-          ).map((image) => image.url),
+          image:
+            story.value?.key === 'p09'
+              ? correctedImages.value
+              : [
+                  ...correctedImages.value,
+                  ...(detail.value?.registeredImages ?? []).map((image) => image.url),
+                ],
           sku: product.value?.modelName,
           category: product.value?.category,
           brand: {

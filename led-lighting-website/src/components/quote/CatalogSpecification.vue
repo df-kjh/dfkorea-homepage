@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
+import { detailChoices, detailDescription, detailValue } from '@/composables/quote-catalog-detail'
 import type { Product } from '@/types'
 import type { QuoteItem } from '@/types/quote'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
@@ -24,7 +25,20 @@ const form = reactive({
   options: initial.options.filter((v) => choices.options.includes(v)),
   certifications: initial.certifications.filter((v) => choices.certifications.includes(v)),
   quantity: item?.quantity ?? 1,
+  detail:
+    item && detailChoices(product, initial.options)
+      ? (detailValue(item.description) ?? '')
+      : undefined,
 })
+const extra = computed(() => detailChoices(product, form.options))
+// 센서 옵션을 처음 켤 때만 기본값을 정하고, '상담 후 결정'을 선택한 빈 값은 유지한다.
+watch(
+  extra,
+  (group) => {
+    form.detail ??= group?.values[0]
+  },
+  { immediate: true },
+)
 const changed =
   item &&
   ((item.power ?? '') !== form.power ||
@@ -35,6 +49,7 @@ function selection(): QuoteItem {
   return {
     ...base,
     quantity: form.quantity,
+    description: detailDescription(product, form.options, form.detail),
     power: form.power ? Number(form.power) : undefined,
     colorTemp: form.colorTemp ? Number(form.colorTemp) : undefined,
     options: [...form.options],
@@ -79,6 +94,15 @@ defineExpose({ selection })
       </div>
     </template>
   </template>
+  <div v-if="extra?.values.length" class="fields">
+    <label
+      >{{ extra.label
+      }}<select v-model="form.detail">
+        <option v-for="value in extra.values" :key="value" :value="value">{{ value }}</option>
+        <option value="">상담 후 결정</option>
+      </select></label
+    >
+  </div>
   <div class="row quantityrow">
     <b>수량 (개)</b><QuoteQuantity v-model="form.quantity" name="요청" />
   </div>

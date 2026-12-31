@@ -176,6 +176,20 @@ const render = async (id = general.id) => {
 const canonical = () => head.mock.calls.map(([value]) => value).find((value) => value.link)
 
 describe('public product family detail', () => {
+  it('honors a saved admin layout even on a catalog SKU', async () => {
+    const product = products[general.id]!
+    products[general.id] = {
+      ...product,
+      detailContent: { version: 1, heroTitle: '관리자가 작성한 제목' },
+    }
+    try {
+      const page = await render(general.id)
+      expect(page.get('h1').text()).toContain('관리자가 작성한 제목')
+      expect(page.find('.catalog-detail').exists()).toBe(false)
+    } finally {
+      products[general.id] = product
+    }
+  })
   it('keeps family choices and quote actions inert inside the admin preview', () => {
     wrapper = mount(ProductDetailTemplate, {
       props: { product: products[alwaysOn.id]!, preview: true },
@@ -190,32 +204,56 @@ describe('public product family detail', () => {
     expect(wrapper.emitted('quote')).toBeUndefined()
   })
   it.each([
-    { record: general, label: '일반형', family: '원형 조명' },
-    { record: sensor, label: '센서형', family: '원형 조명' },
-    { record: alwaysOn, label: '상시형', family: '주차장 조명' },
-    { record: dimming, label: '디밍형', family: '주차장 조명' },
+    { record: general, label: '일반형', family: '원형 조명', title: '원형직부등' },
+    { record: sensor, label: '센서형', family: '원형 조명', title: '원형센서등' },
+    { record: alwaysOn, label: '상시형', family: '주차장 조명', title: '주차장등 상시형' },
+    { record: dimming, label: '디밍형', family: '주차장 조명', title: '주차장등 디밍형' },
   ])(
     'keeps the old $label URL selected with its own specification and quote SKU',
-    async ({ record, label, family }) => {
+    async ({ record, label, family, title }) => {
       const page = await render(record.id)
       const choices = page.get('nav[aria-label="제품 구성 선택"]')
       expect(choices.text()).toContain(family)
       expect(choices.get('[aria-current="page"]').text()).toContain(label)
       expect(choices.get('[aria-current="page"]').attributes('href')).toBe(`/products/${record.id}`)
-      expect(page.get('h1').text()).toContain(record.name)
-      expect(page.get('.detail-spec-table').text()).toContain(record.modelName)
-      expect(page.get('.detail-story-photo img').attributes('src')).toBe(
+      expect(page.get('h1').text()).toBe(title)
+      expect(page.get('#specs').text()).toContain(record.modelName)
+      expect(page.get('.registered img').attributes('src')).toBe(
         `http://localhost:3000${record.images[0]!.image}`,
       )
       expect(canonical().link[0].href.value).toBe(`https://dfkorealed.com/products/${record.id}`)
       await page.get('[data-quote]').trigger('click')
-      expect(addProduct).toHaveBeenCalledWith(products[record.id], expect.any(MouseEvent))
+      expect(addProduct).toHaveBeenCalledWith(
+        products[record.id],
+        expect.any(MouseEvent),
+        expect.objectContaining({ quantity: 1, power: record.power[0], colorTemp: 5700 }),
+      )
       expect(addProduct.mock.calls[0]?.[0].name).toBe(record.name)
       if (record === general) expect(page.text()).not.toMatch(/발전기 비상|밧데리 비상/)
       if (record === dimming) expect(page.text()).not.toMatch(/50W|친환경/)
     },
   )
 
+  it('keeps all three installation scenes and opens the matching curated photo after legacy indexes', async () => {
+    const page = await render(dimming.id)
+    expect(page.findAll('#space figure')).toHaveLength(3)
+    expect(page.get('.rail a[href="#quote"]').text()).toBe('견적 담기')
+    expect(page.find('.measure, .heroFoot, .assetNote, .ds-note, #selectionPreview').exists()).toBe(
+      false,
+    )
+    for (const selector of ['.heroShot', '#featureRows .macro']) {
+      const button = page.get(selector)
+      await button.trigger('click')
+      expect(Number(route.query.image)).toBeGreaterThan(0)
+      expect(document.querySelector('[role="dialog"] img')?.getAttribute('src')).toBe(
+        button.get('img').attributes('src'),
+      )
+      ;(document.querySelector('[aria-label="이미지 상세보기 닫기"]') as HTMLButtonElement).click()
+      expect(back).toHaveBeenCalled()
+      route.query = {}
+      await flushPromises()
+    }
+  })
   it('navigates within the detail page with current content, SEO and independent image history', async () => {
     const page = await render(alwaysOn.id)
     await page.get('[data-image]').trigger('click')
@@ -225,7 +263,7 @@ describe('public product family detail', () => {
     await flushPromises()
     expect(route.query).toEqual({})
     expect(document.querySelector('[role="dialog"]')).toBeNull()
-    expect(page.get('h1').text()).toContain('주차장조명 디밍')
+    expect(page.get('h1').text()).toContain('주차장등 디밍형')
     expect(page.get('nav [aria-current="page"]').text()).toContain('디밍형')
     expect(page.get('.detail-spec-table').text()).toContain('DF-RES-40')
     expect(page.text()).not.toMatch(/50W|친환경/)

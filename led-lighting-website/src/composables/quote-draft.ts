@@ -1,3 +1,4 @@
+import { detailDescription, detailValue } from './quote-catalog-detail'
 import type { Product } from '@/types'
 import {
   isConnectionComponent,
@@ -144,6 +145,7 @@ export function specificationKey(item: QuoteItem) {
     item.productId,
     item.power ?? null,
     item.colorTemp ?? null,
+    detailValue(item.description) ?? null,
     [...item.options].sort(),
     [...item.certifications].sort(),
   ])
@@ -182,7 +184,8 @@ export function validatePhoto(file: File, currentCount: number): string {
 export function catalogSelection(items: QuoteItem[]) {
   return items
     .filter((item) => item.kind === 'catalog')
-    .map(({ productId, quantity, power, colorTemp, certifications, options }) => ({
+    .map(({ productId, quantity, power, colorTemp, certifications, options, description }) => ({
+      detail: detailValue(description),
       productId,
       quantity,
       power,
@@ -232,7 +235,8 @@ export function restoredCatalog(rows: unknown[], products: Product[]): QuoteItem
   let items: QuoteItem[] = []
   for (const row of rows.slice(0, 20)) {
     if (!row || typeof row !== 'object') continue
-    const { productId, quantity, power, colorTemp, certifications, options } = row as QuoteItem
+    const { productId, quantity, power, colorTemp, certifications, options, detail } =
+      row as QuoteItem & { detail?: string }
     const product = products.find((p) => p.id === productId)
     if (!product) continue
     const choices = catalogChoices(product)
@@ -250,8 +254,11 @@ export function restoredCatalog(rows: unknown[], products: Product[]): QuoteItem
       )
     )
       continue
+    const description = detailDescription(product, options, detail)
+    if (detail !== undefined && !description) continue
     const item = {
       ...catalogItem(product, crypto.randomUUID()),
+      description,
       quantity,
       power,
       colorTemp,
