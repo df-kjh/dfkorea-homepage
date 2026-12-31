@@ -247,25 +247,106 @@ button {
   object-fit: cover;
   object-position: center 95%;
 }
-[data-key='mold'] article:nth-child(4) .macro {
-  aspect-ratio: 1.78;
+/* 원본의 테두리와 센서 위치에 맞춰 표시 영역만 옮긴다. 확대 화면에는 전체 사진이 열린다. */
+:is([data-key='p01'], [data-key='p02'], [data-key='p03']) .macro img {
+  object-fit: cover;
+}
+[data-key='p01'] .macro img {
+  filter: grayscale(85%);
+  scale: 1.24;
+}
+[data-key='p02'] article:first-child .macro img {
+  object-position: 50% 64%;
+  scale: 1.21;
+}
+[data-key='p03'] article:nth-child(2) .macro img {
+  width: 165%;
+  height: auto;
+  max-width: none;
+  left: -1%;
+}
+:is([data-key='p14'], [data-key='p16']) article:first-child .macro img {
+  width: 166%;
+  height: auto;
+  left: 6%;
+  max-width: none;
+  filter: saturate(0.3) contrast(1.06);
+}
+:is([data-key='p14'], [data-key='p16']) article:nth-child(2) .macro img {
+  object-fit: cover;
+  scale: 1.18;
+}
+:is([data-key='p06'], [data-key='p07']) .macro {
+  background: white;
+}
+:is([data-key='p06'], [data-key='p07']) .macro img {
+  height: auto;
+  max-width: none;
+  width: 69%;
+  clip-path: circle(32.4% at 50% 48.5%);
+  filter: grayscale(62%) contrast(1.08);
+}
+:is([data-key='p06'], [data-key='p07']) .macro img[src$='/29.webp'] {
+  width: 81.5%;
+  clip-path: circle(27.5% at 50% 48.7%);
+}
+[data-key='p05'] article:nth-child(2) .macro img {
+  width: min(91%, 434px);
+  height: auto;
+  max-height: 93%;
+}
+[data-key='p08'] article:nth-child(2) .macro img {
+  object-fit: cover;
+  filter: saturate(0.48);
+  mix-blend-mode: normal;
+}
+:is([data-key='p04'], [data-key='mold']) .macro:has(img[src$='.svg']) {
+  background: white;
+  aspect-ratio: 5/3;
 }
 [data-key='wall'] article:first-child .macro img {
-  max-width: none;
-  width: 288%;
+  width: 96%;
   height: auto;
-  top: -103%;
+  mix-blend-mode: multiply;
 }
 [data-key='wall'] article:nth-child(2) .macro img {
   object-fit: cover;
 }
-[data-key='edge'] article:first-child .macro img {
+[data-key='p17'] article:first-child .macro img {
+  filter: grayscale(0.7) contrast(1.12);
+  object-fit: contain;
+  mask-image: linear-gradient(90deg, transparent 7%, black 21% 79%, transparent 93%);
+}
+:is([data-key='edge'], [data-key='p21'], [data-key='p23'], [data-key='p24'], [data-key='p25'])
+  article:first-child
+  .macro
+  img,
+[data-key='p18'] article:nth-child(2) .macro img {
   max-width: none;
-  width: 208%;
+  width: 232%;
   height: auto;
-  right: -5%;
-  top: -54%;
-  filter: brightness(1.1);
+  right: 0;
+  filter: contrast(1.18) saturate(0.68);
+}
+[data-key='edge'] article:first-child .macro {
+  background: #dadee3;
+}
+[data-key='edge'] article:first-child .macro img {
+  width: 238%;
+  top: -69%;
+  right: 27%;
+  mask-image: linear-gradient(to right, black 94.5%, transparent 100%);
+  filter: contrast(1.32) brightness(0.9);
+}
+[data-key='p21'] article:first-child .macro img {
+  width: 266%;
+}
+:is([data-key='p23'], [data-key='p24']) article:first-child .macro img {
+  width: 202%;
+  right: 20%;
+}
+[data-key='p23'] article:first-child .macro img {
+  top: -52%;
 }
 .plates {
   padding: 6% 7%;

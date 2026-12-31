@@ -112,7 +112,7 @@ describe('대표와 구조 사진 및 설치 연출 연결', () => {
       '/images/catalog/mold-mw-angle.webp',
       '/images/catalog/mold-mw-flat-sensor.webp',
       '/images/catalog/55.webp',
-      '/images/catalog/60.webp',
+      '/images/catalog/field/mold-joints.svg',
     ])
     expect(mold.shots.slice(1).map(([url, , , credit]) => [url, credit])).toEqual([
       ['/images/catalog/spaces/mold-junction-spaced.webp', 'AI 설치 연출'],
@@ -131,5 +131,34 @@ describe('대표와 구조 사진 및 설치 연출 연결', () => {
       '배관 사이의 긴 통로',
     ])
     expect(moisture.shots[2][1]).toBe('전선이 나오는 끝단')
+  })
+})
+
+describe('제품 실사와 설치 연출의 구분', () => {
+  const stories = catalog.map(({ product }) => getStory(product.id)!)
+  const find = (key: string) => stories.find((story) => story.key === key)!
+  it('현장 방향을 교정하고, 원본 사진의 글자를 유지한다', () => {
+    const guide = find('p10')
+    expect(guide.shots.map((s) => s[5])).toEqual([null, 'rotate', 'rotate'])
+    expect(guide.shots.every((s) => s[3] === '설치 현장')).toBe(true)
+  })
+  it('새 설치 장면은 배경 위에 제품을 겹치지 않고 제품별 연출로 표시한다', () => {
+    const shots = stories.flatMap((s) => s.shots).filter(([url]) => url.includes('/field/'))
+    expect(shots).toHaveLength(30)
+    expect(new Set(shots.map(([url]) => url)).size).toBe(shots.length)
+    for (const shot of shots) {
+      expect(shot[3]).toBe('AI 설치 연출')
+      expect(shot[5]).toBeNull()
+    }
+  })
+  it('센서 위치와 정면이 일치하고, 두 도식과 스프링 실사를 연결한다', () => {
+    for (const key of ['p21', 'p17']) {
+      const item = find(key)
+      expect(item.feature[0]?.[0]).toBe(item.front)
+      expect(item.shots[1][5]).toBe('product')
+    }
+    expect(find('mold').feature[3]?.[0]).toMatch(/mold-joints\.svg$/)
+    expect(find('p04').feature[1]?.[0]).toMatch(/moisture-dimensions\.svg$/)
+    expect(find('p08').feature[1]?.[0]).toMatch(/downlight-rear\.webp$/)
   })
 })

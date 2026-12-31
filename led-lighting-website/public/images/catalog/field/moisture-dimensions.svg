@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" lang="ko" role="img" aria-labelledby="title desc">
+  <title id="title">방습등 외형 치수</title>
+  <desc id="desc">방습등의 측면을 보면 길이는 1,265 mm입니다. 끝면을 확대해 보면 폭은 130 mm, 높이는 95 mm입니다.</desc>
+  <defs>
+    <style>
+      text { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 600; font-size: 48px; fill: #192d47; }
+      .value { fill: #1851cd; font-weight: 700; }
+      .outline { stroke: #42566e; stroke-width: 3; stroke-linejoin: round; }
+      .extension { fill: none; stroke: #8192a9; stroke-width: 2.5; }
+      .dimension { fill: none; stroke: #1851cd; stroke-width: 3; marker-start: url(#tip); marker-end: url(#tip); }
+    </style>
+    <linearGradient id="cover" x2="0" y2="1">
+      <stop stop-color="#d7e2ed"/>
+      <stop offset=".45" stop-color="#fff"/>
+      <stop offset="1" stop-color="#edf3fa"/>
+    </linearGradient>
+    <linearGradient id="housing" x2="0" y2="1">
+      <stop stop-color="#f7faff"/>
+      <stop offset="1" stop-color="#b2c2d5"/>
+    </linearGradient>
+    <marker id="tip" viewBox="0 0 20 14" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="14" refX="19" refY="7" orient="auto-start-reverse">
+      <path fill="#1851cd" d="M0 0 20 7 0 14Z"/>
+    </marker>
+    <g id="clip" class="outline">
+      <path fill="#8596aa" d="M-9 0H9L12 30H-12Z"/>
+      <path fill="#fff" d="M-5 4H5L7 19H-7Z"/>
+      <rect x="-12" y="26" width="24" height="10" rx="3" fill="#b2c2d5"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="720" fill="#fff"/>
+  <text x="600" y="96" text-anchor="middle">길이<tspan class="value" dx="22">1,265 mm</tspan></text>
+  <path class="extension" d="M90 120V190M1110 120V190"/>
+  <path class="dimension" d="M90 138H1110"/>
+
+  <!-- 측면의 다섯 클립과 양쪽 고정부는 원도면의 배치를 따른다. -->
+  <g class="outline">
+    <path fill="url(#housing)" d="M96 208 106 184Q108 180 115 180H1085Q1092 180 1094 184L1104 208Z"/>
+    <path fill="url(#cover)" d="M94 220H1106L1092 246Q1086 256 1073 256H127Q114 256 108 246Z"/>
+    <rect fill="#dae3ee" x="90" y="208" width="1020" height="13" rx="4"/>
+    <path fill="#8699b0" d="M219 180V174H246V180M954 180V174H981V180"/>
+  </g>
+  <use href="#clip" x="168" y="183"/>
+  <use href="#clip" x="384" y="183"/>
+  <use href="#clip" x="600" y="183"/>
+  <use href="#clip" x="816" y="183"/>
+  <use href="#clip" x="1032" y="183"/>
+  <path d="M90 308H1110" stroke="#dee6ef" stroke-width="3"/>
+
+  <!-- 길이와 별도 축척으로 확대한 끝면이다. 폭과 높이의 비율은 유지한다. -->
+  <text x="428" y="384" text-anchor="middle">폭<tspan class="value" dx="22">130 mm</tspan></text>
+  <path class="extension" d="M298 405V531M558 405V531M539 468H626M508 658H626"/>
+  <path class="dimension" d="M298 423H558"/>
+  <path class="dimension" d="M608 468V658"/>
+  <g class="outline">
+    <path fill="url(#housing)" d="M323 545 340 483Q345 468 360 468H496Q511 468 516 483L533 545Z"/>
+    <path fill="url(#cover)" d="M321 584H535Q520 658 460 658H396Q336 658 321 584Z"/>
+    <rect x="298" y="545" width="260" height="40" rx="5" fill="#d0dce9"/>
+    <path d="M298 568H558M314 568V585M542 568V585" fill="none"/>
+  </g>
+  <text x="652" y="578">높이<tspan class="value" dx="22">95 mm</tspan></text>
+</svg>

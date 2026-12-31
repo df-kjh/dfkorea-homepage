@@ -134,6 +134,11 @@ const galleryImages = computed(() => {
       if (url !== 'sizes' && !gallery.some((item) => item.url === url)) gallery.push({ url, alt })
     }
   }
+  // 정면 원본을 확대해서 구조도 함께 보여 주는 두 제품의 예전 구조 사진 주소를 유지한다.
+  // 두 URL을 합치면 과거에 공유한 마지막 ?image=N 링크가 사라진다.
+  if (catalog?.key === 'p21' || catalog?.key === 'p17') {
+    gallery.push({ url: catalog.front, alt: catalog.alt })
+  }
   return gallery
 })
 
@@ -166,6 +171,14 @@ const selectedImage = computed(() => {
     ][index]
     if (replacement) return { url: replacement[0], alt: replacement[1] }
   }
+  // 예전 보조 사진 링크에서도 다른 센서 위치나 기울어진 샘플이 노출되지 않게 한다.
+  if (
+    catalog &&
+    image &&
+    ((catalog.key === 'p21' && image.url.endsWith('/panel-1280-180.webp')) ||
+      (catalog.key === 'p17' && image.url.endsWith('/panel-tbar-square.webp')))
+  )
+    return { url: catalog.front, alt: catalog.alt }
   return image ?? null
 })
 

@@ -1,13 +1,12 @@
 import { stories } from './catalog-data'
 
-type Placement = { type: 'single' | 'row' } | { type: 'hall' | 'office'; width: number }
 type Shot = [
   image: string,
   title: string,
   description: string,
   credit: string,
   position: string,
-  placement: Placement | null,
+  composition: 'product' | 'rotate' | null,
 ]
 type ProductLink = { id: string; name: string; front: string; tagline: string }
 
@@ -51,17 +50,4 @@ export function photoFrame(story: Story) {
       top: (-100 * top) / height + '%',
     },
   }
-}
-
-// 배경의 소실점과 조명 간격을 맞추되 제품 자체의 가로세로 비율은 유지한다.
-export function placementRows(placement: Placement) {
-  if (!('width' in placement)) return [{}]
-  const office = placement.type === 'office'
-  const rows: [number, ...number[]] = office ? [0.21, 0.47, 0.58] : [0.17, 0.405, 0.54, 0.62, 0.67]
-  const horizon = office ? 0.79 : 0.82
-  return rows.map((y, index) => ({
-    '--y': y * 100 + '%',
-    '--size': (placement.width * (horizon - y)) / (horizon - rows[0]) + '%',
-    '--pitch': -58 - index * 6 + 'deg',
-  }))
 }

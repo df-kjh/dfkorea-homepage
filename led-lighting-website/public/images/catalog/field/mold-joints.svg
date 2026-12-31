@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" lang="ko" role="img" aria-labelledby="title desc">
+  <title id="title">몰드바 연결 방식</title>
+  <desc id="desc">위쪽은 모서리를 잇는 L자, 세 갈래로 나뉘는 T자, 네 갈래로 교차하는 X자 부속을 위에서 본 모습입니다. 아래쪽은 옆에서 본 45도 상향과 하향 연결 예시입니다. 파란색은 연결 부속입니다.</desc>
+  <defs>
+    <style>
+      text { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: 48px; font-weight: 600; fill: #192d47; text-anchor: middle; }
+      .accent { fill: #1851cd; font-weight: 700; }
+      .joint { stroke: #17439d; stroke-width: 3; stroke-linejoin: round; fill: #bcd4fc; }
+      .seam { stroke: #446ebd; stroke-width: 2.5; fill: none; }
+    </style>
+    <!-- 개념도에서는 금속 부속을 파란색으로 구분한다. 선 길이는 설치 규격을 의미하지 않는다. -->
+    <g id="rail">
+      <path fill="#e4ebf3" stroke="#798ca4" stroke-width="3" d="M66-27H134V27H66Z"/>
+      <path stroke="#9cabbf" stroke-width="3" d="M66-17H134M66 17H134"/>
+    </g>
+    <!-- 한 개의 45도 부속에서 수평 구간과 경사진 구간이 만나는 모습을 옆에서 표시한다. -->
+    <g id="slope">
+      <path d="M-165 60H-60L60-60H165" fill="none" stroke="#798ca4" stroke-width="54"/>
+      <path d="M-165 60H-60L60-60H165" fill="none" stroke="#e4ebf3" stroke-width="48"/>
+      <path d="M-165 60H-60L60-60H165" fill="none" stroke="#9cabbf" stroke-width="3"/>
+      <g id="elbow">
+        <path class="joint" d="M-116 34H-71L-44 7-7 44-49 86H-116Z"/>
+        <path class="seam" d="M-71 34-49 86M-116 60H-60L-25 25"/>
+      </g>
+      <use href="#elbow" transform="rotate(180)"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f0f3f7"/>
+  <g transform="translate(167 106)">
+    <use href="#rail"/>
+    <use href="#rail" transform="rotate(90)"/>
+    <path class="joint" d="M-27-27H66V27H27V66H-27Z"/>
+    <path class="seam" d="M-27-27 27 27M66-17H-17V66M66 17H17V66"/>
+  </g>
+  <g transform="translate(600 106)">
+    <use href="#rail"/>
+    <use href="#rail" transform="rotate(90)"/>
+    <use href="#rail" transform="rotate(180)"/>
+    <path class="joint" d="M-66-27H66V27H27V66H-27V27H-66Z"/>
+    <path class="seam" d="M-27 27 0 0 27 27M-66-17H66M-66 17H-17V66M66 17H17V66"/>
+  </g>
+  <g transform="translate(978 157) scale(.87)">
+    <use href="#rail"/>
+    <use href="#rail" transform="rotate(90)"/>
+    <use href="#rail" transform="rotate(180)"/>
+    <use href="#rail" transform="rotate(270)"/>
+    <path class="joint" d="M-27-66H27V-27H66V27H27V66H-27V27H-66V-27H-27Z"/>
+    <path class="seam" d="M-27-27 27 27M-27 27 27-27M-66 17H-17V66M66 17H17V66M66-17H17V-66M-66-17H-17V-66"/>
+  </g>
+  <text x="222" y="344"><tspan class="accent">L자</tspan> 모서리</text>
+  <text x="600" y="344"><tspan class="accent">T자</tspan> 분기</text>
+  <text x="978" y="344"><tspan class="accent">X자</tspan> 교차</text>
+  <path d="M82 393H1118" stroke="#d0dbe7" stroke-width="3"/>
+
+  <!-- 좁은 화면에서도 우측 하단의 확대 버튼이 도식을 가리지 않게 여백을 둔다. -->
+  <use href="#slope" transform="translate(385 515)"/>
+  <use href="#slope" transform="translate(815 515) scale(1 -1)"/>
+  <text x="385" y="673"><tspan class="accent">45°</tspan> 상향</text>
+  <text x="815" y="673"><tspan class="accent">45°</tspan> 하향</text>
+</svg>

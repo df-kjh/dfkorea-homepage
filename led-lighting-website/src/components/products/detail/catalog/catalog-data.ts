@@ -40,7 +40,7 @@ export const stories: Story[] = [
         '빛을 퍼뜨리는 커버 아래로 전선을 넣을 수 있습니다. 등기구를 잇는 방향을 따라 배선도 함께 이어집니다.',
       ],
       [
-        '/images/catalog/60.webp',
+        '/images/catalog/field/mold-joints.svg',
         '코너와 교차로의 연결 방식',
         '모서리는 L자, 세 갈래는 T자, 교차로는 X자 부속으로 연결합니다. 5개를 직선으로 이으면 등기구 길이만 6m입니다.',
       ],
@@ -158,24 +158,20 @@ export const stories: Story[] = [
         null,
       ],
       [
-        '/images/catalog/spaces/concrete.webp',
+        '/images/catalog/field/wall.webp',
         '한 대가 감지하면 함께',
         '그룹디밍으로 묶은 조명은 같은 구역에서 동시에 밝아집니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'row',
-        },
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
       [
-        '/images/catalog/spaces/stone.webp',
+        '/images/catalog/field/wall-hall.webp',
         '사람이 지나는 자리만',
-        '개별디밍을 선택하면 아래쪽 센서가 움직임을 감지한 조명만 밝아집니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'single',
-        },
+        '개별디밍을 선택하면 사람이 가까이 다가간 등만 밝아지고 나머지는 대기 밝기를 유지합니다.',
+        'AI 설치 연출',
+        '44% 50%',
+        null,
       ],
     ],
     related: [
@@ -232,11 +228,11 @@ export const stories: Story[] = [
     },
     shots: [
       [
-        '/images/catalog/61.webp',
+        '/images/catalog/field/p14.webp',
         '주차 면과 차로 사이',
         '폭 70 mm의 광폭형을 차량이 드나드는 구간에 배치합니다.',
         'AI 설치 연출',
-        '38% 24%',
+        '48% 24%',
         null,
       ],
       [
@@ -312,11 +308,11 @@ export const stories: Story[] = [
     },
     shots: [
       [
-        '/images/catalog/61.webp',
+        '/images/catalog/field/p15.webp',
         '주차장에 들어서는 순간',
         '움직임을 감지하면 대기 중이던 조명이 밝아집니다.',
         'AI 설치 연출',
-        '38% 24%',
+        '37.5% 12%',
         null,
       ],
       [
@@ -390,11 +386,11 @@ export const stories: Story[] = [
     },
     shots: [
       [
-        '/images/catalog/61.webp',
+        '/images/catalog/field/p16.webp',
         '차가 없어도 같은 밝기로',
         '전원이 켜져 있는 동안 움직임과 관계없이 차로를 비춥니다.',
         'AI 설치 연출',
-        '38% 24%',
+        '50% 13%',
         null,
       ],
       [
@@ -470,11 +466,11 @@ export const stories: Story[] = [
         null,
       ],
       [
-        '/images/catalog/spaces/pipe-pendant-v1.webp',
+        '/images/catalog/field/p01-hall.webp',
         '테이블과 나란히',
-        '앉은 자리에서 시야를 가리지 않는 높이를 정합니다.',
+        '식탁의 중심에 조명을 맞추고, 앉은 사람의 시야를 가리지 않도록 높이를 정합니다.',
         'AI 설치 연출',
-        '50% 50%',
+        '50% 44%',
         null,
       ],
     ],
@@ -538,19 +534,15 @@ export const stories: Story[] = [
         '층수와 화살표를 좌우로 나눠 위층과 아래층의 방향을 알립니다.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/stone.webp',
-        '벽과 표지의 대비',
-        '계단 양쪽에서 화살표와 층수가 눈에 들어오는지 살핍니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'single',
-        },
+        '/images/catalog/field/p09-hall.webp',
+        '계단 아래에서 올려다볼 때',
+        '계단참에 도착하기 전에도 층수와 화살표를 함께 읽을 수 있게 배치합니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -618,16 +610,16 @@ export const stories: Story[] = [
         '코너 앞에서 한 번 더',
         '우회전 화살표 뒤로 다음 출구 안내가 이어집니다.',
         '설치 현장',
-        '50% 23%',
-        null,
+        '50% 50%',
+        'rotate',
       ],
       [
         '/images/catalog/site/guide-ramp.webp',
         '경사로에서 출구까지',
         '램프 입구에 직진 화살표와 출구 표기를 함께 걸었습니다.',
         '설치 현장',
-        '50% 37%',
-        null,
+        '50% 50%',
+        'rotate',
       ],
     ],
     related: [
@@ -699,20 +691,15 @@ export const stories: Story[] = [
         '지름 240 mm의 둥근 발광면이 천장 아래로 드러납니다.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도의 진행 방향을 따라',
-        '출입문 앞과 복도 안쪽까지 빛이 닿도록 조명 간격을 정합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 8,
-        },
+        '/images/catalog/field/p06-hall.webp',
+        '세탁을 마칠 때까지',
+        '세탁기와 선반을 오가는 동안 다용도실의 조명을 켜 두세요. 스위치로 원하는 때에 끌 수 있습니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -772,15 +759,12 @@ export const stories: Story[] = [
     framing: [22.5, 11.5, 77.5, 85.8, 'round'],
     shots: [
       [
-        '/images/catalog/spaces/office.webp',
+        '/images/catalog/field/p07.webp',
         '문을 여는 순간',
         '센서가 출입구로 들어서는 움직임을 감지하면 조명이 켜집니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 8,
-        },
+        'AI 설치 연출',
+        '50% 22%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -788,20 +772,15 @@ export const stories: Story[] = [
         '원형 커버 한쪽에 움직임을 감지하는 센서가 있습니다.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '발걸음이 닿는 자리',
-        '사람이 드나드는 동선에 맞춰 센서 위치를 정합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 8,
-        },
+        '/images/catalog/field/p07-hall.webp',
+        '공동 복도를 지날 때',
+        '현관을 나선 사람이 어느 쪽으로 걷는지 살펴보고 센서의 위치를 정하세요.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -834,7 +813,7 @@ export const stories: Story[] = [
         '천장에 보이는 흰 테두리가 구멍 가장자리를 덮습니다. 교체할 때는 테두리 안에 가려진 실제 구멍의 지름을 재세요.',
       ],
       [
-        '/images/catalog/34.webp',
+        '/images/catalog/field/downlight-rear.webp',
         '천장 안쪽에서 잡아 주는 스프링',
         '양옆의 스프링이 조명을 고정하고 뒤쪽 방열판이 열을 내보냅니다. 천장 안에 두 부품이 들어갈 여유가 필요합니다.',
       ],
@@ -873,20 +852,15 @@ export const stories: Story[] = [
         '지름 150 mm로 뚫은 자리를 외경 165 mm의 테두리가 덮습니다.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도의 진행 방향을 따라',
-        '출입문 앞과 복도 안쪽까지 빛이 닿도록 조명 간격을 정합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 6,
-        },
+        '/images/catalog/field/p08-hall.webp',
+        '대기 공간으로 이어지는 복도',
+        '통로를 따라 매립한 다운라이트가 출입문 앞을 비춥니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -959,20 +933,15 @@ export const stories: Story[] = [
         '사각 프레임 하나에 원형 반사판 두 개가 나란히 놓입니다.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도의 진행 방향을 따라',
-        '출입문 앞과 복도 안쪽까지 빛이 닿도록 조명 간격을 정합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 10,
-        },
+        '/images/catalog/field/p05-hall.webp',
+        '매장 통로를 따라',
+        '두 개의 반사판을 한 틀에 넣은 조명이 옷걸이와 진열대 사이를 비춥니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -1080,7 +1049,7 @@ export const stories: Story[] = [
         '클립이 긴 커버를 양옆에서 잡아 줍니다. 전선은 본체 끝으로 들어갑니다. 물이 직접 튀는 곳이라면 설치 전에 방수 등급을 확인하세요.',
       ],
       [
-        '/images/catalog/15.webp',
+        '/images/catalog/field/moisture-dimensions.svg',
         '배관 사이에 들어갈 크기',
         '본체 길이는 1,265 mm, 폭은 130 mm입니다. 설비가 가까운 곳에는 옆으로 클립을 열고 커버를 분리할 공간도 필요합니다.',
       ],
@@ -1340,15 +1309,12 @@ export const stories: Story[] = [
     framing: [5.3, 36, 94.4, 63.5],
     shots: [
       [
-        '/images/catalog/spaces/office.webp',
-        '테이블과 나란히',
-        '긴 회의 테이블을 따라 평판의 긴 변을 맞춥니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 24,
-        },
+        '/images/catalog/field/edge.webp',
+        '회의 테이블을 가로질러',
+        '테이블을 가로질러 놓은 두 대의 평판이 마주 앉은 사람들의 자리를 비춥니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -1356,20 +1322,15 @@ export const stories: Story[] = [
         '1,280 × 320 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도를 따라 나란히',
-        '공간이 좁아지는 구간은 천장 폭과 조명 사이의 간격을 함께 확인합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 24,
-        },
+        '/images/catalog/field/edge-hall.webp',
+        '건물을 잇는 유리 복도',
+        '유리창을 따라 시선이 길게 이어지는 통로에 조명을 가로로 놓았습니다.',
+        'AI 설치 연출',
+        '50% 20%',
+        null,
       ],
     ],
     related: [
@@ -1431,15 +1392,12 @@ export const stories: Story[] = [
     framing: [7.7, 21.5, 92, 78.2],
     shots: [
       [
-        '/images/catalog/spaces/office.webp',
+        '/images/catalog/field/p19.webp',
         '회의 테이블 위의 넓은 빛',
         '폭 640 mm의 넓은 면을 회의 테이블과 나란히 놓습니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 24,
-        },
+        'AI 설치 연출',
+        '50% 0%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -1447,20 +1405,15 @@ export const stories: Story[] = [
         '1,280 × 640 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도를 따라 나란히',
-        '공간이 좁아지는 구간은 천장 폭과 조명 사이의 간격을 함께 확인합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 24,
-        },
+        '/images/catalog/field/p19-hall.webp',
+        '벤치가 있는 넓은 복도',
+        '사람이 오가는 길과 벤치가 함께 놓인 복도에 넓은 평판을 배치했습니다.',
+        'AI 설치 연출',
+        '50% 20%',
+        null,
       ],
     ],
     related: [
@@ -1495,9 +1448,9 @@ export const stories: Story[] = [
     ],
     feature: [
       [
-        '/images/catalog/81.webp',
+        '/images/catalog/80.webp',
         '테두리에 담은 센서',
-        '센서형은 테두리에 렌즈가 있어 긴 발광면을 가리지 않습니다. 통로가 여러 갈래로 나뉘면 구간별로 그룹을 나눌 수 있습니다.',
+        '사진 속 센서형은 오른쪽 짧은 테두리에 렌즈가 있어 긴 발광면을 가리지 않습니다. 통로가 여러 갈래로 나뉘면 구간별로 그룹을 나눌 수 있습니다.',
       ],
       [
         'sizes',
@@ -1524,15 +1477,12 @@ export const stories: Story[] = [
     framing: [8, 41.7, 92.6, 58.3],
     shots: [
       [
-        '/images/catalog/spaces/hall.webp',
+        '/images/catalog/field/p21.webp',
         '폭이 좁은 천장에',
         '긴 복도를 따라 폭 180 mm의 평판을 배치합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 24,
-        },
+        'AI 설치 연출',
+        '50% 0%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -1540,20 +1490,15 @@ export const stories: Story[] = [
         '1,280 × 180 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/office.webp',
-        '책상과 통로 사이',
-        '책상 사이에 남겨 둔 통로의 방향에 맞춰 조명을 배치합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 24,
-        },
+        '/images/catalog/field/p21-hall.webp',
+        '책상과 책상 사이',
+        '사무실 가운데로 난 통로와 조명의 긴 변을 나란히 맞췄습니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -1616,15 +1561,12 @@ export const stories: Story[] = [
     framing: [18.5, 11, 80.5, 89.5],
     shots: [
       [
-        '/images/catalog/spaces/office.webp',
+        '/images/catalog/field/p23.webp',
         '사방으로 열린 업무 공간',
         '책상 방향이 달라져도 정사각형 평판은 같은 모양으로 보입니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 15,
-        },
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -1632,20 +1574,15 @@ export const stories: Story[] = [
         '640 × 640 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도를 따라 나란히',
-        '공간이 좁아지는 구간은 천장 폭과 조명 사이의 간격을 함께 확인합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 15,
-        },
+        '/images/catalog/field/p23-hall.webp',
+        '진료실 앞 대기 공간',
+        '의자와 진료실 사이로 사람들이 오가는 길을 따라 평판을 배치했습니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -1681,8 +1618,8 @@ export const stories: Story[] = [
     feature: [
       [
         '/images/catalog/89.webp',
-        '긴 변은 통로를 따라',
-        '긴 변을 사람들이 오가는 방향에 맞추면 통로와 조명의 선이 나란해집니다. 센서형은 짧은 변 중앙에 렌즈가 있습니다.',
+        '짧은 변 가운데의 센서',
+        '센서형은 짧은 테두리 가운데에 둥근 렌즈가 있습니다. 통로를 지나는 사람 쪽으로 렌즈가 오도록 설치 방향을 정합니다.',
       ],
       [
         'sizes',
@@ -1709,15 +1646,12 @@ export const stories: Story[] = [
     framing: [12, 22, 88.3, 78.5],
     shots: [
       [
-        '/images/catalog/spaces/office.webp',
+        '/images/catalog/field/p25.webp',
         '상담 테이블 위에',
         '작은 테이블의 긴 변과 640 mm 조명의 방향을 맞춥니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 16,
-        },
+        'AI 설치 연출',
+        '50% 5%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -1725,20 +1659,15 @@ export const stories: Story[] = [
         '640 × 320 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도를 따라 나란히',
-        '공간이 좁아지는 구간은 천장 폭과 조명 사이의 간격을 함께 확인합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 16,
-        },
+        '/images/catalog/field/p25-hall.webp',
+        '문과 문 사이',
+        '마주 보는 두 출입문 사이에 직사각형 평판을 배치했습니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -1801,15 +1730,12 @@ export const stories: Story[] = [
     framing: [12, 34, 88, 63],
     shots: [
       [
-        '/images/catalog/spaces/hall.webp',
+        '/images/catalog/field/p24.webp',
         '짧고 좁은 구간에',
         '한쪽에 설비가 있는 통로에는 폭 180 mm의 짧은 평판을 놓습니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 16,
-        },
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -1817,20 +1743,15 @@ export const stories: Story[] = [
         '640 × 180 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/office.webp',
-        '책상과 통로 사이',
-        '책상 사이에 남겨 둔 통로의 방향에 맞춰 조명을 배치합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 16,
-        },
+        '/images/catalog/field/p24-hall.webp',
+        '책상 옆 수납장까지',
+        '책상에서 자료를 찾으러 오가는 길을 따라 평판을 일정한 간격으로 놓았습니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -1893,15 +1814,12 @@ export const stories: Story[] = [
     framing: [15.7, 6, 84.5, 94],
     shots: [
       [
-        '/images/catalog/spaces/hall.webp',
-        '작은 공간의 정사각형',
-        '한 변이 320 mm인 평판으로 좁은 천장을 활용합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 9,
-        },
+        '/images/catalog/field/p22.webp',
+        '현관문 앞의 작은 공간',
+        '신발을 벗는 자리와 수납장 앞을 한 대의 조명으로 비춥니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -1909,20 +1827,15 @@ export const stories: Story[] = [
         '320 × 320 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/office.webp',
-        '책상과 통로 사이',
-        '책상 사이에 남겨 둔 통로의 방향에 맞춰 조명을 배치합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 9,
-        },
+        '/images/catalog/field/p22-hall.webp',
+        '승강기를 기다리는 자리',
+        '승강기 문 앞에 정사각 평판 한 대를 배치해 대기 공간을 비춥니다.',
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
     ],
     related: [
@@ -1957,7 +1870,7 @@ export const stories: Story[] = [
     ],
     feature: [
       [
-        '/images/catalog/71.webp',
+        '/images/catalog/70.webp',
         '600 mm 격자에 맞춘 598 mm',
         '600 mm는 천장 격자의 규격입니다. 조명은 테두리를 포함해 가로와 세로가 각각 598 mm입니다.',
       ],
@@ -1986,15 +1899,12 @@ export const stories: Story[] = [
     framing: [19.6, 10, 80.3, 89.8],
     shots: [
       [
-        '/images/catalog/spaces/office.webp',
+        '/images/catalog/field/p17.webp',
         '격자에 맞춘 정사각형',
         '600 mm T바 천장 한 칸에 맞춘 평판입니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 14,
-        },
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -2002,20 +1912,15 @@ export const stories: Story[] = [
         '598 × 598 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도를 따라 나란히',
-        '공간이 좁아지는 구간은 천장 폭과 조명 사이의 간격을 함께 확인합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 14,
-        },
+        '/images/catalog/field/p17-hall.webp',
+        '교실 앞 복도를 따라',
+        '교실 문과 창 사이로 이어지는 천장 격자에 맞춰 평판을 배치했습니다.',
+        'AI 설치 연출',
+        '50% 5%',
+        null,
       ],
     ],
     related: [
@@ -2074,15 +1979,12 @@ export const stories: Story[] = [
     framing: [8.5, 35.6, 91.7, 64.4],
     shots: [
       [
-        '/images/catalog/spaces/office.webp',
+        '/images/catalog/field/p18.webp',
         '격자에 맞춘 직사각형',
         '긴 변이 1,198 mm인 T바용 평판입니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'office',
-          width: 24,
-        },
+        'AI 설치 연출',
+        '50% 26%',
+        null,
       ],
       [
         '/images/catalog/spaces/white.webp',
@@ -2090,20 +1992,15 @@ export const stories: Story[] = [
         '1,198 × 298 mm 평판의 테두리와 빛이 나오는 면을 가까이서 살펴보세요.',
         '제품 사진 · 배경 연출',
         '50% 50%',
-        {
-          type: 'single',
-        },
+        'product',
       ],
       [
-        '/images/catalog/spaces/hall.webp',
-        '복도를 따라 나란히',
-        '공간이 좁아지는 구간은 천장 폭과 조명 사이의 간격을 함께 확인합니다.',
-        '제품 사진 · 배경 연출',
-        '50% 50%',
-        {
-          type: 'hall',
-          width: 24,
-        },
+        '/images/catalog/field/p18-hall.webp',
+        '복도를 가로지르는 빛',
+        '긴 복도에서는 천장 격자의 방향에 맞춰 조명 간격을 정합니다.',
+        'AI 설치 연출',
+        '50% 20%',
+        null,
       ],
     ],
     related: [

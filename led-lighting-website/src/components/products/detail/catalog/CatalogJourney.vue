@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { type Story, photoFrame, placementRows } from './catalog'
+import type { Story } from './catalog'
+import CatalogHeroPhoto from './CatalogHeroPhoto.vue'
 import { clamp, fade, journeyFrame } from './catalog-motion'
 
-const props = defineProps<{ story: Story }>()
-const fixture = computed(() => photoFrame(props.story))
+defineProps<{ story: Story }>()
 
 const section = ref<HTMLElement>()
 const scene = ref<HTMLElement>()
@@ -51,41 +51,29 @@ onBeforeUnmount(() => {
   <section id="space" ref="section" aria-label="설치 공간" :data-key="story.key">
     <div ref="scene" class="scene" :style="{ '--open': opening, '--progress': progress }">
       <figure
-        v-for="([src, title, body, credit, aim, plate], index) in story.shots"
+        v-for="([src, title, body, credit, aim, composition], index) in story.shots"
         :key="src"
         class="shot"
-        :class="{ studio: credit === '제품 실사', cutout: credit === 'AI 제품 연출' }"
+        :class="[
+          composition,
+          { studio: credit === '제품 실사', cutout: credit === 'AI 제품 연출' },
+        ]"
         :style="[{ '--aim': aim }, frame.frames[index]]"
       >
         <div class="visual" aria-hidden="true">
-          <img
-            class="spacePhoto"
-            :src="src"
-            alt=""
-            decoding="async"
-            :loading="index ? 'lazy' : 'eager'"
-          />
-          <div v-if="plate && fixture" class="plate">
-            <div :class="{ ceiling: 'width' in plate }">
-              <div
-                v-for="(position, row) in placementRows(plate)"
-                :key="row"
-                :class="{ position: 'width' in plate }"
-                :style="position"
-              >
-                <div class="mount" :class="plate.type" :style="fixture.style">
-                  <div
-                    v-for="n in plate.type === 'row' ? 3 : 1"
-                    :key="n"
-                    class="fixture"
-                    :class="fixture.shape"
-                  >
-                    <img :src="story.front" alt="" :style="fixture.crop" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <picture>
+            <source
+              v-if="!index && (story.key === 'edge' || story.key === 'p18')"
+              media="(max-aspect-ratio: 9/10)"
+              :srcset="'/images/catalog/field/' + story.key + '-portrait.webp'" />
+            <img
+              class="spacePhoto"
+              :src="src"
+              alt=""
+              decoding="async"
+              :loading="index ? 'lazy' : 'eager'"
+          /></picture>
+          <CatalogHeroPhoto v-if="composition === 'product'" :story class="display" />
         </div>
         <figcaption class="sceneText">
           <h2>{{ title }}</h2>
@@ -145,6 +133,13 @@ onBeforeUnmount(() => {
 .visual:after {
   content: '';
   background: linear-gradient(0deg, #060e1cef, #08132496 27%, transparent 66%);
+}
+/* 상담실은 화면 아래쪽에 놓인 의자와 테이블도 사진에 담는다. */
+[data-key='p25'] .shot:first-child .visual:after,
+[data-key='p01'] .shot:nth-child(3) .visual:after {
+  background:
+    linear-gradient(35deg, #071222fa 0%, #071222b0 23%, transparent 53%),
+    linear-gradient(transparent 73%, #071222d6);
 }
 .sceneText,
 .sequence {
@@ -209,86 +204,42 @@ onBeforeUnmount(() => {
   transform-origin: left;
   transform: scaleX(calc(0.08 + 0.92 * var(--progress, 0)));
 }
-.plate :deep(.mount) {
+/* 제품 정면은 대표 사진의 마스크와 배율을 공유한다. 현장 연출에는 겹쳐 그리지 않는다. */
+.display {
   position: absolute;
-  inset: 0 0 28%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: min(7vw, 10svh);
-  filter: drop-shadow(0 3px 3px #23263063) drop-shadow(0 0 38px #ffffff98);
+  inset: 0 5% auto;
+  width: 90%;
+  height: 68%;
 }
-.plate :deep(.fixture) {
-  position: relative;
-  flex: none;
-  overflow: hidden;
-  aspect-ratio: var(--ratio);
-  width: var(--wide);
-  border-radius: 2px;
-  filter: brightness(1.1);
+.product .spacePhoto {
+  filter: brightness(0.84);
 }
-.plate :deep(.fixture img) {
-  position: absolute;
-  max-width: none;
-  height: auto;
-}
-.plate :deep(.fixture.round) {
-  border-radius: 50%;
-}
-.plate :deep(.fixture.cob) {
-  clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%);
-}
-.plate :deep(.fixture.wall) {
-  border-radius: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 94%, 56.5% 94%, 56.5% 100%, 43.5% 100%, 43.5% 94%, 0 94%);
-  filter: none;
-}
-.plate :deep(.fixture.sign) {
-  width: min(70vw, 760px);
-  filter: none;
-}
-.plate :deep(.row .fixture) {
-  width: min(21vw, 26svh);
-}
-.plate :deep(.row .fixture.wall) {
-  width: min(25vw, 37svh);
-}
-.visual:has(.plate) .spacePhoto {
-  filter: brightness(0.8);
-}
-.visual:has(.ceiling) {
+/* 원본에 방향 메타데이터가 없는 세로 현장 사진이다. 안내 문구와 화살표를
+   원본대로 유지하고, 가로 화면에는 표지와 노면이 한 프레임 안에 들어오게 배치한다. */
+.rotate .visual {
   container-type: size;
+  background: #182132;
 }
-.plate :deep(.ceiling) {
-  position: absolute;
+.rotate .spacePhoto {
+  width: 100cqh;
+  height: min(100cqw, 102cqh);
+  left: 50%;
   top: 50%;
-  left: 50%;
-  width: max(100cqw, 177.69cqh);
-  aspect-ratio: 1672/941;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(90deg);
 }
-.plate :deep(.position) {
-  position: absolute;
-  top: var(--y);
-  left: 50%;
-  width: var(--size);
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 -1px 1px #29394d93) drop-shadow(0 2px 8px #ffffffaf);
-}
-.plate :deep(.position .mount) {
-  display: block;
-  position: static;
-  filter: none;
-  transform: perspective(72cqh) rotateX(var(--pitch));
-}
-.plate :deep(.position .fixture) {
-  width: 100%;
-  filter: brightness(1.18);
-}
-.visual:has(.ceiling):after {
-  background:
-    linear-gradient(0deg, #060d1aed, transparent 50%),
-    linear-gradient(45deg, #030b1ed6, transparent 48%);
+@media (min-aspect-ratio: 1/1) {
+  .rotate .spacePhoto {
+    left: 69%;
+    height: 62cqw;
+    object-position: 46% 50%;
+    mask-image: linear-gradient(0deg, transparent 0%, black 32%);
+  }
+  .rotate .visual:after {
+    background: linear-gradient(40deg, #0b1527 8%, #101a2a88 36%, transparent 59%);
+  }
+  .rotate .sceneText :is(h2, p) {
+    max-width: 40%;
+  }
 }
 .studio .visual,
 .cutout .visual {
@@ -329,15 +280,6 @@ onBeforeUnmount(() => {
 }
 .studio .visual:after {
   background: linear-gradient(0deg, #081120fc 0%, #101832d4 21%, transparent 46%);
-}
-@media (min-aspect-ratio: 16/9) {
-  .visual:has(.ceiling) .spacePhoto {
-    object-position: 50% 65%;
-  }
-  .plate :deep(.ceiling) {
-    top: 65%;
-    transform: translate(-50%, -65%);
-  }
 }
 @media (min-aspect-ratio: 4/3) {
   .studio .spacePhoto {
@@ -382,35 +324,19 @@ onBeforeUnmount(() => {
   .visual:after {
     background: linear-gradient(0deg, #050e1cf5, #091525a1 31%, transparent 69%);
   }
-  .plate :deep(.row) {
-    flex-direction: column;
-    gap: 4svh;
-  }
-  .plate :deep(.row .fixture) {
-    width: min(32vw, 14svh);
-  }
-  .plate :deep(.row .fixture:is(.wall, .panel)) {
-    width: min(40vw, calc(14svh * var(--ratio)));
-  }
-  .plate :deep(.ceiling .position) {
-    width: min(78cqw, var(--size));
-  }
-  .visual:has(.ceiling):after {
-    background: linear-gradient(0deg, #050e1cf5, #091525a1 25%, transparent 64%);
-  }
   .studio .visual:after {
-    background: linear-gradient(0deg, #08111ff5 4%, #091120bc 24%, transparent 58%);
+    background: linear-gradient(0deg, #08111ff5 4%, #091120d9 30%, transparent 61%);
   }
   .studio .spacePhoto {
-    width: 135%;
+    width: 100%;
     height: auto;
-    top: 36%;
-    left: -17.5%;
+    top: 30%;
+    left: 0;
     transform: translateY(-50%);
     mask-image: linear-gradient(0deg, transparent, #000 10% 90%, transparent);
   }
-  [data-key='p15'] .studio .spacePhoto {
-    left: -35%;
+  .display {
+    height: 52%;
   }
   .cutout .spacePhoto {
     height: 52%;
@@ -424,6 +350,112 @@ onBeforeUnmount(() => {
   }
   .cutout .visual:after {
     background: linear-gradient(0deg, #081120fa, #101832da 37%, transparent 64%);
+  }
+}
+/* 실사 속 양 끝의 렌즈와 결합부가 스크롤 확대 중에도 보이도록 여백을 남긴다.
+   PIR과 M/W는 원본 사진마다 본체가 차지하는 비중이 달라 각기 보정한다. */
+[data-key='p01'] .studio .spacePhoto {
+  filter: grayscale(85%) brightness(1.065);
+}
+:is([data-key='p14'], [data-key='p16']) .studio:nth-child(3) .spacePhoto {
+  width: 88%;
+  left: 6%;
+  mask-image: none;
+  filter: saturate(0.36) brightness(1.045);
+}
+:is([data-key='p03'], [data-key='p15']) .studio .spacePhoto {
+  width: 100%;
+  left: 0;
+  mask-image: linear-gradient(#0000, #000 10% 90%, #0000);
+}
+[data-key='p15'] .studio:nth-child(3) .spacePhoto {
+  width: 118%;
+  left: -9%;
+}
+@media (max-aspect-ratio: 9/10) {
+  .studio .spacePhoto {
+    top: 27%;
+    height: auto;
+    transform: translateY(-50%);
+  }
+  /* 가로로 긴 사진은 여백 일부만 덜어내 양쪽 마개를 함께 보여 준다. */
+  :is([data-key='p01'], [data-key='p02'], [data-key='p04'], [data-key='p14'], [data-key='p16'])
+    .studio:nth-child(2)
+    .spacePhoto {
+    width: 110%;
+    left: -5%;
+  }
+  [data-key='p01'] .shot:nth-child(3) {
+    --portrait-height: 150vw;
+  }
+  [data-key='p17'] .shot:nth-child(3) {
+    --portrait-height: 165vw;
+  }
+  [data-key='edge'] .shot:nth-child(3) {
+    --portrait-height: 102vw;
+  }
+  :is([data-key='p18'], [data-key='p19']) .shot:nth-child(3) {
+    --portrait-height: 125vw;
+  }
+  [data-key='p05'] .shot:nth-child(3) {
+    --portrait-height: 159vw;
+  }
+  [data-key='p03'] .shot:first-child .spacePhoto {
+    object-position: 78% center;
+  }
+  [data-key='p05'] .shot:first-child .spacePhoto {
+    object-position: 21% center;
+  }
+  [data-key='p02'] .shot:first-child .spacePhoto {
+    object-position: 28% center;
+  }
+  /* 넓은 장면의 핵심 범위만큼 가로 화각을 확보하고 아래 설명으로 이어진다. */
+  .shot:not(.studio) .spacePhoto:where([src*='/field/']),
+  [data-key='p01'] .shot:first-child .spacePhoto,
+  [data-key='p02'] .shot:first-child .spacePhoto,
+  [data-key='p03'] .shot:nth-child(3) .spacePhoto,
+  [data-key='p05'] .shot:first-child .spacePhoto {
+    height: min(100%, var(--portrait-height, 135vw));
+    mask-image: linear-gradient(black 76%, transparent);
+  }
+  [data-key='p01'] {
+    --portrait-height: 99vw;
+  }
+  [data-key='p02'] {
+    --portrait-height: 130vw;
+  }
+  [data-key='p03'] .shot:nth-child(3) .spacePhoto {
+    --portrait-height: 88vw;
+    object-position: 95% 12%;
+  }
+  [data-key='p05'] .shot:first-child {
+    --portrait-height: 150vw;
+  }
+  [data-key='p15'] {
+    --portrait-height: 98vw;
+  }
+  [data-key='p16'] {
+    --portrait-height: 112vw;
+  }
+  [data-key='wall'] .shot:nth-child(2) {
+    --portrait-height: 109vw;
+  }
+  :is([data-key='edge'], [data-key='p18']) .shot:first-child {
+    --portrait-height: 155vw;
+  }
+  [data-key='p25'] .shot:first-child {
+    --portrait-height: 115vw;
+  }
+  [data-key='p25'] .shot:first-child .spacePhoto,
+  [data-key='p01'] .shot:nth-child(3) .spacePhoto {
+    mask-image: linear-gradient(black 87%, transparent);
+  }
+  [data-key='p25'] .shot:first-child .visual:after,
+  [data-key='p01'] .shot:nth-child(3) .visual:after {
+    background: linear-gradient(transparent 45%, #071222eb 77%);
+  }
+  [data-key='p24'] .shot:nth-child(3) {
+    --portrait-height: 118vw;
   }
 }
 /* 세로 화면에서 두 층수와 칠판등 한 대의 양끝이 함께 들어오도록 초점을 조정한다. */
