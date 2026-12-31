@@ -443,6 +443,15 @@ onBeforeUnmount(() => {
     height: min(100%, 113vw);
     mask-image: linear-gradient(#000 75%, transparent);
   }
+  /* 세로 화면에서도 앞뒤 행거 네 개가 가장자리에 걸리지 않게 천장과 함께 배치한다. */
+  [data-key='mold'] .shot:nth-child(2) .visual {
+    background: linear-gradient(#393530, #302c29 41%, #111d2c 72%);
+  }
+  [data-key='mold'] .shot:nth-child(2) .spacePhoto {
+    top: min(16vw, 10%);
+    height: min(90%, 74vw);
+    mask-image: linear-gradient(transparent, #000 13% 84%, transparent);
+  }
 }
 @media (max-height: 500px) {
   .sceneText {

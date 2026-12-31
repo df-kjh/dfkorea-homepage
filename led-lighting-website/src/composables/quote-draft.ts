@@ -4,7 +4,7 @@ import {
   isConnectionComponent,
   productCertificationLabels,
 } from '@/components/products/presentation'
-import { getImageUrl } from '@/utils/image'
+import { quoteProductPhoto } from '@/components/products/card-photos'
 import type { QuoteCompany, QuoteDraft, QuoteItem } from '@/types/quote'
 export const emptyFilters = () => ({
   power: [] as number[],
@@ -214,14 +214,13 @@ export function catalogItem(product: Product, clientId: string, filters?: QuoteF
   const modelPower = Number(/^DF-[A-Z]+-(\d+)$/i.exec(product.modelName?.trim())?.[1])
   const power = [...(filters?.power ?? []), modelPower].find((v) => choices.power.includes(v))
   const colorTemp = filters?.colorTemp.find((v) => choices.colorTemp.includes(v))
-  const path = product.images?.[0]?.image
   return {
     clientId,
     kind: 'catalog',
     productId: product.id,
     name: product.name,
     modelName: product.modelName,
-    image: path ? getImageUrl(path) : undefined,
+    image: quoteProductPhoto(product),
     quantity: 1,
     power: power ?? choices.power[0],
     colorTemp: colorTemp ?? choices.colorTemp[0],

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ProductGalleryImage } from '@/types/product-gallery'
+import ProductDetailPhoto from './ProductDetailPhoto.vue'
 
 interface Props {
   image: ProductGalleryImage | null
@@ -82,7 +83,11 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex-1 min-h-0 flex items-center justify-center px-4 pb-6 md:px-8">
-        <img :src="image.url" :alt="image.alt" class="max-w-full max-h-full object-contain" />
+        <ProductDetailPhoto
+          :src="image.url"
+          :alt="image.alt"
+          class="max-w-full max-h-full object-contain"
+        />
       </div>
 
       <p v-if="image.description" class="px-4 pb-5 text-center text-sm md:text-base text-[#e4eaff]">

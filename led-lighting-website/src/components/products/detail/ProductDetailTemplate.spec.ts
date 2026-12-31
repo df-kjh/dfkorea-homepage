@@ -115,7 +115,8 @@ it('keeps story, one-photo structure, planning and original-image zoom in the co
 
 import catalog from './__fixtures__/catalog.json'
 
-it.each(catalog)('renders the reviewed section flow for $product.name', ({ product }) => {
+it.each(catalog)('renders the reviewed section flow for $product.name', (entry) => {
+  const { product, applicationKey } = entry
   const wrapper = render(true, product as Product)
   const sections = wrapper
     .findAll('[data-section]')
@@ -130,9 +131,12 @@ it.each(catalog)('renders the reviewed section flow for $product.name', ({ produ
     'specifications',
     'inquiry',
   ])
-  expect(wrapper.get('[data-section="application"] img').attributes('src')).toMatch(
-    /^\/images\/product-detail\//,
-  )
+  const application = wrapper.get('[data-section="application"] img').attributes('src')
+  if (applicationKey === 'cleanroom') {
+    expect(application).toBe('/images/catalog/spaces/cleanroom-u-install.webp')
+  } else {
+    expect(application).toMatch(/^\/images\/product-detail\//)
+  }
   expect(wrapper.find('.detail-application-note').exists()).toBe(false)
   expect(wrapper.findAll('.detail-thumbnails button')).toHaveLength(product.images.length)
   if (product.images.length === 1)

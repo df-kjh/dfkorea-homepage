@@ -328,6 +328,10 @@
   mix-blend-mode: multiply;
   transition: transform 0.33s;
 }
+/* 긴 기구의 양 끝이 잘리지 않도록 선택·사양·담긴 품목에 같은 구도를 유지한다. */
+#quote-widget :is(.visual, .thumb, .preview) img[src^='/images/catalog/cleanroom-'] {
+  object-fit: contain;
+}
 #quote-widget .tag {
   position: absolute;
   left: 13px;

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ChevronRight, ZoomIn } from 'lucide-vue-next'
 import type { Product, ProductDetailImage } from '@/types'
 import { productCertificationLabels } from '@/components/products/presentation'
+import ProductDetailPhoto from '@/components/products/ProductDetailPhoto.vue'
 import DetailVariants from '../DetailVariants.vue'
 import CatalogDimming from './CatalogDimming.vue'
 import CatalogHeroPhoto from './CatalogHeroPhoto.vue'
@@ -176,7 +177,7 @@ onBeforeUnmount(() => {
             :aria-label="heading + ' 사진 확대'"
             @click="$emit('zoom', src)"
           >
-            <img :src="src" :alt="heading" loading="lazy" />
+            <ProductDetailPhoto :src :alt="heading" loading="lazy" />
             <span><ZoomIn :size="20" aria-hidden="true" /></span>
           </button>
           <div class="text">

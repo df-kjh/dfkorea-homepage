@@ -2,6 +2,8 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import type { Product } from '@/types'
+import QuoteProductCard from '@/components/common/quote/QuoteProductCard.vue'
+import { catalogItem } from '@/composables/quote-draft'
 import ProductCard from './ProductCard.vue'
 
 const product: Product = {
@@ -60,6 +62,33 @@ const mountProductCard = (record: Product = product) => {
 }
 
 describe('ProductCard', () => {
+  it('uses the corrected cleanroom photo across list and quote views until an editor overrides it', async () => {
+    const registered = 'https://example.com/registered.webp'
+    const cleanroom = {
+      ...product,
+      id: '40fb2fa3-c344-4547-9071-30d0905f64b9',
+      images: [{ image: registered, description: '' }],
+    }
+    const quote = mount(QuoteProductCard, { props: { product: cleanroom, selected: false } })
+    const { wrapper } = mountProductCard(cleanroom)
+    const check = async (record: Product, expected: string) => {
+      await wrapper.setProps({ product: record })
+      await quote.setProps({ product: record })
+      expect(wrapper.get('img').attributes('src')).toBe(expected)
+      expect(quote.get('img').attributes('src')).toBe(expected)
+      expect(catalogItem(record, 'test').image).toBe(expected)
+    }
+    const corrected = '/images/catalog/cleanroom-u-angle.webp'
+    await check(cleanroom, corrected)
+    await check({ ...cleanroom, detailContent: { version: 1 } }, corrected)
+    await check({ ...cleanroom, detailContent: { version: 1, showControl: false } }, registered)
+    await check({ ...cleanroom, id: 'other' }, registered)
+    await quote.setProps({ product: { ...cleanroom, id: 'c2f1977b-3572-44c6-b6a7-d59a37b237f7' } })
+    expect(quote.get('img').attributes('src')).toBe(registered)
+    wrapper.unmount()
+    quote.unmount()
+  })
+
   it('uses the full angled photo only for the default moldbar card and respects editorial overrides', async () => {
     const moldbar = {
       ...product,

@@ -2,6 +2,11 @@
 
 ## 구현 완료
 
+### 2026-12-31 크린룸 엔드캡과 몰드바 설치 사진 교정
+
+- 크린룸 조명은 확산 커버 쪽이 둥근 흰색 U자 엔드캡과 좌우 가운데 볼트 두 개를 사선·확대·설치 장면에서 보여 준다. 배선 사진은 실물 연결부를 중심으로 확대한다. 기존 사진 링크와 카드, 공유 이미지에도 같은 제품을 연결한다.
+- 몰드바 교차부 사진은 발광부 사이의 연결 레일을 보여 준다. 배관 아래를 지나는 경로는 천장 밑면에 매단 두 행거와 배관 지지대를 구분한다. 센서 확대 사진에는 평평한 상판을 사용한다.
+
 ### 2026-12-31 주석 반영과 정면 사진 교체
 
 - M/W 몰드바의 정면, 사선 전신, 센서 마개 확대 사진을 연결하고 기존 단면·연결도는 유지한다. 교차로와 배관 우회 구간에는 고해상도 설치 연출을 사용한다.
@@ -111,6 +116,8 @@
 
 ## 부족하거나 개선이 필요한 기능
 
+- 제품 각도와 설치 사진 일부는 실물 자료를 바탕으로 만든 연출이다. 실제 시공 치수와 행거 간격은 현장 도면에서 확인한다.
+
 - 첨부한 몰드바 사선 사진과 기존 실물을 참고해 정면과 부속 일부를 AI로 보정했다. 연출 장면은 시공 실적이나 치수 도면으로 사용하지 않는다. 관리자 등록 원본과 실제 제품 사양은 변경하지 않았다.
 
 - 계단표시등·방습등의 정면 보정에는 생성형 도구를 사용했다. AI 설치 연출과 배경 연출은 실제 현장 증빙이나 시공 치수 자료로 사용하지 않는다. 실물 사진과 설치 사례가 추가되면 제품 구조와 대조한다.
@@ -144,6 +151,8 @@
 - 이미지가 로딩되기 전에는 고유 비율을 알 수 없어 로딩 후 프레임 높이가 정해진다.
 
 ## 관련 파일
+
+- 사진 매핑은 `led-lighting-website/src/components/products/card-photos.ts`, `detail/catalog/catalog-data.ts`, `detail/application-profiles.ts`에 있다. `ProductDetailPhoto.vue`에서 배선 사진을 표시한다. 새 사진은 `led-lighting-website/public/images/catalog/` 및 `spaces/`에 둔다.
 
 - 사진과 표시 규칙은 `led-lighting-website/public/images/catalog/`, `led-lighting-website/src/components/products/detail/catalog/{catalog-data.ts,CatalogHeroPhoto.vue,CatalogJourney.vue,catalog-detail.css,CatalogDetail.spec.ts}`, `led-lighting-website/src/components/products/moldbar.ts`와 `led-lighting-website/src/pages/products/[id].vue`에 있다.
 
@@ -236,6 +245,8 @@
 - `led-lighting-website/src/components/products/ProductDescription.vue`
 
 ## 갱신 규칙
+
+- 엔드캡을 바꾸면 사선·설치·확대·목록·견적 선택과 기존 공유 주소를 대조한다. 몰드바는 좁은 화면에서도 발광부 사이 레일과 행거 고정부가 가려지지 않는지 확인한다.
 
 - 정면 컷의 수평, 중심, 양끝 높이, 센서 위치와 투명 배경을 확인한다. 설치 연출 교체 시 실제 사진과 구분하고 세로 화면에서 연결부 양끝이 보이는지 확인한다. 대표 이미지는 연관 제품 링크에도 같은 경로로 반영한다.
 

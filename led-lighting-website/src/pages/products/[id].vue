@@ -27,6 +27,7 @@
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { computed, ref, watch } from 'vue'
 import type { Product } from '@/types'
+import { isDefaultDetail } from '@/components/products/card-photos'
 import { MOLDBAR_ANGLE_PHOTO } from '@/components/products/moldbar'
 import type { ProductGalleryImage } from '@/types/product-gallery'
 import ProductDetailTemplate from '@/components/products/detail/ProductDetailTemplate.vue'
@@ -69,7 +70,7 @@ const story = computed(() => {
   if (!product.value) return
   // A deliberately customized editorial layout must still match the admin preview.
   const content = sanitizeDetailContent(product.value.detailContent)
-  if (Object.keys(content).some((key) => key !== 'version')) return
+  if (!isDefaultDetail(content)) return
   return getStory(product.value.id)
 })
 // 공유 카드에서도 계단표시등에 다른 회사 로고가 노출되지 않도록 교정본을 사용한다.
@@ -147,7 +148,19 @@ const selectedImage = computed(() => {
   const index = selectedImageIndex.value
   if (index === null || index < 0 || index >= galleryImages.value.length) return null
 
-  return galleryImages.value[index] ?? null
+  const image = galleryImages.value[index]
+  const catalog = story.value
+  // 크린룸의 등록 사진 세 장은 사선·배선·측면 순서다. 확대할 때만 대응 사진으로 바꿔
+  // 중복 URL 제거로 인해 뒤에 붙는 설치 사진과 카탈로그 확대 주소가 당겨지지 않게 한다.
+  if (catalog?.key === 'p12' && image && detail.value?.registeredImages[index]?.url === image.url) {
+    const replacement = [
+      catalog.feature[0],
+      catalog.feature[2],
+      [catalog.front, catalog.alt] as const,
+    ][index]
+    if (replacement) return { url: replacement[0], alt: replacement[1] }
+  }
+  return image ?? null
 })
 
 const handleImageClick = (_url: string, index: number) => {
@@ -222,7 +235,7 @@ useHead({
           name: product.value?.name,
           description: plainDescription.value,
           image:
-            story.value?.key === 'p09'
+            story.value?.key === 'p09' || story.value?.key === 'p12'
               ? correctedImages.value
               : [
                   ...correctedImages.value,

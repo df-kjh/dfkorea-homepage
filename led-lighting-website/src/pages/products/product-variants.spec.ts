@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, reactive, ref, Suspense, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import type { Product } from '@/types'
+import catalog from '@/components/products/detail/__fixtures__/catalog.json'
 import ProductPage from './[id].vue'
 import ProductDetailTemplate from '@/components/products/detail/ProductDetailTemplate.vue'
 
@@ -86,7 +87,7 @@ const families = [
     ],
   },
 ]
-const products = Object.fromEntries(
+const products: Record<string, Product> = Object.fromEntries(
   families.flatMap((family) =>
     family.variants.map(({ product }) => [product.id, { ...product, variantGroup: family }]),
   ),
@@ -253,6 +254,63 @@ describe('public product family detail', () => {
       route.query = {}
       await flushPromises()
     }
+  })
+  it('keeps every corrected cleanroom image link in its original slot', async () => {
+    const { product } = catalog.find(({ applicationKey }) => applicationKey === 'cleanroom')!
+    products[product.id] = product
+    const page = await render(product.id)
+    const angle = '/images/catalog/cleanroom-u-angle.webp'
+    const rear = '/images/catalog/50.webp'
+    const front = '/images/catalog/cleanroom-front.webp'
+    const photos = [
+      angle,
+      rear,
+      front,
+      '/images/catalog/spaces/cleanroom-u-install.webp',
+      front,
+      angle,
+      '/images/catalog/cleanroom-u-end.webp',
+      rear,
+    ]
+    const current = () => document.querySelector('[role="dialog"] img')?.getAttribute('src')
+    for (const [index, photo] of photos.entries()) {
+      route.query = { image: String(index) }
+      await flushPromises()
+      expect(current()).toBe(photo)
+    }
+    expect(JSON.parse(canonical().script[0].innerHTML.value).image).toEqual(
+      [angle, front].map((path) => 'https://dfkorealed.com' + path),
+    )
+    await page.get('.heroShot').trigger('click')
+    expect(route.query.image).toBe('4')
+  })
+  it('keeps the registered gallery on an editor-customized cleanroom page', async () => {
+    const { product } = catalog.find(({ applicationKey }) => applicationKey === 'cleanroom')!
+    products[product.id] = { ...product, detailContent: { version: 1, showControl: false } }
+    try {
+      route.query = { image: '0' }
+      await render(product.id)
+      expect(document.querySelector('[role="dialog"] img')?.getAttribute('src')).toBe(
+        product.images[0]!.image,
+      )
+    } finally {
+      products[product.id] = product
+    }
+  })
+  it('크린룸의 배선 원본에서 같은 구도로 확대하고 돌아온다', async () => {
+    const { product } = catalog.find(({ applicationKey }) => applicationKey === 'cleanroom')!
+    products[product.id] = product
+    const page = await render(product.id)
+    const photo = 'picture.wiring img[src="/images/catalog/50.webp"]'
+    expect(page.findAll('#featureRows .macro picture.wiring')).toHaveLength(1)
+    await page.get(`.macro ${photo}`).trigger('click')
+    expect(document.querySelector(`[role="dialog"] ${photo}`)).not.toBeNull()
+    document.querySelector<HTMLButtonElement>('[aria-label="이미지 상세보기 닫기"]')!.click()
+    expect(back).toHaveBeenCalledOnce()
+    route.query = {}
+    await flushPromises()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(page.find(`.macro ${photo}`).exists()).toBe(true)
   })
   it('navigates within the detail page with current content, SEO and independent image history', async () => {
     const page = await render(alwaysOn.id)

@@ -2,6 +2,10 @@
 
 ## 구현 완료
 
+### 2026-12-31 크린룸 제품 사진
+
+- 크린룸 기본 제품은 선택 카드와 사양 선택, 새로 담는 품목에 같은 U자 엔드캡 사선 사진을 표시한다. 관리자 지정 상세는 등록 사진을 유지한다.
+
 ### 2026-12-31 제품 상세 견적 목록 연결
 
 - 공개 상세 25종에서 제품별 전력, 색온도와 옵션을 등록값 범위에서 선택하고 수량과 함께 기존 온라인 견적 목록에 담는다. 지원되는 경우 시연에서 선택한 디밍 방식을 반영한다. 센서 종류와 일부 제품의 길이는 품목 요청사항으로 저장하고 동일 사양 판정, 목록 수정과 복원에 반영한다. 사업자 인증, 접수와 메일 발송 경로는 유지한다.
@@ -72,6 +76,8 @@
 
 ## 부족하거나 개선이 필요한 기능
 
+- 기존에 저장된 견적 초안에는 당시 표시하던 사진이 남을 수 있다.
+
 - 이번 변경의 검증 범위는 품목 선택, 견적 목록 담기와 복원이다. 실고객 정보나 실제 견적 접수 및 발송을 사용하지 않는다.
 
 - 배지 개편은 로컬 UI와 회귀 테스트 범위다. 실제 사업자 인증, 신규 견적 제출, 사진·메일 전송 및 운영 배포는 이번 UI 검증에 포함하지 않았다.
@@ -98,6 +104,8 @@
 - 브라우저에 남아 있는 원본 사진과 개인정보는 새로고침하면 사라진다. 온라인 접수 불가 시 입력을 보관한 채 전화·이메일 문의와 재시도를 제공한다.
 
 ## 관련 파일
+
+- 크린룸 사진 선택은 `led-lighting-website/src/components/products/card-photos.ts`, `src/components/common/quote/QuoteProductCard.vue`, `src/components/quote/quote.css`, `src/composables/quote-draft.ts`에서 관리한다.
 
 - 상세 견적은 `led-lighting-website/src/components/products/detail/catalog/CatalogQuote.vue`, `src/components/quote/CatalogSpecification.vue`, `src/composables/{quote-catalog-detail,quote-draft,useQuoteDraft}.ts`에서 관리한다.
 
@@ -154,6 +162,8 @@
 - `docs/superpowers/plans/2026-09-06-online-quote.md`
 
 ## 갱신 규칙
+
+- 제품 사진 교체 시 제품 목록과 견적 선택, 사양 확인, 새로 담은 품목의 노출 사진을 PC와 모바일에서 비교한다.
 
 - 제품 전력과 옵션 변경 시 상세 선택과 견적 목록 편집에서 같은 사양으로 복원되는지, 다른 길이와 센서가 합쳐지지 않는지 확인한다. 세션에는 검증된 정형 사양만 기록한다.
 

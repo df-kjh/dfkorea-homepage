@@ -1,4 +1,5 @@
 import type { Product, ProductDetailImage } from '@/types'
+import { CLEANROOM_PRESET_ID } from '../card-photos'
 
 export type ProductApplicationKey =
   | 'pipe-pendant'
@@ -27,14 +28,17 @@ export interface ProductApplicationProfile {
 export const GENERATED_APPLICATION_CAPTION =
   'AI로 제작한 적용 공간 예시입니다. 실제 시공 사례·조도 측정 결과가 아닙니다.'
 
-const APPLICATION_IMAGE_FILES: Partial<Record<ProductApplicationKey, string>> = {
-  'pipe-pendant': 'pipe-pendant-v2.png',
-  classroom: 'classroom-v2.png',
-  street: 'street-v2.png',
-  'parking-guidance': 'parking-guidance-v2.png',
-  'wall-light': 'wall-light-v2.png',
-  'wall-light-mw': 'wall-light-mw-v1.webp',
-  cleanroom: 'cleanroom-v2.png',
+export const CLEANROOM_INSTALL_PHOTO = '/images/catalog/spaces/cleanroom-u-install.webp'
+
+const applicationImage = (file: string) => `/images/product-detail/applications/${file}`
+const APPLICATION_IMAGE_URLS: Partial<Record<ProductApplicationKey, string>> = {
+  'pipe-pendant': applicationImage('pipe-pendant-v2.png'),
+  classroom: applicationImage('classroom-v2.png'),
+  street: applicationImage('street-v2.png'),
+  'parking-guidance': applicationImage('parking-guidance-v2.png'),
+  'wall-light': applicationImage('wall-light-v2.png'),
+  'wall-light-mw': applicationImage('wall-light-mw-v1.webp'),
+  cleanroom: CLEANROOM_INSTALL_PHOTO,
 }
 
 const WALL_LIGHT_DESCRIPTION =
@@ -50,7 +54,7 @@ const profile = (
   key,
   productIds,
   image: {
-    url: `/images/product-detail/applications/${APPLICATION_IMAGE_FILES[key] ?? `${key}-v1.png`}`,
+    url: APPLICATION_IMAGE_URLS[key] ?? applicationImage(`${key}-v1.png`),
     alt: alt || `${space}에 제품 유형의 형태를 참고해 배치한 AI 설치 연출 예시`,
   },
   description,
@@ -124,7 +128,7 @@ export const PRODUCT_APPLICATION_PROFILES: readonly ProductApplicationProfile[] 
   ),
   profile(
     'cleanroom',
-    ['40fb2fa3-c344-4547-9071-30d0905f64b9'],
+    [CLEANROOM_PRESET_ID],
     '클린룸 형태의 작업 공간',
     '작업 공간의 천장 구조와 설치 위치를 살펴봅니다. 현장에 필요한 청정도와 적용 조건은 별도로 확인합니다.',
   ),

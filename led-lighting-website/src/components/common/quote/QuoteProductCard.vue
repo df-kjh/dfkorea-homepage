@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { Product } from '@/types'
-import { getFirstImageUrl } from '@/utils/image'
+import { quoteProductPhoto } from '@/components/products/card-photos'
 import QuoteIcon from './QuoteIcon.vue'
 
-defineProps<{ product: Product; selected: boolean }>()
+const props = defineProps<{ product: Product; selected: boolean }>()
 defineEmits<{ pick: [product: Product] }>()
-const brokenImage = ref(false)
+const photo = computed(() => quoteProductPhoto(props.product))
+const brokenImage = ref<string>()
 </script>
 
 <template>
@@ -22,11 +23,11 @@ const brokenImage = ref(false)
   >
     <span class="visual">
       <img
-        v-if="product.images?.[0]?.image && !brokenImage"
-        :src="getFirstImageUrl(product.images)"
+        v-if="photo && photo !== brokenImage"
+        :src="photo"
         alt=""
         loading="lazy"
-        @error="brokenImage = true"
+        @error="brokenImage = photo"
       />
       <span v-else class="missing-image">제품 사진 준비 중</span>
       <span v-if="selected" class="tag"><QuoteIcon name="Check" />담김</span>

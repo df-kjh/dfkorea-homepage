@@ -78,14 +78,14 @@ describe('대표와 구조 사진 및 설치 연출 연결', () => {
     const clean = byKey.get('p12')!
     expect(clean.front).toBe('/images/catalog/cleanroom-front.webp')
     expect(clean.feature.map(([url]) => url)).toEqual([
-      '/images/catalog/cleanroom-angle.webp',
-      '/images/catalog/cleanroom-end.webp',
+      '/images/catalog/cleanroom-u-angle.webp',
+      '/images/catalog/cleanroom-u-end.webp',
       '/images/catalog/50.webp',
     ])
     expect(clean.shots.map(([url, , , credit]) => [url, credit])).toEqual([
-      ['/images/catalog/spaces/cleanroom-install.webp', 'AI 설치 연출'],
-      ['/images/catalog/cleanroom-angle.webp', 'AI 제품 연출'],
-      ['/images/catalog/cleanroom-end.webp', 'AI 제품 연출'],
+      ['/images/catalog/spaces/cleanroom-u-install.webp', 'AI 설치 연출'],
+      ['/images/catalog/cleanroom-u-angle.webp', 'AI 제품 연출'],
+      ['/images/catalog/cleanroom-u-end.webp', 'AI 제품 연출'],
     ])
     expect(byKey.get('p02')!.front).toBe('/images/catalog/board-front.svg')
     expect(byKey.get('p14')!.front).toBe('/images/catalog/parking-wide-front.webp')
@@ -100,13 +100,13 @@ describe('대표와 구조 사진 및 설치 연출 연결', () => {
     expect(mold.front).toBe('/images/catalog/mold-mw-front.webp')
     expect(mold.feature.map(([url]) => url)).toEqual([
       '/images/catalog/mold-mw-angle.webp',
-      '/images/catalog/mold-mw-sensor.webp',
+      '/images/catalog/mold-mw-flat-sensor.webp',
       '/images/catalog/55.webp',
       '/images/catalog/60.webp',
     ])
     expect(mold.shots.slice(1).map(([url, , , credit]) => [url, credit])).toEqual([
-      ['/images/catalog/spaces/mold-junction.webp', 'AI 설치 연출'],
-      ['/images/catalog/spaces/mold-offset.webp', 'AI 설치 연출'],
+      ['/images/catalog/spaces/mold-junction-spaced.webp', 'AI 설치 연출'],
+      ['/images/catalog/spaces/mold-offset-hangers.webp', 'AI 설치 연출'],
     ])
     const fronts = new Map([...byKey.values()].map((item) => [item.id, item.front]))
     for (const item of byKey.values()) {

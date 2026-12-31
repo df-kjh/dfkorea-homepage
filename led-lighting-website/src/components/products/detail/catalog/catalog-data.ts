@@ -1,5 +1,9 @@
+import { CLEANROOM_ANGLE_PHOTO, CLEANROOM_PRESET_ID } from '../../card-photos'
 import { MOLDBAR_ANGLE_PHOTO, MOLDBAR_PRESET_ID } from '../../moldbar'
+import { CLEANROOM_INSTALL_PHOTO } from '../application-profiles'
 import type { Story } from './catalog'
+
+const CLEANROOM_END_PHOTO = '/images/catalog/cleanroom-u-end.webp'
 
 // 제품의 공개 UUID를 기준으로 편집한 상세 콘텐츠. 관리자 입력과 분리한다.
 export const stories: Story[] = [
@@ -20,9 +24,9 @@ export const stories: Story[] = [
         '반투명 커버가 길게 이어져 LED에서 나온 빛을 부드럽게 퍼뜨립니다. 사진은 한쪽 끝에 센서가 들어간 M/W형입니다.',
       ],
       [
-        '/images/catalog/mold-mw-sensor.webp',
+        '/images/catalog/mold-mw-flat-sensor.webp',
         '끝단에 내장한 M/W 센서',
-        '물결 표시가 있는 흰색 마개 안에 움직임을 감지하는 센서가 들어 있습니다. 둥근 렌즈가 밖으로 돌출되지 않습니다.',
+        '흰색 마개의 평평한 윗면에 물결무늬로 센서 위치를 표시했습니다.',
       ],
       [
         '/images/catalog/55.webp',
@@ -64,17 +68,17 @@ export const stories: Story[] = [
         null,
       ],
       [
-        '/images/catalog/spaces/mold-junction.webp',
+        '/images/catalog/spaces/mold-junction-spaced.webp',
         '직선에서 교차로로',
-        '두 차로가 교차하는 지점에서 X자 부속으로 네 방향의 몰드바를 연결합니다.',
+        '교차로에서는 X자 부속으로 레일을 잇고, 조명은 연결부에서 간격을 두고 배치합니다.',
         'AI 설치 연출',
         '50% 45%',
         null,
       ],
       [
-        '/images/catalog/spaces/mold-offset.webp',
+        '/images/catalog/spaces/mold-offset-hangers.webp',
         '배관을 피해 이어지는 길',
-        '배관 아래에서는 연결 부속으로 높이를 낮추고, 배관을 지나면 원래 높이로 되돌립니다.',
+        '배관 아래로 레일을 낮추고 양쪽에서 천장 행거로 지지합니다.',
         'AI 설치 연출',
         '50% 45%',
         null,
@@ -1122,7 +1126,7 @@ export const stories: Story[] = [
     ],
     related: [
       {
-        id: '40fb2fa3-c344-4547-9071-30d0905f64b9',
+        id: CLEANROOM_PRESET_ID,
         name: '크린룸 조명',
         front: '/images/catalog/cleanroom-front.webp',
         tagline: '천장 설비 사이에 놓이는 폭 40 mm의 빛.',
@@ -1137,7 +1141,7 @@ export const stories: Story[] = [
   },
   {
     key: 'p12',
-    id: '40fb2fa3-c344-4547-9071-30d0905f64b9',
+    id: CLEANROOM_PRESET_ID,
     name: '크린룸 조명',
     tagline: '천장 설비 사이에 놓이는 폭 40 mm의 빛.',
     front: '/images/catalog/cleanroom-front.webp',
@@ -1145,14 +1149,14 @@ export const stories: Story[] = [
     focus: '폭 40 mm, 높이 60 mm의 본체',
     feature: [
       [
-        '/images/catalog/cleanroom-angle.webp',
+        CLEANROOM_ANGLE_PHOTO,
         '1.2 m 길이의 가느다란 본체',
         '천장 설비 사이로 길고 좁은 자리가 남는 곳에 배치합니다. 연이어 놓을 때는 작업대의 긴 변과 조명 방향을 맞춰 보세요.',
       ],
       [
-        '/images/catalog/cleanroom-end.webp',
-        '끝에서 본 확산 커버와 본체',
-        '흰색 끝판에서 확산 커버와 알루미늄 본체가 만나는 모양을 확인할 수 있습니다.',
+        CLEANROOM_END_PHOTO,
+        '둥근 확산 커버와 끝판',
+        '확산 커버를 따라 둥글게 마감한 흰색 끝판을 좌우 볼트 두 개로 고정합니다.',
       ],
       [
         '/images/catalog/50.webp',
@@ -1177,15 +1181,16 @@ export const stories: Story[] = [
     dimming: false,
     shots: [
       [
-        '/images/catalog/spaces/cleanroom-install.webp',
+        CLEANROOM_INSTALL_PHOTO,
         '작업대와 나란히',
         '작업대의 긴 면을 따라 조명을 배치해 손이 닿는 자리를 비춥니다.',
         'AI 설치 연출',
-        '64% 35%',
+        // 세로 화면에서 장면이 확대될 때도 가까운 엔드캡의 오른쪽 볼트까지 보이도록 맞춘다.
+        '69% 35%',
         null,
       ],
       [
-        '/images/catalog/cleanroom-angle.webp',
+        CLEANROOM_ANGLE_PHOTO,
         '좁은 설비 사이에',
         '폭 40 mm의 가느다란 본체가 천장 설비 사이로 길게 이어집니다.',
         'AI 제품 연출',
@@ -1193,7 +1198,7 @@ export const stories: Story[] = [
         null,
       ],
       [
-        '/images/catalog/cleanroom-end.webp',
+        CLEANROOM_END_PHOTO,
         '폭보다 높은 단면',
         '본체 높이는 60 mm입니다. 설치할 때는 천장 아래로 튀어나오는 높이까지 고려하세요.',
         'AI 제품 연출',
