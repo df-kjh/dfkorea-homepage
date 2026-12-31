@@ -27,6 +27,7 @@
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { computed, ref, watch } from 'vue'
 import type { Product } from '@/types'
+import { MOLDBAR_ANGLE_PHOTO } from '@/components/products/moldbar'
 import type { ProductGalleryImage } from '@/types/product-gallery'
 import ProductDetailTemplate from '@/components/products/detail/ProductDetailTemplate.vue'
 import CatalogDetail from '@/components/products/detail/catalog/CatalogDetail.vue'
@@ -76,6 +77,9 @@ const correctedImages = computed(() => {
   const item = story.value
   if (item?.key === 'p09') return [item.front, item.feature[0]![0]].map((path) => siteUrl + path)
   if (item?.key === 'p04') return [siteUrl + item.front]
+  // 카드와 공유 미리보기에서는 긴 제품의 끝까지 보이는 사선 사진을 먼저 사용한다.
+  if (item?.key === 'mold') return [siteUrl + MOLDBAR_ANGLE_PHOTO, siteUrl + item.front]
+  if (item?.key === 'p12') return [siteUrl + item.feature[0]![0], siteUrl + item.front]
   return []
 })
 const mainImage = computed(

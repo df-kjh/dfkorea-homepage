@@ -2,6 +2,10 @@
 
 ## 구현 완료
 
+### 2026-12-31 주요 제품 몰드바 사진
+
+- 홈 주요 제품과 제품 목록의 공통 카드에 M/W 센서형 몰드바 사선 원본을 표시한다. 양끝이 잘리지 않도록 사진을 중앙에 배치한다. 관리자가 별도 상세를 지정한 제품과 나머지 제품에는 등록 사진을 유지한다.
+
 ### 2026-12-20 홈 본문 개편
 
 - 첫 화면은 빛의 물결, LED 소자, 몰드바, 주차장등, 공간 조명 순으로 30초간 무음 반복된다. 공간과 조명은 직접 렌더링한 가상 장면이다. 제품 둘러보기와 스크롤 이동을 유지하고 회사 소개 영상 버튼·팝업과 장면 이동·진행 표시·재생 제어를 제거했다. 다른 탭이나 본문으로 이동하면 배경을 멈추고 동작 줄이기 설정에서는 자동 재생하지 않는다.
@@ -90,6 +94,8 @@
 
 ## 부족하거나 개선이 필요한 기능
 
+- 사선 사진은 M/W형 기준이다. 일반형, PIR형과 끝단이 다르다.
+
 - 공간 사진은 조명 배치 참고용이다. 자사 납품 현장이나 실제 조도 측정 결과로 사용하지 않는다. 킨다 도면과 운영 기록은 로컬 예시이며 새로고침하면 초기화된다. 실제 조명 제어와 현장 데이터 조회는 연동하지 않았다.
 
 - 킨다 도면·상태·운영 기록은 기능 이해를 위한 정적인 예시 데이터입니다. 홈페이지에서 실제 운영 상태나 절감 효과를 증명하지 않으며, 서비스의 기능·브랜드 변경 시 소개와 원본 로고를 함께 확인합니다.
@@ -111,6 +117,8 @@
 - 저사양 기기별 실제 프레임 시간 데이터가 축적되면 픽셀 비율과 메시 세그먼트 기준을 추가 조정할 수 있다.
 
 ## 관련 파일
+
+- 홈 주요 제품 사진은 `led-lighting-website/src/components/products/{ProductCard.vue,ProductCard.spec.ts,moldbar.ts}`와 `led-lighting-website/public/images/catalog/mold-mw-angle.webp`를 사용한다.
 
 - 킨다 소개: `led-lighting-website/src/components/home/KindaSection.vue`, `home/kinda/KindaLightingDemo.vue`, `home/KindaSection.spec.ts`, `src/components/common/site/KindaLogo.vue`, `public/branding/kinda/{kinda-mark.svg,README.md}`.
 
@@ -163,6 +171,8 @@
 - `led-lighting-website/src/components/home/hanging-bulb/hangingBulbPhysics.spec.ts`
 
 ## 갱신 규칙
+
+- 몰드바의 제품 사진을 바꾸면 홈, 제품 목록, 상세 첫 화면과 확대 사진을 PC와 모바일에서 비교하고 관리자 지정 사진 우선순위를 확인한다.
 
 - 킨다 소개의 문구·기능 예시·서비스 URL·에셋을 변경하면 이 문서와 원본 브랜드 출처를 확인하고 PC·모바일 배치, 키보드 탭 전환, 외부 링크 및 실제 제어 API를 호출하지 않는 예시 경계를 검증합니다.
 

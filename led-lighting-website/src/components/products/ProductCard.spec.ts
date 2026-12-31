@@ -60,6 +60,28 @@ const mountProductCard = (record: Product = product) => {
 }
 
 describe('ProductCard', () => {
+  it('uses the full angled photo only for the default moldbar card and respects editorial overrides', async () => {
+    const moldbar = {
+      ...product,
+      id: 'c2f1977b-3572-44c6-b6a7-d59a37b237f7',
+      name: '몰드바 조명',
+      images: [{ image: 'https://example.com/registered.webp', description: '등록 사진' }],
+    }
+    const { wrapper } = mountProductCard(moldbar)
+    const photo = () => wrapper.get('img').attributes('src')
+    expect(photo()).toBe('/images/catalog/mold-mw-angle.webp')
+    expect(wrapper.get('a').attributes('href')).toBe('/products/' + moldbar.id)
+    await wrapper.setProps({ product: { ...moldbar, detailContent: { version: 1 } } })
+    expect(photo()).toBe('/images/catalog/mold-mw-angle.webp')
+    await wrapper.setProps({
+      product: { ...moldbar, detailContent: { version: 1, showControl: false } },
+    })
+    expect(photo()).toBe('https://example.com/registered.webp')
+    await wrapper.setProps({ product: { ...moldbar, id: 'another-product' } })
+    expect(photo()).toBe('https://example.com/registered.webp')
+    wrapper.unmount()
+  })
+
   it('shows the family and variant labels but links to the filtered representative SKU', async () => {
     const dimming = { ...product, id: 'dimming', name: '주차장조명 디밍', certifications: ['KS'] }
     const grouped = {

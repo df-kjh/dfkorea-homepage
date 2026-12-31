@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
         v-for="([src, title, body, credit, aim, plate], index) in story.shots"
         :key="src"
         class="shot"
-        :class="{ studio: credit === '제품 실사' }"
+        :class="{ studio: credit === '제품 실사', cutout: credit === 'AI 제품 연출' }"
         :style="[{ '--aim': aim }, frame.frames[index]]"
       >
         <div class="visual" aria-hidden="true">
@@ -290,8 +290,31 @@ onBeforeUnmount(() => {
     linear-gradient(0deg, #060d1aed, transparent 50%),
     linear-gradient(45deg, #030b1ed6, transparent 48%);
 }
-.studio .visual {
+.studio .visual,
+.cutout .visual {
   background: radial-gradient(ellipse at 50% 40%, #f9f9fa, #d2d6df);
+}
+.cutout .visual {
+  container-type: size;
+}
+.cutout .spacePhoto {
+  width: 90%;
+  height: 70%;
+  left: 5%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 12px #34486633);
+}
+/* 끝단 사진은 오른쪽으로 본체가 계속 이어져, 화면 안에 사진 끝이 보일 때만 경계를 흐린다. */
+.cutout:nth-child(3) .spacePhoto {
+  width: min(100%, 118cqh);
+  height: auto;
+  left: 50%;
+  top: 37%;
+  transform: translate(-50%, -50%);
+  mask-image: linear-gradient(90deg, #000 78%, transparent);
+}
+.cutout .visual:after {
+  background: linear-gradient(0deg, #081120fa, #101832d9 24%, transparent 48%);
 }
 .studio .spacePhoto {
   inset: auto 0 14% 0;
@@ -389,6 +412,19 @@ onBeforeUnmount(() => {
   [data-key='p15'] .studio .spacePhoto {
     left: -35%;
   }
+  .cutout .spacePhoto {
+    height: 52%;
+  }
+  .cutout:nth-child(3) .spacePhoto {
+    top: 26%;
+    width: 100%;
+    height: min(52%, 95vw);
+    object-fit: cover;
+    mask-image: linear-gradient(#000 90%, transparent);
+  }
+  .cutout .visual:after {
+    background: linear-gradient(0deg, #081120fa, #101832da 37%, transparent 64%);
+  }
 }
 /* 세로 화면에서 두 층수와 칠판등 한 대의 양끝이 함께 들어오도록 초점을 조정한다. */
 @media (max-aspect-ratio: 9/10) {
@@ -401,6 +437,11 @@ onBeforeUnmount(() => {
   [data-key='p02'] .shot:nth-child(3) .spacePhoto {
     height: min(100%, 110vw);
     object-position: 18.4% 30%;
+  }
+  /* 배관 양쪽의 꺾임과 교차 부속이 한 화면 안에 남도록 세로 확대를 제한한다. */
+  [data-key='mold'] .shot:nth-child(n + 2) .spacePhoto {
+    height: min(100%, 113vw);
+    mask-image: linear-gradient(#000 75%, transparent);
   }
 }
 @media (max-height: 500px) {

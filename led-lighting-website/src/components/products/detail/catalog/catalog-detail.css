@@ -153,9 +153,6 @@ button {
   transform: translateY(calc(var(--travel, 0) * 60px)) scale(calc(1 + var(--travel, 0) * 0.08));
   transform-origin: center 35%;
 }
-[data-key='mold'] #stage {
-  mix-blend-mode: multiply;
-}
 .heroShot {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
@@ -219,18 +216,38 @@ button {
   background: #fff;
 }
 [data-key='p09'] article:first-child .macro img,
-[data-key='p12'] article:first-child .macro img {
+[data-key='p12'] article:first-child .macro img,
+[data-key='p15'] .macro img {
   box-sizing: border-box;
   padding: 6%;
+}
+[data-key='p15'] .macro {
+  aspect-ratio: 2.25;
+}
+[data-key='p15'] .macro img,
+[data-key='p12'] article:nth-child(-n + 2) .macro img {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 6px 6px #34486624);
+}
+[data-key='p12'] article:nth-child(2) .macro img {
+  object-fit: cover;
+  object-position: 35% 55%;
 }
 [data-key='mold'] .macro img {
   mix-blend-mode: normal;
 }
-[data-key='mold'] article:first-child .macro img {
+[data-key='mold'] article:first-child .macro {
+  aspect-ratio: 4/3;
+  background: #fff;
+}
+[data-key='mold'] article:nth-child(2) .macro img {
+  object-fit: cover;
+}
+[data-key='mold'] article:nth-child(3) .macro img {
   object-fit: cover;
   object-position: center 95%;
 }
-[data-key='mold'] article:nth-child(2) .macro {
+[data-key='mold'] article:nth-child(4) .macro {
   aspect-ratio: 1.78;
 }
 [data-key='wall'] article:first-child .macro img {
@@ -505,7 +522,8 @@ button {
     font-size: 16px;
     margin-top: 10px;
   }
-  [data-key='p09'] article:first-child .macro span {
+  [data-key='p09'] article:first-child .macro span,
+  [data-key='p15'] .macro span {
     width: 32px;
     height: 32px;
     right: 6px;

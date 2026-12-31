@@ -76,9 +76,42 @@ describe('대표와 구조 사진 및 설치 연출 연결', () => {
     expect(stair.feature.flat().join(' ')).not.toContain('단지 로고')
     expect(stair.shots[0][0]).toMatch(/stairs-v2\.webp$/)
     const clean = byKey.get('p12')!
-    expect(clean.front).toMatch(/clean-front\.svg$/)
-    expect(clean.feature[0]?.[0]).toBe(clean.front)
-    expect(byKey.get('p15')!.front).toMatch(/parking-pir\.svg$/)
+    expect(clean.front).toBe('/images/catalog/cleanroom-front.webp')
+    expect(clean.feature.map(([url]) => url)).toEqual([
+      '/images/catalog/cleanroom-angle.webp',
+      '/images/catalog/cleanroom-end.webp',
+      '/images/catalog/50.webp',
+    ])
+    expect(clean.shots.map(([url, , , credit]) => [url, credit])).toEqual([
+      ['/images/catalog/spaces/cleanroom-install.webp', 'AI 설치 연출'],
+      ['/images/catalog/cleanroom-angle.webp', 'AI 제품 연출'],
+      ['/images/catalog/cleanroom-end.webp', 'AI 제품 연출'],
+    ])
+    expect(byKey.get('p02')!.front).toBe('/images/catalog/board-front.svg')
+    expect(byKey.get('p14')!.front).toBe('/images/catalog/parking-wide-front.webp')
+    expect(byKey.get('p16')!.front).toBe('/images/catalog/parking-steady-front.webp')
+    const dimming = byKey.get('p15')!
+    expect(dimming.front).toBe('/images/catalog/parking-pir-front.webp')
+    expect(dimming.feature.map(([url]) => url)).toEqual([
+      dimming.front,
+      '/images/catalog/parking-mw-front.webp',
+    ])
+    const mold = byKey.get('mold')!
+    expect(mold.front).toBe('/images/catalog/mold-mw-front.webp')
+    expect(mold.feature.map(([url]) => url)).toEqual([
+      '/images/catalog/mold-mw-angle.webp',
+      '/images/catalog/mold-mw-sensor.webp',
+      '/images/catalog/55.webp',
+      '/images/catalog/60.webp',
+    ])
+    expect(mold.shots.slice(1).map(([url, , , credit]) => [url, credit])).toEqual([
+      ['/images/catalog/spaces/mold-junction.webp', 'AI 설치 연출'],
+      ['/images/catalog/spaces/mold-offset.webp', 'AI 설치 연출'],
+    ])
+    const fronts = new Map([...byKey.values()].map((item) => [item.id, item.front]))
+    for (const item of byKey.values()) {
+      for (const link of item.related) expect(link.front).toBe(fronts.get(link.id))
+    }
     expect(byKey.get('p02')!.shots[2][0]).toMatch(/classroom-v3\.webp$/)
     const moisture = byKey.get('p04')!
     expect(moisture.front).toMatch(/moisture-front\.webp$/)

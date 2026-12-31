@@ -56,24 +56,16 @@ const fixture = computed(() => photoFrame(props.story))
   width: min(100%, 856px);
   filter: none;
 }
-.p04 > img,
-.p12 > img {
+.p04 > img {
   width: min(100%, 1010px);
 }
-.p15 > img {
+.p02 > img {
   width: min(100%, 900px);
-  transform: rotate(-2.6deg);
 }
-.mold {
-  mix-blend-mode: multiply;
-  filter: none;
-  overflow: hidden;
+.photo:is(.p12, .p14, .p15, .p16, .mold) > img {
+  width: min(100%, 1020px);
 }
-.mold img {
-  object-fit: cover;
-  height: 100%;
-}
-.photo:is(.p01, .p02, .p03, .p10, .p14, .p16) img {
+.photo:is(.p01, .p03, .p10) img {
   width: min(121vw, 1150px, 112svh);
   max-width: none;
   aspect-ratio: 4/3;
@@ -86,9 +78,6 @@ const fixture = computed(() => photoFrame(props.story))
 .photo.p10 img {
   width: min(89vw, 82svh);
   transform: translateY(-9%);
-}
-.photo:is(.p14, .p16) img {
-  transform: rotate(14deg);
 }
 .photo.p01 img {
   clip-path: polygon(
@@ -105,9 +94,6 @@ const fixture = computed(() => photoFrame(props.story))
     42% 38%,
     41% 38%
   );
-}
-.photo.p02 img {
-  clip-path: polygon(16% 46%, 86% 46%, 86% 53%, 63% 53%, 64% 61%, 39% 61%, 40% 53%, 16% 53%);
 }
 .photo.p03 img {
   clip-path: polygon(
@@ -140,11 +126,5 @@ const fixture = computed(() => photoFrame(props.story))
 }
 .photo.p10 img {
   clip-path: polygon(2% 36%, 98% 36%, 98% 59%, 57% 59%, 57% 84%, 42% 84%, 42% 59%, 2% 59%);
-}
-.photo.p14 img {
-  clip-path: polygon(17.5% 52%, 89% 34%, 90% 40%, 24% 67%, 17.5% 61%);
-}
-.photo.p16 img {
-  clip-path: polygon(10.5% 51%, 88% 33%, 89% 39%, 16% 70%, 10.5% 61%);
 }
 </style>

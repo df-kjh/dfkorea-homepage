@@ -14,8 +14,9 @@ import {
 import { stripMarkdown } from '@/utils/seo'
 import { resolveApplicationProfile } from './application-profiles'
 import { productPhotos } from './product-photos'
+import { MOLDBAR_PRESET_ID } from '../moldbar'
 
-export const MOLDBAR_PRESET_ID = 'c2f1977b-3572-44c6-b6a7-d59a37b237f7'
+export { MOLDBAR_PRESET_ID }
 const presetAsset = (file: string) => `/images/product-detail/moldbar/${file}`
 const text = (value: unknown, max: number): string | undefined =>
   typeof value === 'string' && value.trim() && value.length <= max ? value.trim() : undefined

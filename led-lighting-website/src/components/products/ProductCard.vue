@@ -1,10 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import ProductBadge from '@/components/common/ProductBadge.vue'
 import type { Product } from '@/types'
 import { getFirstImageUrl } from '@/utils/image'
+import { MOLDBAR_ANGLE_PHOTO, MOLDBAR_PRESET_ID } from './moldbar'
 import { productCardSummary, productCertificationLabels } from './presentation'
 const props = defineProps<{ product: Product }>()
 const emit = defineEmits<{ click: [product: Product] }>()
+const showMoldbarPhoto = computed(() => {
+  const { id, detailContent } = props.product
+  // 버전만 저장된 초기 상태는 기본 상세로 취급하고, 관리자 편집 시 등록 사진을 유지한다.
+  return (
+    id === MOLDBAR_PRESET_ID && Object.keys(detailContent ?? {}).every((key) => key === 'version')
+  )
+})
 function handleClick(event: MouseEvent) {
   // Parent-owned selection preserves quote/home/list navigation on an ordinary
   // click. Modified activation belongs to the real anchor (new tab/window).
@@ -25,7 +34,12 @@ function handleClick(event: MouseEvent) {
   <NuxtLink v-slot="{ href }" custom :to="`/products/${product.id}`">
     <a :href="href ?? `/products/${product.id}`" class="df-product-card" @click="handleClick">
       <div class="df-product-card__image">
-        <img :src="getFirstImageUrl(product.images)" :alt="product.name" loading="lazy" />
+        <img
+          :class="{ 'df-product-card__moldbar': showMoldbarPhoto }"
+          :src="showMoldbarPhoto ? MOLDBAR_ANGLE_PHOTO : getFirstImageUrl(product.images)"
+          :alt="product.name"
+          loading="lazy"
+        />
         <div class="df-product-card__badges">
           <ProductBadge v-if="product.isNew" type="new" /><ProductBadge
             v-if="product.isFeatured"
@@ -75,6 +89,12 @@ function handleClick(event: MouseEvent) {
   padding: 0;
   mix-blend-mode: multiply;
   transition: transform 0.35s;
+}
+.df-product-card__image .df-product-card__moldbar {
+  object-fit: contain;
+  object-position: center;
+  box-sizing: border-box;
+  padding: 3%;
 }
 .df-product-card:hover img {
   transform: scale(1.03);

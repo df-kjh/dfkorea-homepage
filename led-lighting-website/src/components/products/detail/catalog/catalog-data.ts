@@ -1,18 +1,29 @@
+import { MOLDBAR_ANGLE_PHOTO, MOLDBAR_PRESET_ID } from '../../moldbar'
 import type { Story } from './catalog'
 
 // 제품의 공개 UUID를 기준으로 편집한 상세 콘텐츠. 관리자 입력과 분리한다.
 export const stories: Story[] = [
   {
     key: 'mold',
-    id: 'c2f1977b-3572-44c6-b6a7-d59a37b237f7',
+    id: MOLDBAR_PRESET_ID,
     name: '몰드바 조명',
     tagline: '직선부터 코너까지, 한 줄로 이어지는 빛.',
-    front: '/images/catalog/mold-front.webp',
-    alt: '몰드바 알루미늄 본체와 확산 커버 정면 보정 이미지',
+    front: '/images/catalog/mold-mw-front.webp',
+    alt: '왼쪽 끝에 M/W 센서 표시가 있는 몰드바 정면',
     variant: 'DF-MOL-40',
     dimming: true,
-    focus: '한 줄의 조명이 갈라지는 곳',
+    focus: '몰드바의 구조와 연결 방식',
     feature: [
+      [
+        MOLDBAR_ANGLE_PHOTO,
+        '1.2m를 따라 이어지는 확산 커버',
+        '반투명 커버가 길게 이어져 LED에서 나온 빛을 부드럽게 퍼뜨립니다. 사진은 한쪽 끝에 센서가 들어간 M/W형입니다.',
+      ],
+      [
+        '/images/catalog/mold-mw-sensor.webp',
+        '끝단에 내장한 M/W 센서',
+        '물결 표시가 있는 흰색 마개 안에 움직임을 감지하는 센서가 들어 있습니다. 둥근 렌즈가 밖으로 돌출되지 않습니다.',
+      ],
       [
         '/images/catalog/55.webp',
         '커버와 배선 공간을 한 몸체에',
@@ -53,19 +64,19 @@ export const stories: Story[] = [
         null,
       ],
       [
-        '/images/catalog/site/mold-branch.webp',
+        '/images/catalog/spaces/mold-junction.webp',
         '직선에서 교차로로',
-        '두 방향의 몰드바가 만나는 곳에 연결 부속을 넣습니다.',
-        '시공 중 사진',
-        '64% 55%',
+        '두 차로가 교차하는 지점에서 X자 부속으로 네 방향의 몰드바를 연결합니다.',
+        'AI 설치 연출',
+        '50% 45%',
         null,
       ],
       [
-        '/images/catalog/site/mold-offset.webp',
+        '/images/catalog/spaces/mold-offset.webp',
         '배관을 피해 이어지는 길',
-        '천장 배관을 지나는 구간은 높이를 바꿔 연결합니다.',
-        '시공 중 사진',
-        '53% 42%',
+        '배관 아래에서는 연결 부속으로 높이를 낮추고, 배관을 지나면 원래 높이로 되돌립니다.',
+        'AI 설치 연출',
+        '50% 45%',
         null,
       ],
     ],
@@ -73,7 +84,7 @@ export const stories: Story[] = [
       {
         id: 'f6bfbddf-a3b8-4127-b352-6ba9c703e252',
         name: '주차장등 디밍형',
-        front: '/images/catalog/parking-pir.svg',
+        front: '/images/catalog/parking-pir-front.webp',
         tagline: '사람이 지나는 순간, 통로가 함께 밝아집니다.',
       },
       {
@@ -159,9 +170,9 @@ export const stories: Story[] = [
     ],
     related: [
       {
-        id: 'c2f1977b-3572-44c6-b6a7-d59a37b237f7',
+        id: MOLDBAR_PRESET_ID,
         name: '몰드바 조명',
-        front: '/images/catalog/mold-front.webp',
+        front: '/images/catalog/mold-mw-front.webp',
         tagline: '직선부터 코너까지, 한 줄로 이어지는 빛.',
       },
       {
@@ -177,8 +188,8 @@ export const stories: Story[] = [
     id: 'f57d4c52-bae5-4f96-90e6-51300de6ec15',
     name: '광폭 주차장등',
     tagline: '차로를 따라 길게, 폭은 70 mm로 넓게.',
-    front: '/images/catalog/62.webp',
-    alt: '광폭 주차장등의 흰색 확산 커버와 은색 측면',
+    front: '/images/catalog/parking-wide-front.webp',
+    alt: '폭 70 mm의 광폭 주차장등 정면',
     variant: '폭 70 mm',
     scope: '광폭형 50W · 80W',
     focus: '상시형과 폭이 다릅니다',
@@ -239,7 +250,7 @@ export const stories: Story[] = [
       {
         id: 'f6bfbddf-a3b8-4127-b352-6ba9c703e252',
         name: '주차장등 디밍형',
-        front: '/images/catalog/parking-pir.svg',
+        front: '/images/catalog/parking-pir-front.webp',
         tagline: '사람이 지나는 순간, 통로가 함께 밝아집니다.',
       },
       {
@@ -255,19 +266,19 @@ export const stories: Story[] = [
     id: 'f6bfbddf-a3b8-4127-b352-6ba9c703e252',
     name: '주차장등 디밍형',
     tagline: '사람이 지나는 순간, 통로가 함께 밝아집니다.',
-    front: '/images/catalog/parking-pir.svg',
-    alt: '오른쪽 끝에 둥근 PIR 센서가 달린 주차장등',
+    front: '/images/catalog/parking-pir-front.webp',
+    alt: '오른쪽에 둥근 PIR 센서 렌즈가 있는 디밍형 주차장등 정면',
     variant: '폭 60 mm · 센서형',
     scope: '디밍형 주차장등',
     focus: '두 가지 센서, 다른 감지 방식',
     feature: [
       [
-        '/images/catalog/65.webp',
+        '/images/catalog/parking-pir-front.webp',
         '둥근 렌즈가 보이는 PIR',
         '렌즈 앞에서 적외선이 변하면 움직임을 감지합니다. 설치할 때는 배관이나 기둥이 렌즈와 통로 사이를 가리지 않는지 살펴보세요.',
       ],
       [
-        '/images/catalog/64.webp',
+        '/images/catalog/parking-mw-front.webp',
         '매끈한 커버 안에 담은 M/W',
         '마이크로파를 이용해 움직임을 감지합니다. 등기구 끝에 둥근 렌즈가 튀어나오지 않아 커버의 선이 끝까지 이어집니다.',
       ],
@@ -319,13 +330,13 @@ export const stories: Story[] = [
       {
         id: '492784ba-6318-4687-b877-9edde0b96b32',
         name: '주차장등 상시형',
-        front: '/images/catalog/67.webp',
+        front: '/images/catalog/parking-steady-front.webp',
         tagline: '오가는 사람이 없어도 일정한 밝기로.',
       },
       {
         id: 'f57d4c52-bae5-4f96-90e6-51300de6ec15',
         name: '광폭 주차장등',
-        front: '/images/catalog/62.webp',
+        front: '/images/catalog/parking-wide-front.webp',
         tagline: '차로를 따라 길게, 폭은 70 mm로 넓게.',
       },
     ],
@@ -335,8 +346,8 @@ export const stories: Story[] = [
     id: '492784ba-6318-4687-b877-9edde0b96b32',
     name: '주차장등 상시형',
     tagline: '오가는 사람이 없어도 일정한 밝기로.',
-    front: '/images/catalog/67.webp',
-    alt: '센서가 없는 주차장 상시등의 확산 커버와 끝단',
+    front: '/images/catalog/parking-steady-front.webp',
+    alt: '폭 60 mm의 상시형 주차장등 정면',
     variant: '폭 60 mm · 상시형',
     scope: '상시 점등형 기준',
     focus: '계속 밝혀 둘 구간을 고르세요',
@@ -403,7 +414,7 @@ export const stories: Story[] = [
       {
         id: 'f6bfbddf-a3b8-4127-b352-6ba9c703e252',
         name: '주차장등 디밍형',
-        front: '/images/catalog/parking-pir.svg',
+        front: '/images/catalog/parking-pir-front.webp',
         tagline: '사람이 지나는 순간, 통로가 함께 밝아집니다.',
       },
     ],
@@ -459,15 +470,15 @@ export const stories: Story[] = [
     ],
     related: [
       {
-        id: 'c2f1977b-3572-44c6-b6a7-d59a37b237f7',
+        id: MOLDBAR_PRESET_ID,
         name: '몰드바 조명',
-        front: '/images/catalog/mold-front.webp',
+        front: '/images/catalog/mold-mw-front.webp',
         tagline: '직선부터 코너까지, 한 줄로 이어지는 빛.',
       },
       {
         id: '492784ba-6318-4687-b877-9edde0b96b32',
         name: '주차장등 상시형',
-        front: '/images/catalog/67.webp',
+        front: '/images/catalog/parking-steady-front.webp',
         tagline: '오가는 사람이 없어도 일정한 밝기로.',
       },
     ],
@@ -613,13 +624,13 @@ export const stories: Story[] = [
       {
         id: 'f6bfbddf-a3b8-4127-b352-6ba9c703e252',
         name: '주차장등 디밍형',
-        front: '/images/catalog/parking-pir.svg',
+        front: '/images/catalog/parking-pir-front.webp',
         tagline: '사람이 지나는 순간, 통로가 함께 밝아집니다.',
       },
       {
-        id: 'c2f1977b-3572-44c6-b6a7-d59a37b237f7',
+        id: MOLDBAR_PRESET_ID,
         name: '몰드바 조명',
-        front: '/images/catalog/mold-front.webp',
+        front: '/images/catalog/mold-mw-front.webp',
         tagline: '직선부터 코너까지, 한 줄로 이어지는 빛.',
       },
     ],
@@ -974,8 +985,8 @@ export const stories: Story[] = [
     id: '5b42165c-7186-4e6e-b2e8-b67223633468',
     name: '칠판등',
     tagline: '칠판의 긴 면을 따라 글씨를 비춥니다.',
-    front: '/images/catalog/06.webp',
-    alt: '긴 흰색 칠판등과 중앙 고정부',
+    front: '/images/catalog/board-front.svg',
+    alt: '중앙 고정판과 두 지지대가 보이는 칠판등 정면',
     focus: '칠판 폭에 맞춘 조명 배치',
     feature: [
       [
@@ -1113,13 +1124,13 @@ export const stories: Story[] = [
       {
         id: '40fb2fa3-c344-4547-9071-30d0905f64b9',
         name: '크린룸 조명',
-        front: '/images/catalog/clean-front.svg',
+        front: '/images/catalog/cleanroom-front.webp',
         tagline: '천장 설비 사이에 놓이는 폭 40 mm의 빛.',
       },
       {
         id: 'f57d4c52-bae5-4f96-90e6-51300de6ec15',
         name: '광폭 주차장등',
-        front: '/images/catalog/62.webp',
+        front: '/images/catalog/parking-wide-front.webp',
         tagline: '차로를 따라 길게, 폭은 70 mm로 넓게.',
       },
     ],
@@ -1129,14 +1140,19 @@ export const stories: Story[] = [
     id: '40fb2fa3-c344-4547-9071-30d0905f64b9',
     name: '크린룸 조명',
     tagline: '천장 설비 사이에 놓이는 폭 40 mm의 빛.',
-    front: '/images/catalog/clean-front.svg',
-    alt: '좌우 끝과 커버가 보이는 크린룸 선형 조명 정면',
-    focus: '작업대 위 천장에 남겨 둘 공간',
+    front: '/images/catalog/cleanroom-front.webp',
+    alt: '크린룸 조명의 좁은 확산 커버와 길게 이어지는 알루미늄 측면',
+    focus: '폭 40 mm, 높이 60 mm의 본체',
     feature: [
       [
-        '/images/catalog/clean-front.svg',
+        '/images/catalog/cleanroom-angle.webp',
         '1.2 m 길이의 가느다란 본체',
         '천장 설비 사이로 길고 좁은 자리가 남는 곳에 배치합니다. 연이어 놓을 때는 작업대의 긴 변과 조명 방향을 맞춰 보세요.',
+      ],
+      [
+        '/images/catalog/cleanroom-end.webp',
+        '끝에서 본 확산 커버와 본체',
+        '흰색 끝판에서 확산 커버와 알루미늄 본체가 만나는 모양을 확인할 수 있습니다.',
       ],
       [
         '/images/catalog/50.webp',
@@ -1161,27 +1177,27 @@ export const stories: Story[] = [
     dimming: false,
     shots: [
       [
-        '/images/catalog/48.webp',
+        '/images/catalog/spaces/cleanroom-install.webp',
         '작업대와 나란히',
-        '손을 쓰는 자리에 맞춰 조명을 길게 놓습니다.',
+        '작업대의 긴 면을 따라 조명을 배치해 손이 닿는 자리를 비춥니다.',
         'AI 설치 연출',
-        '50% 50%',
+        '64% 35%',
         null,
       ],
       [
-        '/images/catalog/49.webp',
+        '/images/catalog/cleanroom-angle.webp',
         '좁은 설비 사이에',
-        '천장에 남은 폭과 등기구의 폭 40 mm를 비교합니다.',
-        '제품 실사',
+        '폭 40 mm의 가느다란 본체가 천장 설비 사이로 길게 이어집니다.',
+        'AI 제품 연출',
         '50% 50%',
         null,
       ],
       [
-        '/images/catalog/50.webp',
-        '천장 쪽 고정부',
-        '설치 위치에 배선과 고정 부품을 위한 자리를 남겨 둡니다.',
-        '제품 실사',
-        '50% 50%',
+        '/images/catalog/cleanroom-end.webp',
+        '폭보다 높은 단면',
+        '본체 높이는 60 mm입니다. 설치할 때는 천장 아래로 튀어나오는 높이까지 고려하세요.',
+        'AI 제품 연출',
+        '35% 55%',
         null,
       ],
     ],
@@ -1195,7 +1211,7 @@ export const stories: Story[] = [
       {
         id: '492784ba-6318-4687-b877-9edde0b96b32',
         name: '주차장등 상시형',
-        front: '/images/catalog/67.webp',
+        front: '/images/catalog/parking-steady-front.webp',
         tagline: '오가는 사람이 없어도 일정한 밝기로.',
       },
     ],
