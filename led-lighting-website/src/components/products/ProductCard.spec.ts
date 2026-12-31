@@ -78,7 +78,7 @@ describe('ProductCard', () => {
       expect(quote.get('img').attributes('src')).toBe(expected)
       expect(catalogItem(record, 'test').image).toBe(expected)
     }
-    const corrected = '/images/catalog/cleanroom-u-angle.webp'
+    const corrected = '/images/catalog/cleanroom-u2-angle.webp'
     await check(cleanroom, corrected)
     await check({ ...cleanroom, detailContent: { version: 1 } }, corrected)
     await check({ ...cleanroom, detailContent: { version: 1, showControl: false } }, registered)

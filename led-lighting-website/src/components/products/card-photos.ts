@@ -3,7 +3,7 @@ import { getImageUrl } from '@/utils/image'
 import { MOLDBAR_ANGLE_PHOTO, MOLDBAR_PRESET_ID } from './moldbar'
 
 export const CLEANROOM_PRESET_ID = '40fb2fa3-c344-4547-9071-30d0905f64b9'
-export const CLEANROOM_ANGLE_PHOTO = '/images/catalog/cleanroom-u-angle.webp'
+export const CLEANROOM_ANGLE_PHOTO = '/images/catalog/cleanroom-u2-angle.webp'
 
 // 버전만 저장된 초기 상태는 기본 상세로 취급하고, 관리자가 편집하면 등록 사진을 유지한다.
 export function isDefaultDetail(content?: Partial<ProductDetailContent> | null) {

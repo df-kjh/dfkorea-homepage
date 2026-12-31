@@ -133,7 +133,7 @@ it.each(catalog)('renders the reviewed section flow for $product.name', (entry) 
   ])
   const application = wrapper.get('[data-section="application"] img').attributes('src')
   if (applicationKey === 'cleanroom') {
-    expect(application).toBe('/images/catalog/spaces/cleanroom-u-install.webp')
+    expect(application).toBe('/images/catalog/spaces/cleanroom-u2-install.webp')
   } else {
     expect(application).toMatch(/^\/images\/product-detail\//)
   }

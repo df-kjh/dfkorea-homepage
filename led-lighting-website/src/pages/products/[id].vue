@@ -100,6 +100,12 @@ const seoTitle = computed(() =>
     : `${product.value?.name || '제품'} | 제품 정보 | ${COMPANY_NAME}`,
 )
 const plainDescription = computed(() => {
+  // 크린룸 기본 상세의 등록 설명에는 치수가 포함되어 있어 검색·공유에도 공개 소개를 쓴다.
+  // 관리자가 별도 상세를 작성하면 story가 없으므로 기존 등록 설명을 그대로 따른다.
+  if (story.value?.key === 'p12') {
+    const { tagline, name, variant } = story.value
+    return `${tagline} ${name} ${variant}의 설치 예시와 색온도 옵션을 확인하세요.`
+  }
   if (isMoldbar.value && product.value) {
     const dimensions = product.value.dimensions?.replace(/\*/g, ' × ')
     const dimensionsLabel = dimensions && !/mm/i.test(dimensions) ? `${dimensions} mm` : dimensions

@@ -28,7 +28,7 @@ export interface ProductApplicationProfile {
 export const GENERATED_APPLICATION_CAPTION =
   'AI로 제작한 적용 공간 예시입니다. 실제 시공 사례·조도 측정 결과가 아닙니다.'
 
-export const CLEANROOM_INSTALL_PHOTO = '/images/catalog/spaces/cleanroom-u-install.webp'
+export const CLEANROOM_INSTALL_PHOTO = '/images/catalog/spaces/cleanroom-u2-install.webp'
 
 const applicationImage = (file: string) => `/images/product-detail/applications/${file}`
 const APPLICATION_IMAGE_URLS: Partial<Record<ProductApplicationKey, string>> = {
@@ -129,8 +129,9 @@ export const PRODUCT_APPLICATION_PROFILES: readonly ProductApplicationProfile[] 
   profile(
     'cleanroom',
     [CLEANROOM_PRESET_ID],
-    '클린룸 형태의 작업 공간',
-    '작업 공간의 천장 구조와 설치 위치를 살펴봅니다. 현장에 필요한 청정도와 적용 조건은 별도로 확인합니다.',
+    '크린룸 작업 공간',
+    '작업대와 환기구 위치를 함께 살펴 조명을 배치합니다. 현장의 청정도 기준과 설치 조건은 별도로 확인하세요.',
+    '크린룸 작업대와 나란히 천장에 조명을 한 줄로 배치한 AI 설치 연출 예시',
   ),
   profile(
     'parking-linear',

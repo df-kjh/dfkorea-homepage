@@ -161,7 +161,7 @@ const applicationImages: Record<string, string> = {
   'parking-guidance': '/images/product-detail/applications/parking-guidance-v2.png',
   'wall-light': '/images/product-detail/applications/wall-light-v2.png',
   'wall-light-mw': '/images/product-detail/applications/wall-light-mw-v1.webp',
-  cleanroom: '/images/catalog/spaces/cleanroom-u-install.webp',
+  cleanroom: '/images/catalog/spaces/cleanroom-u2-install.webp',
   'parking-linear': '/images/product-detail/applications/parking-linear-v1.png',
   'panel-square': '/images/product-detail/applications/panel-square-v1.png',
   'panel-linear': '/images/product-detail/applications/panel-linear-v1.png',

@@ -259,17 +259,17 @@ describe('public product family detail', () => {
     const { product } = catalog.find(({ applicationKey }) => applicationKey === 'cleanroom')!
     products[product.id] = product
     const page = await render(product.id)
-    const angle = '/images/catalog/cleanroom-u-angle.webp'
+    const angle = '/images/catalog/cleanroom-u2-angle.webp'
     const rear = '/images/catalog/50.webp'
     const front = '/images/catalog/cleanroom-front.webp'
     const photos = [
       angle,
       rear,
       front,
-      '/images/catalog/spaces/cleanroom-u-install.webp',
+      '/images/catalog/spaces/cleanroom-u2-install.webp',
       front,
       angle,
-      '/images/catalog/cleanroom-u-end.webp',
+      '/images/catalog/cleanroom-u2-end.webp',
       rear,
     ]
     const current = () => document.querySelector('[role="dialog"] img')?.getAttribute('src')
@@ -284,12 +284,30 @@ describe('public product family detail', () => {
     await page.get('.heroShot').trigger('click')
     expect(route.query.image).toBe('4')
   })
+  it('uses the cleanroom application copy instead of legacy dimensions in search and sharing', async () => {
+    const { product } = catalog.find(({ applicationKey }) => applicationKey === 'cleanroom')!
+    products[product.id] = product
+    const page = await render(product.id)
+    const meta = seo.mock.calls[0]![0]
+    const schema = JSON.parse(canonical().script[0].innerHTML.value)
+    expect(meta.description()).toContain(page.get('#hero p').text())
+    expect(meta.description()).not.toMatch(/\d\s*mm|길이|폭|높이/)
+    expect(meta.ogDescription()).toBe(meta.description())
+    expect(meta.twitterDescription()).toBe(meta.description())
+    expect(schema.description).toBe(meta.description())
+  })
   it('keeps the registered gallery on an editor-customized cleanroom page', async () => {
     const { product } = catalog.find(({ applicationKey }) => applicationKey === 'cleanroom')!
-    products[product.id] = { ...product, detailContent: { version: 1, showControl: false } }
+    const description = '관리자가 등록한 크린룸 조명 소개입니다.'
+    products[product.id] = {
+      ...product,
+      description,
+      detailContent: { version: 1, showControl: false },
+    }
     try {
       route.query = { image: '0' }
       await render(product.id)
+      expect(seo.mock.calls[0]![0].description()).toBe(description)
       expect(document.querySelector('[role="dialog"] img')?.getAttribute('src')).toBe(
         product.images[0]!.image,
       )

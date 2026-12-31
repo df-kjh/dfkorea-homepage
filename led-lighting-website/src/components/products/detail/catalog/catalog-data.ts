@@ -3,7 +3,13 @@ import { MOLDBAR_ANGLE_PHOTO, MOLDBAR_PRESET_ID } from '../../moldbar'
 import { CLEANROOM_INSTALL_PHOTO } from '../application-profiles'
 import type { Story } from './catalog'
 
-const CLEANROOM_END_PHOTO = '/images/catalog/cleanroom-u-end.webp'
+const CLEANROOM_END_PHOTO = '/images/catalog/cleanroom-u2-end.webp'
+const cleanroomLink = {
+  id: CLEANROOM_PRESET_ID,
+  name: '크린룸 조명',
+  front: '/images/catalog/cleanroom-front.webp',
+  tagline: '작업대를 따라 이어지는 부드러운 빛.',
+}
 
 // 제품의 공개 UUID를 기준으로 편집한 상세 콘텐츠. 관리자 입력과 분리한다.
 export const stories: Story[] = [
@@ -1125,12 +1131,7 @@ export const stories: Story[] = [
       ],
     ],
     related: [
-      {
-        id: CLEANROOM_PRESET_ID,
-        name: '크린룸 조명',
-        front: '/images/catalog/cleanroom-front.webp',
-        tagline: '천장 설비 사이에 놓이는 폭 40 mm의 빛.',
-      },
+      cleanroomLink,
       {
         id: 'f57d4c52-bae5-4f96-90e6-51300de6ec15',
         name: '광폭 주차장등',
@@ -1141,27 +1142,24 @@ export const stories: Story[] = [
   },
   {
     key: 'p12',
-    id: CLEANROOM_PRESET_ID,
-    name: '크린룸 조명',
-    tagline: '천장 설비 사이에 놓이는 폭 40 mm의 빛.',
-    front: '/images/catalog/cleanroom-front.webp',
-    alt: '크린룸 조명의 좁은 확산 커버와 길게 이어지는 알루미늄 측면',
-    focus: '폭 40 mm, 높이 60 mm의 본체',
+    ...cleanroomLink,
+    alt: '반투명 확산 커버와 양쪽 흰색 엔드캡이 보이는 크린룸 조명 측면',
+    focus: '크린룸 조명의 구성과 설치',
     feature: [
       [
         CLEANROOM_ANGLE_PHOTO,
-        '1.2 m 길이의 가느다란 본체',
-        '천장 설비 사이로 길고 좁은 자리가 남는 곳에 배치합니다. 연이어 놓을 때는 작업대의 긴 변과 조명 방향을 맞춰 보세요.',
+        '두 가지 색온도의 선형 조명',
+        '기존 조명에 맞춰 5700K와 6500K 중 원하는 색온도를 선택할 수 있습니다.',
       ],
       [
         CLEANROOM_END_PHOTO,
-        '둥근 확산 커버와 끝판',
-        '확산 커버를 따라 둥글게 마감한 흰색 끝판을 좌우 볼트 두 개로 고정합니다.',
+        '엔드캡의 고정 방식',
+        '볼트를 양쪽 가장자리에 하나씩 배치해 흰색 엔드캡의 중앙을 깔끔하게 비웠습니다.',
       ],
       [
         '/images/catalog/50.webp',
-        '뒷면에서 이어지는 배선',
-        '배선이 나오는 위치와 천장의 고정 자리가 맞아야 합니다. 현장의 청정도 기준과 설비 점검 동선에 따라 설치 위치를 정하세요.',
+        '본체 뒷면의 배선 연결부',
+        '교체 전에는 천장 전원선과 뒷면 연결부의 위치를 비교하세요. 설치 자리는 현장의 청정도 기준과 설비 점검 동선을 고려해 정합니다.',
       ],
     ],
     variants: [],
@@ -1183,7 +1181,7 @@ export const stories: Story[] = [
       [
         CLEANROOM_INSTALL_PHOTO,
         '작업대와 나란히',
-        '작업대의 긴 면을 따라 조명을 배치해 손이 닿는 자리를 비춥니다.',
+        '조명을 한 줄로 배치해 부품을 놓고 살피는 자리를 비춥니다.',
         'AI 설치 연출',
         // 세로 화면에서 장면이 확대될 때도 가까운 엔드캡의 오른쪽 볼트까지 보이도록 맞춘다.
         '69% 35%',
@@ -1191,16 +1189,16 @@ export const stories: Story[] = [
       ],
       [
         CLEANROOM_ANGLE_PHOTO,
-        '좁은 설비 사이에',
-        '폭 40 mm의 가느다란 본체가 천장 설비 사이로 길게 이어집니다.',
+        '하나로 이어진 확산 커버',
+        '반투명 커버가 LED에서 나오는 빛을 부드럽게 퍼뜨립니다.',
         'AI 제품 연출',
         '50% 50%',
         null,
       ],
       [
         CLEANROOM_END_PHOTO,
-        '폭보다 높은 단면',
-        '본체 높이는 60 mm입니다. 설치할 때는 천장 아래로 튀어나오는 높이까지 고려하세요.',
+        '끝까지 이어지는 곡선',
+        '확산 커버의 둥근 윤곽에 맞춰 흰색 엔드캡으로 마감했습니다.',
         'AI 제품 연출',
         '35% 55%',
         null,

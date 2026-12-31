@@ -58,6 +58,16 @@ describe('공개 제품 상세 카탈로그', () => {
       if (['p09', 'p12'].includes(story.key)) {
         expect(root.querySelector('.registered')).toBeNull()
       }
+      if (story.key === 'p12') {
+        const narrative = [...root.querySelectorAll('#hero, #space, #design')].flatMap(
+          (section) => [
+            section.textContent,
+            ...[...section.querySelectorAll('img')].map((image) => image.alt),
+          ],
+        )
+        expect(narrative.join(' ')).not.toMatch(/\d\s*(?:mm|cm|m\b|㎜)|폭|길이|높이|가느다란|좁은/)
+        expect(root.querySelector('#specs')?.textContent).toContain('1,200 × 40 × 60 mm')
+      }
     },
   )
 })
@@ -78,14 +88,14 @@ describe('대표와 구조 사진 및 설치 연출 연결', () => {
     const clean = byKey.get('p12')!
     expect(clean.front).toBe('/images/catalog/cleanroom-front.webp')
     expect(clean.feature.map(([url]) => url)).toEqual([
-      '/images/catalog/cleanroom-u-angle.webp',
-      '/images/catalog/cleanroom-u-end.webp',
+      '/images/catalog/cleanroom-u2-angle.webp',
+      '/images/catalog/cleanroom-u2-end.webp',
       '/images/catalog/50.webp',
     ])
     expect(clean.shots.map(([url, , , credit]) => [url, credit])).toEqual([
-      ['/images/catalog/spaces/cleanroom-u-install.webp', 'AI 설치 연출'],
-      ['/images/catalog/cleanroom-u-angle.webp', 'AI 제품 연출'],
-      ['/images/catalog/cleanroom-u-end.webp', 'AI 제품 연출'],
+      ['/images/catalog/spaces/cleanroom-u2-install.webp', 'AI 설치 연출'],
+      ['/images/catalog/cleanroom-u2-angle.webp', 'AI 제품 연출'],
+      ['/images/catalog/cleanroom-u2-end.webp', 'AI 제품 연출'],
     ])
     expect(byKey.get('p02')!.front).toBe('/images/catalog/board-front.svg')
     expect(byKey.get('p14')!.front).toBe('/images/catalog/parking-wide-front.webp')
@@ -114,6 +124,7 @@ describe('대표와 구조 사진 및 설치 연출 연결', () => {
     }
     expect(byKey.get('p02')!.shots[2][0]).toMatch(/classroom-v3\.webp$/)
     const moisture = byKey.get('p04')!
+    expect(moisture.related.find(({ id }) => id === clean.id)?.tagline).toBe(clean.tagline)
     expect(moisture.front).toMatch(/moisture-front\.webp$/)
     expect(moisture.shots[0].slice(0, 2)).toEqual([
       '/images/catalog/spaces/utility-v2.webp',
