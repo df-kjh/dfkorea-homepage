@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { validatePhoto } from '@/composables/quote-draft'
 import type { QuotePhoto } from '@/types/quote'
@@ -7,6 +7,21 @@ import QuoteIcon from '@/components/common/quote/QuoteIcon.vue'
 
 const props = defineProps<{ itemId: string }>()
 const { draft } = useQuoteDraft()
+const mobile = ref(false)
+let photoMedia: MediaQueryList | undefined
+function syncPicker() {
+  mobile.value = photoMedia?.matches ?? false
+}
+onMounted(() => {
+  photoMedia = window.matchMedia('(max-width: 900px), (pointer: coarse)')
+  syncPicker()
+  photoMedia.addEventListener('change', syncPicker)
+})
+
+// 일부 모바일 파일 선택기는 개별 MIME 목록을 지정하면 사진 보관함을 숨긴다.
+// 기기 선택기에서만 범위를 넓히고 실제 저장은 validatePhoto의 검증을 거친다.
+const accepted = computed(() => (mobile.value ? 'image/*' : 'image/jpeg,image/png,image/webp'))
+
 // 저장 전에는 기존 파일의 서버 식별자와 원본 미리보기를 변경하지 않는다.
 // 새로 선택한 파일의 임시 URL만 이 편집기가 소유한다.
 const previous = draft.photos.filter((photo) => photo.itemId === props.itemId)
@@ -50,21 +65,33 @@ function choose(event: Event, replacement?: number) {
   }
   input.value = ''
 }
-onBeforeUnmount(() => photos.value.forEach((_, i) => release(i)))
+onBeforeUnmount(() => {
+  photoMedia?.removeEventListener('change', syncPicker)
+  photos.value.forEach((_, i) => release(i))
+})
 defineExpose({ files: () => photos.value.map((photo) => photo.source) })
 </script>
 <template>
-  <h3>현장·제품 사진 <small>선택</small></h3>
-  <label class="upload">
-    <QuoteIcon name="ImagePlus" />사진 추가 (전체 {{ count }}/3)
-    <input
-      type="file"
-      multiple
-      accept="image/jpeg,image/png,image/webp"
-      :disabled="draft.busy"
-      @change="choose"
-    />
-  </label>
+  <h3>
+    현장·제품 사진 <small>선택</small>
+    <small v-if="mobile" class="photo-count" aria-live="polite">전체 {{ count }}/3</small>
+  </h3>
+  <div class="photo-actions">
+    <label class="upload">
+      <QuoteIcon name="ImagePlus" />{{ mobile ? '갤러리' : `사진 추가 (전체 ${count}/3)` }}
+      <input type="file" multiple :accept="accepted" :disabled="draft.busy" @change="choose" />
+    </label>
+    <label v-if="mobile" class="upload">
+      <QuoteIcon name="Camera" />사진 촬영
+      <input
+        type="file"
+        accept="image/*"
+        capture="environment"
+        :disabled="draft.busy"
+        @change="choose"
+      />
+    </label>
+  </div>
   <div class="photos">
     <div v-for="(photo, index) in photos" :key="photo.preview">
       <img :src="photo.preview" :alt="photo.name" />
@@ -80,7 +107,7 @@ defineExpose({ files: () => photos.value.map((photo) => photo.source) })
         >교체<input
           type="file"
           :aria-label="photo.name + ' 교체'"
-          accept="image/jpeg,image/png,image/webp"
+          :accept="accepted"
           :disabled="draft.busy"
           @change="choose($event, index)"
       /></label>
@@ -91,6 +118,21 @@ defineExpose({ files: () => photos.value.map((photo) => photo.source) })
 </template>
 
 <style scoped>
+.photo-count {
+  float: right;
+}
+.photo-actions {
+  margin-top: 14px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+#quote-widget .photo-actions .upload {
+  min-height: 48px;
+  padding-inline: 6px;
+}
+
 .replace {
   position: relative;
   cursor: pointer;

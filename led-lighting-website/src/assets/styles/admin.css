@@ -1,7 +1,7 @@
 /* Modals are teleported to body. Keep their theme available only on admin routes. */
 .admin-site,
 body:has(.admin-site) {
-  color-scheme: light;
+  color-scheme: only light;
   scrollbar-color: #bcc7d7 transparent;
   --adm-ink: #17233c;
   --adm-muted: #58677d;

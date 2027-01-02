@@ -1353,7 +1353,7 @@
 #quote-widget {
   --q-edge: 32px;
   --q-launcher-bottom: calc(var(--q-edge) + env(safe-area-inset-bottom, 0px));
-  color-scheme: light;
+  color-scheme: only light;
   background: none;
 }
 #quote-widget.q-widget--with-back-top {

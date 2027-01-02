@@ -10,6 +10,9 @@
 /* Custom base styles using Tailwind's @layer */
 @layer base {
   :root {
+    color-scheme: only light;
+    background-color: #fff;
+    color: #142032;
     --color-primary: #0066ff;
     --toss-blue: #3182f6;
     --toss-dark: #191f28;

@@ -19,6 +19,10 @@ withDefaults(defineProps<{ title?: string; subtitle?: string; clients?: Client[]
     { name: '삼성바이오로직스', logo: '/images/clients/samsung-biologics.svg' },
     { name: '앰코코리아', logo: '/images/clients/amkor-korea.svg' },
     { name: 'LH 한국토지주택공사', logo: '/images/clients/lh.png' },
+    { name: '롯데건설', logo: '/images/clients/lotte-enc.svg' },
+    { name: 'KCC건설', logo: '/images/clients/kcc-enc.png' },
+    { name: '호반건설', logo: '/images/clients/hoban-enc.svg' },
+    { name: '서울특별시교육청', logo: '/images/clients/seoul-education.png' },
   ],
 })
 const failedLogos = ref(new Set<string>())
@@ -90,7 +94,7 @@ const failedLogos = ref(new Set<string>())
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  width: calc(100% / 6);
+  width: 20%;
   height: clamp(52px, 5vw, 74px);
 }
 .partner img {
@@ -100,10 +104,11 @@ const failedLogos = ref(new Set<string>())
   filter: brightness(0) invert(1);
   opacity: 0.82;
 }
-/* The two detailed seals have white interior paths. Preserve those cutouts
-   with luminance instead of turning both marks into solid silhouettes. */
-.partner img:is([src$='/police.svg'], [src$='/inha.svg']) {
+/* Preserve white lettering and interior paths that a solid white filter would erase. */
+.partner img:is([src$='/police.svg'], [src$='/inha.svg'], [src$='/kcc-enc.png']) {
   filter: grayscale(1) invert(1) brightness(1.5);
+}
+.partner img:is([src$='/police.svg'], [src$='/inha.svg']) {
   height: clamp(52px, 5vw, 74px);
 }
 .partner img[src$='/lh.png'] {
@@ -139,11 +144,6 @@ const failedLogos = ref(new Set<string>())
   }
 }
 @media (max-width: 960px) {
-  .partner {
-    width: 25%;
-  }
-}
-@media (max-width: 640px) {
   .partner {
     width: calc(100% / 3);
   }

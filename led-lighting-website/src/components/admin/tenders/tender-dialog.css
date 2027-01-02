@@ -1,5 +1,5 @@
 .adm-tender-dialog[role='dialog'] {
-  color-scheme: light;
+  color-scheme: only light;
   --color-primary: var(--adm-blue, #234ed5);
   --color-primary-dark: #193aaf;
   border-radius: 12px;

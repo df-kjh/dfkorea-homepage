@@ -15,6 +15,15 @@
 | `amkor-korea.svg` | [앰코 공식 한국 사이트의 로고](https://amkormarcomexternal.blob.core.windows.net/amkordotcom/theme-assets/Amkor-blue.svg) | 공식 컬러 SVG 그대로. 업체 이름/대체 텍스트는 앰코코리아. |
 | `lh.png` | [LH 공식 CI 심벌](https://www.lh.or.kr/main/img/sub/box_icon_logo.png) · [CI 소개](https://www.lh.or.kr/menu.es?mid=a10702040100) | 공식 CI 소개의 투명 배경 심벌 원본 그대로. 헤더의 회사명 워드마크와 구별한다. |
 
+## 2027-01-02 추가 원본
+
+| 파일 | 출처 | 처리 |
+| --- | --- | --- |
+| `lotte-enc.svg` | [롯데건설 지속가능경영보고서 국문 표지](https://www.lotte.co.kr/upload/report/enc/lottecon_SR_kor_2023.pdf) | 표지 왼쪽 위의 국문 로고 벡터 경로만 추출 |
+| `kcc-enc.png` | [KCC건설 국문 워드마크](https://www.kccworld.net/promote/cibi.do) | KCCENC 국문 PNG를 사용하고 내부 흰색 글자가 구별되도록 화면에서 명도 반전 |
+| `hoban-enc.svg` | [호반건설 국문 CI](https://ihoban.co.kr/res/download/hoban_CI_kor_new.pdf) | 가로형 로고 벡터 경로만 추출 |
+| `seoul-education.png` | [서울특별시교육청 누리집](https://www.sen.go.kr/sen/intro.do) | [헤더 원본 PNG](https://www.sen.go.kr/resources/Template/1/images/logo.png) |
+
 ## 목록 갱신
 
 1. 투명 SVG/PNG를 이 폴더에 추가한다. 파일명은 영문 소문자와 하이픈을 사용한다.
@@ -22,4 +31,4 @@
 3. 이 출처 기록과 `docs/menus/home.md`를 함께 갱신한다.
 4. 데스크톱과 모바일에서 로고 로딩과 가로 넘침을 확인한다.
 
-11개 로고를 고정 그리드에 한 번씩 표시하고 로딩에 실패하면 회사명을 표시한다.
+15개 로고를 고정 그리드에 한 번씩 표시하고 로딩에 실패하면 회사명을 표시한다.

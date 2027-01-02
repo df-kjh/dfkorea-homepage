@@ -34,7 +34,7 @@ body:has(.public-site) {
   font-size: var(--df-font-body, 17px);
   font-weight: var(--df-weight-body, 400);
   line-height: 1.75;
-  color-scheme: light;
+  color-scheme: only light;
 }
 .public-site > main {
   min-width: 0;

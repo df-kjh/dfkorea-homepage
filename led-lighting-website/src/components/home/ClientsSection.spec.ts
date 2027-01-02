@@ -2,14 +2,22 @@ import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import ClientsSection from './ClientsSection.vue'
 
-it('shows all eleven partners once without playback controls', () => {
+it('shows all fifteen partners once without playback controls', () => {
   const wrapper = mount(ClientsSection)
   const logos = wrapper.findAll('img').map((logo) => logo.attributes('alt'))
-  expect(logos).toHaveLength(11)
+  expect(logos).toHaveLength(15)
   for (const logo of wrapper.findAll('img')) {
     expect(logo.attributes('src')).toMatch(/^\/images\/clients\/[a-z0-9-]+\.(svg|png)$/i)
   }
-  expect(new Set(logos).size).toBe(11)
+  expect(new Set(logos).size).toBe(15)
+  const lastRow = wrapper.findAll('img').slice(-5)
+  expect(lastRow.map((logo) => [logo.attributes('alt'), logo.attributes('src')])).toEqual([
+    ['LH 한국토지주택공사 로고', '/images/clients/lh.png'],
+    ['롯데건설 로고', '/images/clients/lotte-enc.svg'],
+    ['KCC건설 로고', '/images/clients/kcc-enc.png'],
+    ['호반건설 로고', '/images/clients/hoban-enc.svg'],
+    ['서울특별시교육청 로고', '/images/clients/seoul-education.png'],
+  ])
   expect(wrapper.find('button').exists()).toBe(false)
   wrapper.unmount()
 })

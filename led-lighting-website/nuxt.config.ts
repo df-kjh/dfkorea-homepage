@@ -45,6 +45,8 @@ export default defineNuxtConfig({
       title: "(주)디에프코리아 - LED 조명 전문 기업 | 혁신적인 조명 솔루션",
       meta: [
         { charset: "utf-8" },
+        // Before CSS loads, keep automatic darkening from recoloring only the logo backdrop.
+        { name: "color-scheme", content: "only light" },
         {
           name: "viewport",
           content: "width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes",

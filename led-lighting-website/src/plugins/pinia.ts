@@ -1,12 +1,7 @@
-import { createPinia } from "pinia";
-import { useThemeStore } from "@/stores/theme";
+import { createPinia } from 'pinia'
 
 export default defineNuxtPlugin((nuxtApp) => {
-  const pinia = createPinia();
-  nuxtApp.vueApp.use(pinia);
-
-  if (import.meta.client) {
-    const themeStore = useThemeStore();
-    themeStore.initTheme();
-  }
-});
+  // Public and admin pages both choose colors per surface. The legacy theme
+  // store would override the document after hydration on dark-mode devices.
+  nuxtApp.vueApp.use(createPinia())
+})
