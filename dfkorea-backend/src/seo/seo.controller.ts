@@ -40,6 +40,7 @@ export class SeoController {
     const staticUrls = [
       this.urlEntry("/", "daily", "1.0"),
       this.urlEntry("/about", "monthly", "0.8"),
+      this.urlEntry("/experience", "monthly", "0.8"),
       this.urlEntry("/certificates", "monthly", "0.8"),
       this.urlEntry("/products", "daily", "0.9"),
       this.urlEntry("/blog", "daily", "0.8"),

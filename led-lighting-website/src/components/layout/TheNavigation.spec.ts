@@ -140,6 +140,7 @@ describe('public navigation', () => {
       '/',
       '/about',
       '/products',
+      '/experience',
       '/certificates',
       '/blog',
       '/about#history',
@@ -148,18 +149,27 @@ describe('public navigation', () => {
     ])
     expect(footer.text()).toContain('032-551-2954')
   })
-  it('keeps the four real routes and marks a detail page parent current', async () => {
+  it('keeps the public routes and marks a detail page parent current', async () => {
     const { wrapper } = await setup('/products/example')
     const links = wrapper.findAll('.public-nav__desktop a')
     expect(links.map((link) => link.attributes('href'))).toEqual([
       '/about',
       '/products',
+      '/experience',
       '/certificates',
       '/blog',
     ])
-    expect(links.map((link) => link.text())).toEqual(['회사소개', '제품', '인증', '소식'])
+    expect(links.map((link) => link.text())).toEqual(['회사소개', '제품', '체험', '인증', '소식'])
     expect(links[1]?.attributes('aria-current')).toBe('page')
     expect(wrapper.get('[data-site-header]').attributes('data-tone')).toBe('paper')
+  })
+  it('links the experience in the desktop and expanded menus', async () => {
+    const { wrapper } = await setup('/experience')
+    await wrapper.get('[data-menu-toggle]').trigger('click')
+    for (const menu of ['.public-nav__desktop', '.public-nav__mobile']) {
+      const link = wrapper.get(menu + ' a[href="/experience"]')
+      expect(link.text()).toContain('체험')
+    }
   })
   it('supports mobile disclosure, Escape focus return, route close and desktop reset', async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 })

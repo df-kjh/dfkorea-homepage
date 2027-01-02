@@ -17,7 +17,7 @@ export default defineNuxtConfig({
   // Keep Nuxt's default component extensions while excluding the explicitly
   // imported parking-garage controllers that collide with ParkingGarageScene.vue.
   components: {
-    dirs: [{ path: "@/components", ignore: ["home/parking-garage/**"] }],
+    dirs: [{ path: "@/components", ignore: ["home/parking-garage/**", "experience/**/*.{js,ts}"] }],
   },
   runtimeConfig: {
     adminApiBaseUrl: process.env.ADMIN_API_BASE_URL || "https://dfkorea-production.up.railway.app",

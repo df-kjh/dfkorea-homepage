@@ -41,6 +41,7 @@ describe("SeoController sitemap", () => {
     const controller = new SeoController(posts, products, config, certificates);
 
     const sitemap = await controller.getSitemap();
+    expect(sitemap.split("<loc>https://dfkorealed.com/experience</loc>")).toHaveLength(2);
     const highEfficiencyUrl =
       "https://dfkorealed.com/certificates/%EA%B3%A0%ED%9A%A8%EC%9C%A8";
 

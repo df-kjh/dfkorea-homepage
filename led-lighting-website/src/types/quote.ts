@@ -60,7 +60,7 @@ export interface ProductFilterOptions extends ProductFilters {
 }
 export interface QuoteDraft {
   open: boolean
-  showCart: boolean
+  showCart: boolean | 'review'
   step: 1 | 2 | 3
   company: QuoteCompany
   items: QuoteItem[]

@@ -179,7 +179,8 @@ watch(
   () => draft.showCart,
   (show) => {
     if (!show || !draft.open || step.value !== 1) return
-    if (mobile.value) cart.value = true
+    // 체험 페이지에서 담은 조명 조건은 PC에서도 즉시 검토할 수 있게 한다.
+    if (mobile.value || show === 'review') cart.value = true
     else notify('견적 목록에 담았습니다.')
     draft.showCart = false
   },
